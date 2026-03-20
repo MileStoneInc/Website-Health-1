@@ -981,6 +981,65 @@ tr:hover td{background:rgba(13,148,136,.04)}
 </head>
 <body>
 
+<!-- LOGIN OVERLAY -->
+<div id="loginOverlay" style="position:fixed;inset:0;z-index:10000;background:linear-gradient(135deg,#f0fdfa 0%,#ccfbf1 50%,#e6fffa 100%);display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border:1px solid #ccfbf1;border-radius:20px;padding:48px 40px;width:100%;max-width:420px;box-shadow:0 24px 80px rgba(13,148,136,.15),0 4px 24px rgba(0,0,0,.08);text-align:center;">
+    <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#0d9488,#0891b2);display:grid;place-items:center;margin:0 auto 24px;font-size:1.8rem;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <h2 style="font-family:'Open Sans',sans-serif;font-weight:800;font-size:1.5rem;color:#0f172a;margin-bottom:6px;letter-spacing:-.5px;">DX Project Tracker</h2>
+    <p style="color:#64748b;font-size:.88rem;margin-bottom:28px;">Enter your password to access the dashboard</p>
+    <form id="loginForm" onsubmit="return handleLogin(event)" autocomplete="off">
+      <div style="position:relative;margin-bottom:16px;">
+        <input type="password" id="loginPassword" placeholder="Enter password" autofocus
+          style="width:100%;padding:12px 44px 12px 16px;border:1.5px solid #ccfbf1;border-radius:10px;font-family:'Open Sans',sans-serif;font-size:.9rem;color:#0f172a;outline:none;transition:border-color .2s,box-shadow .2s;background:#f0fdfa;"
+          onfocus="this.style.borderColor='#0d9488';this.style.boxShadow='0 0 0 3px rgba(13,148,136,.12)'"
+          onblur="this.style.borderColor='#ccfbf1';this.style.boxShadow='none'"
+        />
+        <button type="button" id="togglePwdBtn" onclick="togglePasswordVisibility()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#64748b;font-size:1.1rem;padding:0;line-height:1;" title="Show password">👁</button>
+      </div>
+      <div id="loginError" style="color:#ef4444;font-size:.8rem;margin-bottom:12px;display:none;font-weight:500;">Incorrect password. Please try again.</div>
+      <button type="submit"
+        style="width:100%;padding:12px;background:linear-gradient(135deg,#0d9488,#0891b2);color:#fff;border:none;border-radius:10px;font-family:'Open Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:opacity .2s,transform .1s;letter-spacing:.3px;"
+        onmouseover="this.style.opacity='.9'"
+        onmouseout="this.style.opacity='1'"
+        onmousedown="this.style.transform='scale(.98)'"
+        onmouseup="this.style.transform='scale(1)'"
+      >Sign In</button>
+    </form>
+    <p style="color:#94a3b8;font-size:.72rem;margin-top:24px;">Protected access · Authorized personnel only</p>
+  </div>
+</div>
+<script>
+function handleLogin(e){
+  e.preventDefault();
+  var pwd=document.getElementById('loginPassword').value;
+  if(pwd==='*Mile123*'){
+    document.getElementById('loginOverlay').style.display='none';
+    sessionStorage.setItem('dxpt_auth','1');
+    return false;
+  }
+  document.getElementById('loginError').style.display='block';
+  document.getElementById('loginPassword').style.borderColor='#ef4444';
+  document.getElementById('loginPassword').style.boxShadow='0 0 0 3px rgba(239,68,68,.12)';
+  setTimeout(function(){
+    document.getElementById('loginPassword').style.borderColor='#ccfbf1';
+    document.getElementById('loginPassword').style.boxShadow='none';
+    document.getElementById('loginError').style.display='none';
+  },3000);
+  return false;
+}
+function togglePasswordVisibility(){
+  var inp=document.getElementById('loginPassword');
+  var btn=document.getElementById('togglePwdBtn');
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁';}
+}
+if(sessionStorage.getItem('dxpt_auth')==='1'){
+  document.getElementById('loginOverlay').style.display='none';
+}
+</script>
+
 <!-- GLOBAL NAV -->
 <nav class="g-nav">
   <div class="brand">
