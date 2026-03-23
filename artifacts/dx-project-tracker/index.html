@@ -1668,9 +1668,10 @@ function renderReport(month, idx) {
   // Highlight active sidebar item
   renderP3Sidebar();
 
-  // Switch to first sheet
+  // Switch to first allowed sheet
   if (CL[r.wrikeId]) {
-    const sheets = Object.keys(CL[r.wrikeId]);
+    const ALLOWED_SHEETS = ['Functional - QA','PRE SEO QA'];
+    const sheets = Object.keys(CL[r.wrikeId]).filter(s => ALLOWED_SHEETS.includes(s));
     if (sheets.length) switchSheet(r.wrikeId, sheets[0]);
   }
 }
@@ -1689,10 +1690,12 @@ function buildSignoffCards(r) {
 }
 
 function buildChecklistArea(wrikeId) {
-  const sheets = Object.keys(CL[wrikeId]);
+  const allSheets = Object.keys(CL[wrikeId]);
+  const ALLOWED = ['Functional - QA','PRE SEO QA'];
+  const sheets = allSheets.filter(s => ALLOWED.includes(s));
+  if (!sheets.length) return '<div style="padding:24px;text-align:center;color:var(--text3)">No Pre-QA data available</div>';
   const ICONS = {
-    'Functional - QA':'⚙️','Design':'🎨','Analytics':'📊',
-    'PRE SEO QA':'🔍','POST SEO QA':'🚀','Content QA':'📝','IT QA':'🖥️'
+    'Functional - QA':'⚙️','PRE SEO QA':'🔍'
   };
   const tabs = sheets.map((sn, i) => {
     const d = CL[wrikeId][sn];
@@ -1740,19 +1743,24 @@ function switchSheet(wrikeId, sheetName) {
   const d = CL[wrikeId][sheetName];
   if (!d) return;
 
-  const cols = d.c;
+  const allCols = d.c;
   const rows = d.r;
 
-  // Identify status columns
-  const statusColIdx = cols.reduce((acc,c,i) => {
-    if (/status|sign.?off/i.test(c)) acc.add(i);
-    return acc;
-  }, new Set());
+  const HIDDEN_COLS = new Set();
+  allCols.forEach((c, i) => {
+    if (/post.?live/i.test(c) || /^comments$/i.test(c)) HIDDEN_COLS.add(i);
+  });
 
-  // Which cols are 'No'
+  const visibleIdx = allCols.map((_,i) => i).filter(i => !HIDDEN_COLS.has(i));
+  const cols = visibleIdx.map(i => allCols[i]);
+
+  const statusColIdx = new Set();
+  cols.forEach((c, i) => {
+    if (/status|sign.?off/i.test(c)) statusColIdx.add(i);
+  });
+
   const isNoCol = (i) => cols[i] === 'No';
 
-  // Group by section
   const sections = [];
   let curSec = '';
   rows.forEach(row => {
@@ -1761,7 +1769,8 @@ function switchSheet(wrikeId, sheetName) {
       sections.push({ sec: curSec, rows: [] });
     }
     if (!sections.length) sections.push({ sec: '', rows: [] });
-    sections[sections.length-1].rows.push(row.d);
+    const filtered = visibleIdx.map(i => row.d[i]);
+    sections[sections.length-1].rows.push(filtered);
   });
 
   const theadCells = cols.map((c,i) =>
