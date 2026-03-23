@@ -3010,8 +3010,12 @@ function p5IsStatus(h){const l=(h||'').toLowerCase();return l.includes('status')
 function p5IsSection(row,hdrs){
   const noI=hdrs.findIndex(h=>(h||'').toLowerCase().trim()==='no'||h==='#');
   if(noI>=0&&(row[noI]||'').trim())return false;
-  const filled=row.filter(v=>(v||'').trim());
-  return filled.length<=3&&filled.some(v=>v.trim().length>1);
+  var hasStatus=row.some(function(v){var u=(v||'').trim().toUpperCase();return u==='PASS'||u==='FAIL'||u==='NA'||u==='N/A';});
+  if(hasStatus)return false;
+  var filled=row.filter(function(v){return(v||'').trim();});
+  if(filled.length===0)return false;
+  if(filled.length===1&&filled[0].trim().length>1)return true;
+  return false;
 }
 function p5BuildSidebar(){
   const q=(document.getElementById('p5SearchBox')?.value||'').toLowerCase();
