@@ -99,6 +99,9 @@ DX Project Tracker — a vanilla HTML/CSS/JS dashboard for monitoring website la
 - Entry: `index.html` — self-contained dashboard with CSS and JavaScript
 - Vite config: simplified (no React plugin, no Tailwind) — just serves the static HTML
 - Pages: Dashboard (home), Sign Off Sheet, QA Report, Site Health
+- Features: Password-protected login (sessionStorage-based), branding as "DX Project Tracker"
+- Site Health page (Page 4): Redesigned layout with dark blue banner + circular Overall Score, 4 health cards (SEO Health, Global Content, Functional Health, Technical Health), SEO Category Breakdown with horizontal progress bars, TTV Analysis, and Remarks
+- All report modals preserved: CDN, ADA/Accessibility, SonarQube Code Optimization, Functional Testing
 - Data: embedded JSON dataset in inline `<script>` tag
 
 ### `scripts` (`@workspace/scripts`)

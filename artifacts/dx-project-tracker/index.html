@@ -2189,6 +2189,215 @@ body {
 .fade-up-3 { animation-delay: .15s; }
 .fade-up-4 { animation-delay: .20s; }
 .fade-up-5 { animation-delay: .25s; }
+
+/* ── NEW SITE BANNER ── */
+.site-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1e40af 100%);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 24px rgba(15,23,42,.25);
+  flex-wrap: wrap;
+}
+.site-banner-left { flex: 1; min-width: 0; }
+.site-banner-url {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  word-break: break-all;
+}
+.site-banner-url a { color: #fff; text-decoration: none; }
+.site-banner-url a:hover { text-decoration: underline; }
+.site-banner-url svg { flex-shrink: 0; }
+.site-banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+.site-banner-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .73rem;
+  color: rgba(255,255,255,.7);
+}
+.site-banner-chip strong { color: #fff; font-weight: 600; }
+
+/* ── OVERALL SCORE CIRCLE ── */
+.overall-score-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.score-circle {
+  position: relative;
+  width: 90px;
+  height: 90px;
+}
+.score-circle svg {
+  width: 90px;
+  height: 90px;
+  transform: rotate(-90deg);
+}
+.score-circle-bg {
+  fill: none;
+  stroke: rgba(255,255,255,.15);
+  stroke-width: 6;
+}
+.score-circle-fill {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset .8s cubic-bezier(.4,0,.2,1);
+}
+.score-circle-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -1px;
+}
+.overall-score-label {
+  font-size: .72rem;
+  color: rgba(255,255,255,.65);
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+/* ── HEALTH CARDS ROW ── */
+.health-cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.health-card {
+  background: #fff;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s, transform .2s;
+  cursor: default;
+}
+.health-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.health-card-value {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.health-card-label {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--slate-700);
+  margin-bottom: 4px;
+}
+.health-card-target {
+  font-size: .72rem;
+  font-weight: 500;
+  color: var(--blue-600);
+}
+.health-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .7rem;
+  color: var(--blue-600);
+  text-decoration: none;
+  margin-top: 8px;
+  font-weight: 500;
+}
+.health-card-link:hover { text-decoration: underline; }
+
+/* ── SEO BREAKDOWN SECTION ── */
+.seo-breakdown {
+  background: #fff;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+.seo-breakdown-title {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--slate-800);
+  margin-bottom: 20px;
+  letter-spacing: -.2px;
+}
+.seo-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.seo-bar-row:last-child { margin-bottom: 0; }
+.seo-bar-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .75rem;
+  flex-shrink: 0;
+}
+.seo-bar-label-text {
+  width: 110px;
+  flex-shrink: 0;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--slate-700);
+}
+.seo-bar-track {
+  flex: 1;
+  height: 12px;
+  background: var(--slate-100);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.seo-bar-fill-new {
+  height: 100%;
+  border-radius: 6px;
+  transition: width .8s cubic-bezier(.4,0,.2,1);
+}
+.seo-bar-val {
+  width: 50px;
+  text-align: right;
+  font-size: .85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── RESPONSIVE FOR NEW LAYOUT ── */
+@media (max-width: 900px) {
+  .health-cards-row { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 500px) {
+  .health-cards-row { grid-template-columns: 1fr; }
+  .site-banner { padding: 16px; }
+  .score-circle { width: 70px; height: 70px; }
+  .score-circle svg { width: 70px; height: 70px; }
+  .score-circle-text { font-size: 1.2rem; }
+  .seo-bar-label-text { width: 80px; font-size: .75rem; }
+}
 </style>
 </head>
 <body>
@@ -2500,184 +2709,95 @@ function renderDashboard(s) {
     { label:'Custom Checkpoints',   val:s.customCheckpoints, icon:'✅', link:null },
   ];
 
+  const circR = 38;
+  const circC = 2 * Math.PI * circR;
+  const circOffset = circC - (circC * Math.min(overall, 100) / 100);
+  const circStroke = overall >= 90 ? '#22c55e' : overall >= 80 ? '#f59e0b' : '#ef4444';
+
+  const seoBarColors = [
+    'linear-gradient(90deg,#0d9488,#22d3ee)',
+    'linear-gradient(90deg,#1e40af,#3b82f6)',
+    'linear-gradient(90deg,#7c3aed,#a78bfa)',
+    'linear-gradient(90deg,#2563eb,#60a5fa)',
+    'linear-gradient(90deg,#7c3aed,#c084fc)',
+    'linear-gradient(90deg,#0d9488,#34d399)',
+  ];
+  const seoBarIcons = ['✓','📄','🔗','🔍','📈','✨'];
+
   const html = `
-  <!-- SITE HEADER -->
-  <div class=&quot;site-header fade-up&quot;>
-    <div class=&quot;site-header-left&quot;>
-      <div class=&quot;site-name&quot;>${s.projectName}</div>
-      <a class=&quot;site-url-link&quot; href=&quot;${s.url}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>
-        <svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;><path d=&quot;M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6&quot;/><polyline points=&quot;15 3 21 3 21 9&quot;/><line x1=&quot;10&quot; y1=&quot;14&quot; x2=&quot;21&quot; y2=&quot;3&quot;/></svg>
-        ${s.url}
-      </a>
-      <div class=&quot;site-meta-row&quot;>
-        <span class=&quot;meta-chip&quot;>📅 <strong>${s.siteLiveDate}</strong></span>
-        <span class=&quot;meta-chip&quot;>👤 CSM: <strong>${s.csm}</strong></span>
-        <span class=&quot;meta-chip&quot;>📋 <strong>${s.planType}</strong></span>
-        <span class=&quot;meta-chip&quot;>🔑 Wrike: <strong>${s.wrikeLink ? `<a href=&quot;${s.wrikeLink}&quot; target=&quot;_blank&quot; style=&quot;color:var(--blue-600)&quot;>${s.wrikeId}</a>` : s.wrikeId}</strong></span>
-        ${s.addOns &amp;&amp; s.addOns.trim() !== '—' ? `<span class=&quot;meta-chip&quot;>➕ <strong>${s.addOns}</strong></span>` : ''}
+  <!-- SITE BANNER WITH OVERALL SCORE -->
+  <div class=&quot;site-banner fade-up&quot;>
+    <div class=&quot;site-banner-left&quot;>
+      <div class=&quot;site-banner-url&quot;>
+        <a href=&quot;${s.url}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>${s.url}</a>
+        <svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#93c5fd&quot; stroke-width=&quot;2&quot;><path d=&quot;M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6&quot;/><polyline points=&quot;15 3 21 3 21 9&quot;/><line x1=&quot;10&quot; y1=&quot;14&quot; x2=&quot;21&quot; y2=&quot;3&quot;/></svg>
       </div>
+      <div class=&quot;site-banner-meta&quot;>
+        <span class=&quot;site-banner-chip&quot;># Outlet ID: <strong>${s.wrikeId}</strong></span>
+        <span class=&quot;site-banner-chip&quot;>📍 Location ID: <strong>${s.wrikeId}</strong></span>
+        <span class=&quot;site-banner-chip&quot;>🏨 MARSHA: <strong>${s.planType}</strong></span>
+        <span class=&quot;site-banner-chip&quot;>🌐 Language: <strong>English</strong></span>
+      </div>
+    </div>
+    <div class=&quot;overall-score-wrap&quot;>
+      <div class=&quot;score-circle&quot;>
+        <svg viewBox=&quot;0 0 90 90&quot;>
+          <circle class=&quot;score-circle-bg&quot; cx=&quot;45&quot; cy=&quot;45&quot; r=&quot;${circR}&quot;/>
+          <circle class=&quot;score-circle-fill&quot; cx=&quot;45&quot; cy=&quot;45&quot; r=&quot;${circR}&quot;
+            stroke=&quot;${circStroke}&quot;
+            stroke-dasharray=&quot;${circC}&quot;
+            stroke-dashoffset=&quot;${circOffset}&quot;/>
+        </svg>
+        <div class=&quot;score-circle-text&quot;>${Math.round(overall)}</div>
+      </div>
+      <div class=&quot;overall-score-label&quot;>Overall Health</div>
     </div>
   </div>
 
-  <!-- SECTION 1: KPI CARDS -->
-  <div class=&quot;kpi-row fade-up fade-up-1&quot;>
-
-    <!-- Overall -->
-    <div class=&quot;kpi-card&quot;>
-      <div class=&quot;kpi-card-accent&quot; style=&quot;background:linear-gradient(90deg,#2563eb,#60a5fa)&quot;></div>
-      <div class=&quot;kpi-card-label&quot;>Overall Health</div>
-      <div class=&quot;kpi-card-value ${scoreClass(overall,90)}&quot;>${overall}%</div>
-      <div class=&quot;kpi-card-sub&quot;>Target: ≥ 90%</div>
-      <div class=&quot;kpi-status ${overall>=90?'status-pass':overall>=80?'status-warn':'status-fail'}&quot;>
-        <svg width=&quot;10&quot; height=&quot;10&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;currentColor&quot;><circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot;/></svg>
-        ${overall>=90?'Healthy':overall>=80?'Fair':'Needs Attention'}
-      </div>
+  <!-- 4 HEALTH CARDS -->
+  <div class=&quot;health-cards-row fade-up fade-up-1&quot;>
+    <div class=&quot;health-card&quot;>
+      <div class=&quot;health-card-value ${scoreClass(seoP,80)}&quot;>${(s.seoScore * 100).toFixed(1)}%</div>
+      <div class=&quot;health-card-label&quot;>SEO Health</div>
+      <div class=&quot;health-card-target&quot;>Target &amp;gt;80%</div>
+      ${s.seoLink ? `<a class=&quot;health-card-link&quot; href=&quot;${s.seoLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>📊 Lumar Report ↗</a>` : ''}
     </div>
-
-    <!-- SEO Health -->
-    <div class=&quot;kpi-card&quot;>
-      <div class=&quot;kpi-card-accent&quot; style=&quot;background:linear-gradient(90deg,#7c3aed,#a78bfa)&quot;></div>
-      <div class=&quot;kpi-card-label&quot;>SEO Health Score</div>
-      <div class=&quot;kpi-card-value ${scoreClass(seoP,80)}&quot;>${seoP}%</div>
-      <div class=&quot;kpi-card-sub&quot;>Target: ≥ 80%</div>
-      ${s.seoLink ? `<a class=&quot;kpi-card-link&quot; href=&quot;${s.seoLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>📊 Lumar Report ↗</a>` : '<div class=&quot;kpi-card-sub&quot; style=&quot;margin-top:6px&quot;>No report link</div>'}
+    <div class=&quot;health-card&quot;>
+      <div class=&quot;health-card-value score-green&quot;>${s.cdnAvailability >= 0.6 ? '100%' : 'Fail'}</div>
+      <div class=&quot;health-card-label&quot;>Global Content</div>
+      <div class=&quot;health-card-target&quot;>CDN &amp;gt; 60%</div>
+      ${s.cdnLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openCdnReport(activeSite);return false;&quot;>📁 CDN Report ↗</a>` : ''}
     </div>
-
-    <!-- CDN Availability -->
-    <div class=&quot;kpi-card&quot;>
-      <div class=&quot;kpi-card-accent&quot; style=&quot;background:linear-gradient(90deg,#0891b2,#22d3ee)&quot;></div>
-      <div class=&quot;kpi-card-label&quot;>Global CDN Availability</div>
-      <div class=&quot;kpi-card-value score-green&quot;>${s.cdnAvailability >= 0.6 ? '✓ Pass' : '✗ Fail'}</div>
-      <div class=&quot;kpi-card-sub&quot;>Target: CDN hits &amp;gt; 60%</div>
-      ${s.cdnLink ? `<a class=&quot;kpi-card-link&quot; href=&quot;#&quot; onclick=&quot;openCdnReport(activeSite);return false;&quot;>📁 CDN Report ↗</a>` : ''}
+    <div class=&quot;health-card&quot;>
+      <div class=&quot;health-card-value ${s.functional===1?'score-green':'score-red'}&quot;>${s.functional===1?'100%':'Partial'}</div>
+      <div class=&quot;health-card-label&quot;>Functional Health</div>
+      <div class=&quot;health-card-target&quot;>Target &amp;gt;100%</div>
+      ${s.functionalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport(activeSite)}catch(e){}return false;&quot;>📋 Functional Report ↗</a>` : ''}
     </div>
-
-    <!-- Functional -->
-    <div class=&quot;kpi-card&quot;>
-      <div class=&quot;kpi-card-accent&quot; style=&quot;background:linear-gradient(90deg,#059669,#34d399)&quot;></div>
-      <div class=&quot;kpi-card-label&quot;>Functional Testing</div>
-      <div class=&quot;kpi-card-value ${s.functional===1?'score-green':'score-red'}&quot;>${s.functional===1?'100%':'Partial'}</div>
-      <div class=&quot;kpi-card-sub&quot;>Target: 100% / 250 checks</div>
-      ${s.functionalLink ? `<a class=&quot;kpi-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport(activeSite)}catch(e){}return false;&quot;>📋 Functional Report ↗</a>` : ''}
-    </div>
-
-    <!-- Technical -->
-    <div class=&quot;kpi-card&quot;>
-      <div class=&quot;kpi-card-accent&quot; style=&quot;background:linear-gradient(90deg,#d97706,#fbbf24)&quot;></div>
-      <div class=&quot;kpi-card-label&quot;>Technical Quality</div>
-      <div class=&quot;kpi-card-value ${s.technical===1?'score-green':'score-red'}&quot;>${s.technical===1?'No Errors':'Critical'}</div>
-      <div class=&quot;kpi-card-sub&quot;>Target: No critical errors</div>
-      ${s.technicalLink ? `<a class=&quot;kpi-card-link&quot; href=&quot;${s.technicalLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>🔧 Technical Report ↗</a>` : '<div class=&quot;kpi-card-sub&quot; style=&quot;margin-top:6px&quot;>No report link</div>'}
-    </div>
-
-  </div>
-
-  <!-- SECTION 2: SEO HEALTH METRICS -->
-  <div class=&quot;section fade-up fade-up-2&quot;>
-    <div class=&quot;section-header&quot;>
-      <div class=&quot;section-title&quot;>
-        <div class=&quot;section-title-icon&quot; style=&quot;background:#f3e8ff&quot;>🔍</div>
-        SEO Health Metrics
-        <span style=&quot;font-size:.72rem;font-weight:400;color:var(--slate-500)&quot;>(Lumar Report)</span>
-      </div>
-      ${s.seoLink ? `<a class=&quot;section-link&quot; href=&quot;${s.seoLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Open Full Report ↗</a>` : ''}
-    </div>
-    <div class=&quot;seo-grid&quot;>
-      ${seoMetrics.map(m => {
-        const cls = scoreClass(m.val, m.target);
-        const bc  = barColor(m.val, m.target);
-        return `<div class=&quot;seo-card&quot;>
-          <div class=&quot;seo-card-label&quot;>${m.label}</div>
-          <div class=&quot;seo-value ${cls}&quot;>${m.val}%</div>
-          <div class=&quot;seo-target&quot;>Target ≥ ${m.target}%</div>
-          <div class=&quot;seo-bar-wrap&quot;>
-            <div class=&quot;seo-bar-fill ${bc}&quot; style=&quot;width:${Math.min(m.val,100)}%&quot;></div>
-          </div>
-        </div>`;
-      }).join('')}
+    <div class=&quot;health-card&quot;>
+      <div class=&quot;health-card-value ${s.technical===1?'score-green':'score-red'}&quot;>${s.technical===1?'100%':'Critical'}</div>
+      <div class=&quot;health-card-label&quot;>Technical Health</div>
+      <div class=&quot;health-card-target&quot;>Passed</div>
+      ${s.technicalLink ? `<a class=&quot;health-card-link&quot; href=&quot;${s.technicalLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>🔧 Technical Report ↗</a>` : ''}
+      ${s.accessibilityLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openAdaReport(activeSite);return false;&quot;>♿ ADA Report ↗</a>` : ''}
+      ${s.codeOptLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openSonarReport(activeSite);return false;&quot;>⚙️ Code Optimization ↗</a>` : ''}
     </div>
   </div>
 
-  <!-- SECTION 3: CDN / GLOBAL CONTENT AVAILABILITY -->
-  <div class=&quot;section fade-up fade-up-3&quot;>
-    <div class=&quot;section-header&quot;>
-      <div class=&quot;section-title&quot;>
-        <div class=&quot;section-title-icon&quot; style=&quot;background:#e0f2fe&quot;>🌐</div>
-        Global Content Availability
-      </div>
-      ${s.cdnLink ? `<a class=&quot;section-link&quot; href=&quot;#&quot; onclick=&quot;openCdnReport(activeSite);return false;&quot;>View CDN Report ↗</a>` : ''}
-    </div>
-    <div class=&quot;info-card&quot;>
-      <div class=&quot;info-card-left&quot;>
-        <div class=&quot;info-card-icon&quot; style=&quot;background:#e0f2fe;color:#0891b2;font-size:1.4rem&quot;>🌐</div>
-        <div>
-          <div class=&quot;info-card-label&quot;>CDN Content Delivery</div>
-          <div class=&quot;info-card-value&quot;>${s.cdnAvailability >= 0.6 ? 'Passing' : 'Below Target'}</div>
-          <div class=&quot;info-card-desc&quot;>Content served from CDN — Target: &amp;gt; 60% cache hit ratio</div>
+  <!-- SEO CATEGORY BREAKDOWN -->
+  <div class=&quot;seo-breakdown fade-up fade-up-2&quot;>
+    <div class=&quot;seo-breakdown-title&quot;>SEO Category Breakdown</div>
+    ${seoMetrics.map((m, mi) => {
+      const cls = scoreClass(m.val, m.target);
+      return `<div class=&quot;seo-bar-row&quot;>
+        <div class=&quot;seo-bar-icon&quot; style=&quot;background:${m.val >= m.target ? '#dcfce7' : m.val >= m.target*0.85 ? '#fffbeb' : '#fef2f2'}&quot;>${seoBarIcons[mi]}</div>
+        <div class=&quot;seo-bar-label-text&quot;>${m.label}</div>
+        <div class=&quot;seo-bar-track&quot;>
+          <div class=&quot;seo-bar-fill-new&quot; style=&quot;width:${Math.min(m.val,100)}%;background:${seoBarColors[mi]}&quot;></div>
         </div>
-      </div>
-      <div style=&quot;display:flex;flex-direction:column;align-items:flex-end;gap:6px&quot;>
-        <div class=&quot;kpi-status ${s.cdnAvailability>=0.6?'status-pass':'status-fail'}&quot;>
-          ${s.cdnAvailability>=0.6?'✓ CDN Pass':'✗ Below Target'}
-        </div>
-        ${s.cdnLink ? `<a class=&quot;kpi-card-link&quot; href=&quot;#&quot; onclick=&quot;openCdnReport(activeSite);return false;&quot;>📁 Open CDN Report ↗</a>` : ''}
-      </div>
-    </div>
-  </div>
-
-  <!-- SECTION 4: FUNCTIONAL TESTING -->
-  <div class=&quot;section fade-up fade-up-4&quot;>
-    <div class=&quot;section-header&quot;>
-      <div class=&quot;section-title&quot;>
-        <div class=&quot;section-title-icon&quot; style=&quot;background:#dcfce7&quot;>⚡</div>
-        Functional Testing
-        <span style=&quot;font-size:.72rem;font-weight:400;color:var(--slate-500)&quot;>(250 checks)</span>
-      </div>
-      ${s.functionalLink ? `<a class=&quot;section-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport(activeSite)}catch(e){}return false;&quot;>Open Functional Report ↗</a>` : ''}
-    </div>
-    <div class=&quot;ft-grid&quot;>
-      ${functionalItems.map(f => {
-        const st = boolStatus(f.val);
-        return `<div class=&quot;ft-card&quot;>
-          <div class=&quot;ft-card-icon&quot; style=&quot;background:${st.cls==='status-pass'?'#dcfce7':st.cls==='status-warn'?'#fffbeb':'#fef2f2'};font-size:1rem&quot;>${f.icon}</div>
-          <div class=&quot;ft-card-content&quot;>
-            <div class=&quot;ft-card-label&quot;>${f.label}</div>
-            <div class=&quot;ft-card-status&quot;>
-              <div class=&quot;ft-dot&quot; style=&quot;background:${st.dot}&quot;></div>
-              <span class=&quot;ft-status-text ${st.cls}&quot;>${st.text}</span>
-            </div>
-            ${f.adaReport ? `<a class=&quot;ft-link&quot; href=&quot;#&quot; onclick=&quot;openAdaReport(activeSite);return false;&quot;>View Report ↗</a>` : f.sonarReport ? `<a class=&quot;ft-link&quot; href=&quot;#&quot; onclick=&quot;openSonarReport(activeSite);return false;&quot;>View Report ↗</a>` : f.link ? `<a class=&quot;ft-link&quot; href=&quot;${f.link}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>View Report ↗</a>` : ''}
-          </div>
-        </div>`;
-      }).join('')}
-    </div>
-  </div>
-
-  <!-- SECTION 5: TECHNICAL -->
-  <div class=&quot;section fade-up fade-up-5&quot;>
-    <div class=&quot;section-header&quot;>
-      <div class=&quot;section-title&quot;>
-        <div class=&quot;section-title-icon&quot; style=&quot;background:#fef9c3&quot;>🔧</div>
-        Technical Quality
-      </div>
-      ${s.technicalLink ? `<a class=&quot;section-link&quot; href=&quot;${s.technicalLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>Open Technical Report ↗</a>` : ''}
-    </div>
-    <div class=&quot;ft-grid&quot;>
-      ${technicalItems.map(f => {
-        const st = boolStatus(f.val);
-        return `<div class=&quot;ft-card&quot;>
-          <div class=&quot;ft-card-icon&quot; style=&quot;background:${st.cls==='status-pass'?'#dcfce7':st.cls==='status-warn'?'#fffbeb':'#fef2f2'};font-size:1rem&quot;>${f.icon}</div>
-          <div class=&quot;ft-card-content&quot;>
-            <div class=&quot;ft-card-label&quot;>${f.label}</div>
-            <div class=&quot;ft-card-status&quot;>
-              <div class=&quot;ft-dot&quot; style=&quot;background:${st.dot}&quot;></div>
-              <span class=&quot;ft-status-text ${st.cls}&quot;>${f.val===0.85?'85% — Partial':'Pass'}</span>
-            </div>
-            ${f.adaReport ? `<a class=&quot;ft-link&quot; href=&quot;#&quot; onclick=&quot;openAdaReport(activeSite);return false;&quot;>View Report ↗</a>` : f.sonarReport ? `<a class=&quot;ft-link&quot; href=&quot;#&quot; onclick=&quot;openSonarReport(activeSite);return false;&quot;>View Report ↗</a>` : f.link ? `<a class=&quot;ft-link&quot; href=&quot;${f.link}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>View Report ↗</a>` : ''}
-          </div>
-        </div>`;
-      }).join('')}
-    </div>
+        <div class=&quot;seo-bar-val ${cls}&quot;>${m.val}%</div>
+      </div>`;
+    }).join('')}
   </div>
 
   <div class=&quot;divider&quot;></div>
