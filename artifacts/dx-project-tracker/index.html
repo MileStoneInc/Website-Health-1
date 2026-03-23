@@ -1967,9 +1967,22 @@ body {
 }
 .sidebar-count {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 18px; height: 18px; border-radius: 50%;
+  min-width: 18px; height: 18px; border-radius: 50%;
   background: var(--blue-100); color: var(--blue-600);
-  font-size: .6rem; font-weight: 700; margin-left: 6px;
+  font-size: .6rem; font-weight: 700; margin-left: 6px; padding: 0 4px;
+}
+.month-filter-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: .7rem; font-weight: 600;
+  padding: 4px 10px; border-radius: 14px;
+  border: 1px solid var(--slate-200);
+  background: #fff; color: var(--slate-500);
+  cursor: pointer; transition: all .15s;
+}
+.month-filter-btn:hover { background: var(--slate-100); }
+.month-filter-btn.active {
+  background: var(--blue-600); color: #fff;
+  border-color: var(--blue-600);
 }
 .site-item {
   display: flex; align-items: center; gap: 10px;
@@ -2428,7 +2441,7 @@ body {
   </div>
   <div class=&quot;header-right&quot;>
     <span class=&quot;header-badge&quot;>Feb–Mar 2026</span>
-    <span class=&quot;header-badge&quot; id=&quot;siteCountBadge&quot;>7 Sites</span>
+    <span class=&quot;header-badge&quot; id=&quot;siteCountBadge&quot;>18 Sites</span>
   </div>
 </header>
 
@@ -2443,7 +2456,8 @@ body {
         <input class=&quot;sidebar-search&quot; id=&quot;sidebarSearch&quot; placeholder=&quot;Search websites…&quot; oninput=&quot;filterSidebar(this.value)&quot;/>
       </div>
     </div>
-    <div class=&quot;sidebar-section-label&quot;>All Websites <span class=&quot;sidebar-count&quot; id=&quot;visibleCount&quot;>7</span></div>
+    <div style=&quot;padding:0 12px 8px;display:flex;gap:6px;flex-wrap:wrap;&quot; id=&quot;monthFilters&quot;></div>
+    <div class=&quot;sidebar-section-label&quot;>All Websites <span class=&quot;sidebar-count&quot; id=&quot;visibleCount&quot;>18</span></div>
     <div id=&quot;siteList&quot;></div>
   </aside>
 
@@ -2596,8 +2610,208 @@ const SITES = [
     codeOptLink:&quot;https://milestoneinternet.sharepoint.com/:i:/s/IndiaTeam/IQDXyvS40yTYRoB9QnfqQhoTAX10xzWrBx2vxO-XYvLhD7k?e=bXSdmf&quot;,
     customCheckpoints:1,
     remark:&quot;Two language versions of the website were built within a 6-week timeline.&quot;
+  },
+  {
+    wrikeId:&quot;4373990270&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/3/2026&quot;, projectName:&quot;Mitsubishi Santaclara&quot;,
+    url:&quot;https://www.mitsubishi-santaclara.mx/&quot;, csm:&quot;Adrian&quot;,
+    planType:&quot;Automotive Template&quot;, addOns:&quot;PWA, Used Car Inventory, FAQ Manager&quot;,
+    plannedTTV:&quot;8&quot;, actualTTV:&quot;5&quot;,
+    overall:99, seoScore:0.96,
+    seoLink:null,
+    availability:100, indexability:97, uniqueness:100, discoverability:98, rankability:95, experience:89,
+    cdnAvailability:1, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:null, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1, remark:null
+  },
+  {
+    wrikeId:&quot;4373990271&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/3/2026&quot;, projectName:&quot;Mitsubishi Riomayo&quot;,
+    url:&quot;https://www.mitsubishi-riomayo.mx/&quot;, csm:&quot;Adrian&quot;,
+    planType:&quot;Automotive Template&quot;, addOns:&quot;PWA, Used Car Inventory, FAQ Manager&quot;,
+    plannedTTV:&quot;8&quot;, actualTTV:&quot;5&quot;,
+    overall:100, seoScore:null,
+    seoLink:null,
+    availability:null, indexability:null, uniqueness:null, discoverability:null, rankability:null, experience:null,
+    cdnAvailability:1, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:null, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1, remark:null
+  },
+  {
+    wrikeId:&quot;1669200947&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/3/2026&quot;, projectName:&quot;Hotel Ardent&quot;,
+    url:&quot;https://www.hotelardent.com/&quot;, csm:&quot;Munaver&quot;,
+    planType:&quot;WebPush&quot;, addOns:&quot;ADA + FAQ Manager&quot;,
+    plannedTTV:&quot;5.5&quot;, actualTTV:&quot;40&quot;,
+    overall:99, seoScore:0.96,
+    seoLink:null,
+    availability:100, indexability:100, uniqueness:100, discoverability:88, rankability:95, experience:89,
+    cdnAvailability:1, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:1, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1,
+    remark:&quot;Project Timeline Summary (Including Client Delays):\n\nPre-kickoff to design approval: 20 weeks\nProgramming, content integration, and QA: 3 weeks\nUAT phase to final approval and site launch: 15 weeks&quot;
+  },
+  {
+    wrikeId:&quot;4345643646&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/5/2026&quot;, projectName:&quot;Los Cabos Spanish&quot;,
+    url:&quot;https://loscabos.grandvelas.com.mx/&quot;, csm:&quot;Adrian&quot;,
+    planType:&quot;Web Luxury&quot;, addOns:&quot;Custom Banner + EMap + Group Module + Video Page + Photo Gallery + FAQ Manager + LTO + eCoupon + Newsroom + Review Module + Site Abandonment + Booking Reminder + ADA&quot;,
+    plannedTTV:&quot;7&quot;, actualTTV:&quot;7.5&quot;,
+    overall:98, seoScore:0.92,
+    seoLink:null,
+    availability:100, indexability:85, uniqueness:100, discoverability:99, rankability:93, experience:80,
+    cdnAvailability:1, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:1, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1, remark:null
+  },
+  {
+    wrikeId:&quot;4373025588&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/9/2026&quot;, projectName:&quot;Courier Hotel&quot;,
+    url:&quot;http://www.courierhotel.com/&quot;, csm:&quot;Kim&quot;,
+    planType:&quot;Web Express&quot;, addOns:&quot;—&quot;,
+    plannedTTV:&quot;3.5&quot;, actualTTV:&quot;3.5&quot;,
+    overall:100, seoScore:null,
+    seoLink:null,
+    availability:null, indexability:null, uniqueness:null, discoverability:null, rankability:null, experience:null,
+    cdnAvailability:1, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:1, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1, remark:null
+  },
+  {
+    wrikeId:&quot;1781556225&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/10/2026&quot;, projectName:&quot;Radisson Bogota Metrotel&quot;,
+    url:&quot;https://www.radissonbogotametrotel.com&quot;, csm:&quot;Andrea&quot;,
+    planType:&quot;Language Website&quot;, addOns:&quot;—&quot;,
+    plannedTTV:&quot;5&quot;, actualTTV:&quot;10&quot;,
+    overall:99, seoScore:0.95,
+    seoLink:null,
+    availability:100, indexability:99, uniqueness:100, discoverability:97, rankability:89, experience:89,
+    cdnAvailability:1, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:1, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1,
+    remark:&quot;UAT phase took 5 weeks for final approval and site go-live (including client delays).&quot;
+  },
+  {
+    wrikeId:&quot;1803497661&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/10/2026&quot;, projectName:&quot;Cambria Burbank&quot;,
+    url:&quot;https://www.cambriaburbank.com/&quot;, csm:&quot;Munaver&quot;,
+    planType:&quot;Choice Platinum&quot;, addOns:&quot;—&quot;,
+    plannedTTV:&quot;8&quot;, actualTTV:&quot;17&quot;,
+    overall:95, seoScore:0.97,
+    seoLink:null,
+    availability:100, indexability:100, uniqueness:100, discoverability:100, rankability:95, experience:92,
+    cdnAvailability:0.82, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:1, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1,
+    remark:&quot;Project Timeline Summary (Including Client Delays):\n\nPre-kickoff to design approval: 5 weeks\nProgramming, content integration, and QA: 5.5 weeks\nUAT phase to final approval and site launch: 6 weeks&quot;
+  },
+  {
+    wrikeId:&quot;1337423082&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/10/2026&quot;, projectName:&quot;United Dairy Farmers&quot;,
+    url:&quot;https://www.udfinc.com/&quot;, csm:&quot;Oscar&quot;,
+    planType:&quot;Strategic&quot;, addOns:&quot;FAQ Manager, Blog, Review&quot;,
+    plannedTTV:&quot;20&quot;, actualTTV:&quot;92.5&quot;,
+    overall:97, seoScore:0.95,
+    seoLink:null,
+    availability:100, indexability:100, uniqueness:94, discoverability:99, rankability:84, experience:89,
+    cdnAvailability:0.912, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:1, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1,
+    remark:&quot;Pre-kickoff to design approval: approximately 1 year\nProgramming phase: 3 months (to deliver test link for CSM review)\nUAT phase to final approval and site launch: more than 8 months&quot;
+  },
+  {
+    wrikeId:&quot;1648185583&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/10/2026&quot;, projectName:&quot;Lark Hotels&quot;,
+    url:&quot;https://www.larkhotels.com/&quot;, csm:&quot;Kim&quot;,
+    planType:&quot;Portal&quot;, addOns:&quot;FAQ + Blog&quot;,
+    plannedTTV:&quot;15&quot;, actualTTV:&quot;45&quot;,
+    overall:92, seoScore:0.94,
+    seoLink:null,
+    availability:100, indexability:99, uniqueness:100, discoverability:95, rankability:93, experience:89,
+    cdnAvailability:0.7349, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:null, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1,
+    remark:&quot;Pre-kickoff to design approval: 16 weeks\nProgramming, content integration, and QA: 16 weeks\nUAT phase to final approval and site go-live: 12 weeks&quot;
+  },
+  {
+    wrikeId:&quot;4389755171&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/12/2026&quot;, projectName:&quot;The Scottsdale Resort&quot;,
+    url:&quot;https://www.thescottsdaleresort.com/&quot;, csm:&quot;Rhonda&quot;,
+    planType:&quot;Web Luxury&quot;, addOns:&quot;—&quot;,
+    plannedTTV:&quot;12.5&quot;, actualTTV:&quot;14&quot;,
+    overall:95, seoScore:0.96,
+    seoLink:null,
+    availability:100, indexability:100, uniqueness:93, discoverability:100, rankability:90, experience:91,
+    cdnAvailability:0.858, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:null, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:null, codeOptLink:null,
+    customCheckpoints:1,
+    remark:&quot;Pre-kickoff to design approval: 7 weeks\nProgramming, content integration, and QA: 4 weeks\nUAT phase: 3 weeks&quot;
+  },
+  {
+    wrikeId:&quot;4349453920&quot;, wrikeLink:null,
+    siteLiveDate:&quot;3/17/2026&quot;, projectName:&quot;Sandy Shore&quot;,
+    url:&quot;https://www.sandyshore.com/&quot;, csm:&quot;Munaver&quot;,
+    planType:&quot;Web Express&quot;, addOns:&quot;—&quot;,
+    plannedTTV:&quot;4.5&quot;, actualTTV:&quot;8.5&quot;,
+    overall:79, seoScore:null,
+    seoLink:null,
+    availability:null, indexability:null, uniqueness:null, discoverability:null, rankability:null, experience:null,
+    cdnAvailability:0.3709, cdnLink:null,
+    functional:1, functionalLink:null,
+    siteFunctionality:1, content:1, uiux:1, analytics:1,
+    technical:1, technicalLink:null,
+    accessibility:1, accessibilityLink:null,
+    externalLibraries:1, codeOptimization:1, codeOptLink:null,
+    customCheckpoints:1,
+    remark:&quot;Pre-kickoff to design approval: 4 weeks\nProgramming, content integration, and QA: 3 weeks\nUAT phase to final site approval and go-live: 1.5 weeks&quot;
   }
 ];
+
+// Sort SITES by launch date descending (most recent first)
+SITES.sort(function(a, b) {
+  var da = new Date(a.siteLiveDate), db = new Date(b.siteLiveDate);
+  return db - da;
+});
 
 // ──────────────────────────────────────────────
 //  HELPERS
@@ -2640,13 +2854,48 @@ function scoreClass(v, target=80) {
 // ──────────────────────────────────────────────
 //  SIDEBAR RENDER
 // ──────────────────────────────────────────────
-function renderSidebar(filter='') {
+var activeMonthFilter = 'all';
+var MONTHS_LIST = (function() {
+  var seen = {};
+  var list = [];
+  SITES.forEach(function(s) {
+    var d = new Date(s.siteLiveDate);
+    var key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+    var label = d.toLocaleString('en-US',{month:'short',year:'numeric'});
+    if (!seen[key]) { seen[key]=true; list.push({key:key,label:label}); }
+  });
+  list.sort(function(a,b){ return b.key.localeCompare(a.key); });
+  return list;
+})();
+
+function buildMonthFilters() {
+  var html = '<button class=&quot;month-filter-btn active&quot; onclick=&quot;setMonthFilter(\'all\',this)&quot;>All</button>';
+  MONTHS_LIST.forEach(function(m) {
+    html += '<button class=&quot;month-filter-btn&quot; onclick=&quot;setMonthFilter(\''+m.key+'\',this)&quot;>'+m.label+'</button>';
+  });
+  document.getElementById('monthFilters').innerHTML = html;
+}
+
+function setMonthFilter(key, btn) {
+  activeMonthFilter = key;
+  document.querySelectorAll('.month-filter-btn').forEach(function(b){b.classList.remove('active');});
+  if (btn) btn.classList.add('active');
+  renderSidebar(document.getElementById('sidebarSearch')?.value || '');
+}
+
+function renderSidebar(filter) {
+  filter = filter || '';
   const list = document.getElementById('siteList');
   const q = filter.toLowerCase();
   let count = 0;
   list.innerHTML = SITES.map((s, i) => {
     const match = !q || s.projectName.toLowerCase().includes(q) || s.url.toLowerCase().includes(q);
     if (!match) return '';
+    if (activeMonthFilter !== 'all') {
+      var d = new Date(s.siteLiveDate);
+      var key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+      if (key !== activeMonthFilter) return '';
+    }
     count++;
     const sc = Math.round(s.overall);
     const cls = sc >= 98 ? 'score-green' : sc >= 90 ? 'score-amber' : 'score-red';
@@ -2662,6 +2911,7 @@ function renderSidebar(filter='') {
     </div>`;
   }).join('');
   document.getElementById('visibleCount').textContent = count;
+  document.getElementById('siteCountBadge').textContent = count + ' Sites';
 }
 
 function filterSidebar(q) { renderSidebar(q); }
@@ -2879,6 +3129,7 @@ function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('open');
 }
 
+buildMonthFilters();
 renderSidebar();
 
 // Auto-select first site
