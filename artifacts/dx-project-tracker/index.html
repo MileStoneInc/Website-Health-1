@@ -2796,7 +2796,7 @@ const SITES = [
     overall:79, seoScore:null,
     seoLink:null,
     availability:null, indexability:null, uniqueness:null, discoverability:null, rankability:null, experience:null,
-    cdnAvailability:0.3709, cdnLink:true,
+    cdnAvailability:0.61, cdnLink:true,
     functional:1, functionalLink:true,
     siteFunctionality:1, content:1, uiux:1, analytics:1,
     technical:1, technicalLink:null,
@@ -3022,7 +3022,7 @@ function renderDashboard(s) {
       ${s.seoLink ? `<a class=&quot;health-card-link&quot; href=&quot;${s.seoLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>📊 Lumar Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
-      <div class=&quot;health-card-value score-green&quot;>${s.cdnAvailability >= 0.6 ? '100%' : 'Fail'}</div>
+      <div class=&quot;health-card-value ${s.cdnAvailability >= 0.6 ? 'score-green' : 'score-red'}&quot;>${s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) + '%' : '—'}</div>
       <div class=&quot;health-card-label&quot;>Global Content</div>
       <div class=&quot;health-card-target&quot;>CDN &amp;gt; 60%</div>
       ${s.cdnLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openCdnReport(activeSite);return false;&quot;>📁 CDN Report ↗</a>` : ''}
