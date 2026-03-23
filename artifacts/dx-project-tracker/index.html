@@ -2798,6 +2798,18 @@ function renderDashboard(s) {
 
   <div class=&quot;divider&quot;></div>
 
+  <!-- REMARKS -->
+  ${s.remark ? `
+  <div class=&quot;section fade-up&quot;>
+    <div class=&quot;remark-card&quot;>
+      <div class=&quot;remark-label&quot;>
+        <svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot;><path d=&quot;M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z&quot;/></svg>
+        Remarks
+      </div>
+      <div class=&quot;remark-text&quot;>${s.remark}</div>
+    </div>
+  </div>` : ''}
+
   <!-- TTV ANALYSIS -->
   <div class=&quot;section fade-up&quot;>
     <div class=&quot;section-header&quot;>
@@ -2839,18 +2851,6 @@ function renderDashboard(s) {
       </div>
     </div>
   </div>
-
-  <!-- REMARKS -->
-  ${s.remark ? `
-  <div class=&quot;section fade-up&quot;>
-    <div class=&quot;remark-card&quot;>
-      <div class=&quot;remark-label&quot;>
-        <svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot;><path d=&quot;M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z&quot;/></svg>
-        Remarks
-      </div>
-      <div class=&quot;remark-text&quot;>${s.remark}</div>
-    </div>
-  </div>` : ''}
   `;
 
   document.getElementById('dashboard').innerHTML = html;
