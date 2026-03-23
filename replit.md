@@ -98,11 +98,16 @@ DX Project Tracker — a vanilla HTML/CSS/JS dashboard for monitoring website la
 
 - Entry: `index.html` — self-contained dashboard with CSS and JavaScript
 - Vite config: simplified (no React plugin, no Tailwind) — just serves the static HTML
-- Pages: Dashboard (home), Sign Off Sheet, QA Report, Site Health
-- Features: Password-protected login (sessionStorage-based), branding as "DX Project Tracker"
-- Site Health page (Page 4): Redesigned layout with dark blue banner + circular Overall Score, 4 health cards (SEO Health, Global Content, Functional Health, Technical Health), SEO Category Breakdown with horizontal progress bars, TTV Analysis, and Remarks
-- All report modals preserved: CDN, ADA/Accessibility, SonarQube Code Optimization, Functional Testing
-- Data: embedded JSON dataset in inline `<script>` tag
+- Pages: Dashboard (home), Site Live Request, Site Launch (iframe), Functional Report (page 5)
+- Features: Password-protected login (`*Mile123*`, sessionStorage key `dxpt_auth`), branding as "Website Health"
+- 18 sites total (7 Feb 2026, 11 Mar 2026), sorted by launch date descending, with month filter buttons
+- Site Launch page (Page 4): iframe srcdoc with entity-encoded HTML, dark blue banner + circular Overall Score, 4 health cards, SEO Category Breakdown, TTV Analysis, and Remarks
+- Functional Report page (Page 5): sidebar of all 18 sites, sheet tabs (Functional QA, Design, Analytics, SEO QA, Content QA, IT QA), table with PASS/FAIL/NA badges
+- FUNC_XL: embedded JSON with parsed Excel QA checklist data per site key
+- FUNC_SITES: ordered to match SITES sorted order; FUNC_MAP maps site names to FUNC_XL keys; FUNC_LABELS has display titles
+- Routing: `openFunctionalReport(nameOrIdx)` accepts site name string (from iframe onclick) or index; looks up in FUNC_SITES by name
+- All report modals preserved: CDN, ADA/Accessibility, SonarQube Code Optimization
+- Data: embedded JSON dataset in inline `<script>` tag (~6.7 MB total with QA data)
 
 ### `scripts` (`@workspace/scripts`)
 
