@@ -1654,20 +1654,7 @@ function renderReport(month, idx) {
         </div>
       </div>
 
-      <!-- Team Sign-Off section -->
-      <div style="margin:16px 24px 0">
-        <div class="p3-section-title">Team Sign-Off Status</div>
-        <div class="p3-so-grid">
-          ${buildSignoffCards(r)}
-        </div>
-      </div>
-      ${r.qaData.Comments ? `<div style="margin:10px 24px 0;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:.8rem;color:var(--text2)">
-        <strong style="color:var(--text3)">Comments: </strong>${r.qaData.Comments}
-      </div>` : ''}
-      ${r.qaChecklistNote ? `<div style="margin:8px 24px 0;padding:10px 14px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:8px;font-size:.78rem;color:var(--warn)">
-        ⚠️ ${r.qaChecklistNote}
-      </div>` : ''}
-
+      
       <!-- QA Checklist Detail -->
       <div class="p3-cl-section">
         <div class="p3-cl-section-title">Detailed QA Checklist</div>
