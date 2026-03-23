@@ -2798,58 +2798,62 @@ function renderDashboard(s) {
 
   <div class=&quot;divider&quot;></div>
 
-  <!-- REMARKS -->
-  ${s.remark ? `
-  <div class=&quot;section fade-up&quot;>
-    <div class=&quot;remark-card&quot;>
-      <div class=&quot;remark-label&quot;>
-        <svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot;><path d=&quot;M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z&quot;/></svg>
-        Remarks
-      </div>
-      <div class=&quot;remark-text&quot;>${s.remark}</div>
-    </div>
-  </div>` : ''}
-
-  <!-- TTV ANALYSIS -->
-  <div class=&quot;section fade-up&quot;>
-    <div class=&quot;section-header&quot;>
-      <div class=&quot;section-title&quot;>
-        <div class=&quot;section-title-icon&quot; style=&quot;background:#eff6ff&quot;>📅</div>
-        TTV Analysis — Planned vs Actual
-      </div>
-    </div>
-    <div class=&quot;ttv-card&quot;>
-      <div class=&quot;ttv-inner&quot;>
-        <div class=&quot;ttv-block&quot;>
-          <div class=&quot;ttv-label&quot;>Planned TTV</div>
-          <div class=&quot;ttv-value&quot;>${planned} <span class=&quot;ttv-unit&quot;>Weeks</span></div>
+  <!-- TTV ANALYSIS + REMARKS side by side -->
+  <div class=&quot;section fade-up&quot; style=&quot;display:flex;gap:20px;align-items:stretch;flex-wrap:wrap;&quot;>
+    <div style=&quot;flex:1;min-width:320px;display:flex;flex-direction:column;&quot;>
+      <div class=&quot;section-header&quot;>
+        <div class=&quot;section-title&quot;>
+          <div class=&quot;section-title-icon&quot; style=&quot;background:#eff6ff&quot;>📅</div>
+          TTV Analysis — Planned vs Actual
         </div>
-        <div class=&quot;ttv-block&quot;>
-          <div class=&quot;ttv-label&quot;>Actual TTV</div>
-          <div class=&quot;ttv-value ${ttvDelta>5?'score-red':ttvDelta>0?'score-amber':'score-green'}&quot;>${actual} <span class=&quot;ttv-unit&quot;>Weeks</span></div>
-        </div>
-        <div class=&quot;ttv-bar-section&quot;>
-          <div class=&quot;ttv-compare-label&quot;>📊 Timeline comparison</div>
-          <div class=&quot;ttv-bar-row&quot;>
-            <span class=&quot;ttv-bar-label&quot;>Planned</span>
-            <div class=&quot;ttv-bar-track&quot;>
-              <div class=&quot;ttv-bar-fill bar-green&quot; style=&quot;width:${Math.min((planned/ttvMax)*100,100)}%&quot;></div>
+      </div>
+      <div class=&quot;ttv-card&quot; style=&quot;flex:1;&quot;>
+        <div class=&quot;ttv-inner&quot;>
+          <div class=&quot;ttv-block&quot;>
+            <div class=&quot;ttv-label&quot;>Planned TTV</div>
+            <div class=&quot;ttv-value&quot;>${planned} <span class=&quot;ttv-unit&quot;>Weeks</span></div>
+          </div>
+          <div class=&quot;ttv-block&quot;>
+            <div class=&quot;ttv-label&quot;>Actual TTV</div>
+            <div class=&quot;ttv-value ${ttvDelta>5?'score-red':ttvDelta>0?'score-amber':'score-green'}&quot;>${actual} <span class=&quot;ttv-unit&quot;>Weeks</span></div>
+          </div>
+          <div class=&quot;ttv-bar-section&quot;>
+            <div class=&quot;ttv-compare-label&quot;>📊 Timeline comparison</div>
+            <div class=&quot;ttv-bar-row&quot;>
+              <span class=&quot;ttv-bar-label&quot;>Planned</span>
+              <div class=&quot;ttv-bar-track&quot;>
+                <div class=&quot;ttv-bar-fill bar-green&quot; style=&quot;width:${Math.min((planned/ttvMax)*100,100)}%&quot;></div>
+              </div>
+              <span class=&quot;ttv-bar-val&quot;>${planned} Weeks</span>
             </div>
-            <span class=&quot;ttv-bar-val&quot;>${planned} Weeks</span>
-          </div>
-          <div class=&quot;ttv-bar-row&quot;>
-            <span class=&quot;ttv-bar-label&quot;>Actual</span>
-            <div class=&quot;ttv-bar-track&quot;>
-              <div class=&quot;ttv-bar-fill ${ttvDelta>5?'bar-red':ttvDelta>0?'bar-amber':'bar-green'}&quot; style=&quot;width:${Math.min((actual/ttvMax)*100,100)}%&quot;></div>
+            <div class=&quot;ttv-bar-row&quot;>
+              <span class=&quot;ttv-bar-label&quot;>Actual</span>
+              <div class=&quot;ttv-bar-track&quot;>
+                <div class=&quot;ttv-bar-fill ${ttvDelta>5?'bar-red':ttvDelta>0?'bar-amber':'bar-green'}&quot; style=&quot;width:${Math.min((actual/ttvMax)*100,100)}%&quot;></div>
+              </div>
+              <span class=&quot;ttv-bar-val&quot;>${actual} Weeks</span>
             </div>
-            <span class=&quot;ttv-bar-val&quot;>${actual} Weeks</span>
-          </div>
-          <div class=&quot;ttv-delta&quot; style=&quot;background:${ttvBg};color:${ttvTx};border:1px solid ${ttvTx}40&quot;>
-            ${ttvDelta<=0?'✅':'⚠️'} ${ttvStatus}
+            <div class=&quot;ttv-delta&quot; style=&quot;background:${ttvBg};color:${ttvTx};border:1px solid ${ttvTx}40&quot;>
+              ${ttvDelta<=0?'✅':'⚠️'} ${ttvStatus}
+            </div>
           </div>
         </div>
       </div>
     </div>
+    ${s.remark ? `
+    <div style=&quot;flex:1;min-width:280px;display:flex;flex-direction:column;&quot;>
+      <div class=&quot;section-header&quot;>
+        <div class=&quot;section-title&quot;>
+          <div class=&quot;section-title-icon&quot; style=&quot;background:#fef3c7&quot;>
+            <svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.2&quot;><path d=&quot;M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z&quot;/></svg>
+          </div>
+          Remarks
+        </div>
+      </div>
+      <div class=&quot;remark-card&quot; style=&quot;flex:1;&quot;>
+        <div class=&quot;remark-text&quot;>${s.remark}</div>
+      </div>
+    </div>` : ''}
   </div>
   `;
 
