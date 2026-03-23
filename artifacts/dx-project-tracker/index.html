@@ -3070,8 +3070,9 @@ function p5Render(key,sn){
   const area=document.getElementById('p5TableArea');
   if(!rows||!rows.length){area.innerHTML='<div class="p5-no-data">No data.</div>';return;}
   const hdr=rows[0];const data=rows.slice(1);
-  const visCols=hdr.map((_,i)=>i).filter(i=>!/(owner)/i.test(hdr[i]||''));
-  const visH=visCols.map(i=>hdr[i]);
+  const allowedCols=/^(no|bucket|section|tasks|checklist(\s*points)?|description|test\s*link\s*status|pre[- ]live\s*status|post[- ]live\s*status|status)$/i;
+  const visCols=hdr.map((_,i)=>i).filter(i=>{var h=(hdr[i]||'').replace(/\n.*/,'').trim();return allowedCols.test(h);});
+  const visH=visCols.map(i=>(hdr[i]||'').replace(/\n.*/,'').trim());
   const statusSet=new Set(visH.map((h,vi)=>p5IsStatus(h)?vi:-1).filter(x=>x>=0));
   const thead=visH.map(h=>'<th>'+p5Esc(h)+'</th>').join('');
   const tbody=data.map(row=>{
