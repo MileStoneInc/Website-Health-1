@@ -1233,6 +1233,9 @@ function closeModalId(id) {
   var m = document.getElementById(id);
   if (m) m.style.display = 'none';
 }
+function closeModal(id, e) {
+  if (e && e.target && e.target.id === id) closeModalId(id);
+}
 function showPage(n) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
