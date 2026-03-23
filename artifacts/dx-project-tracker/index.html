@@ -1097,9 +1097,9 @@ if(sessionStorage.getItem('dxpt_auth')==='1'){
   <!-- Month filter -->
   <div class="month-bar">
     <label>2026</label>
-    <button class="month-btn active" onclick="selectMonth('Jan 2026',this)">Jan 2026</button>
+    <button class="month-btn" onclick="selectMonth('Jan 2026',this)">Jan 2026</button>
     <button class="month-btn" onclick="selectMonth('Feb 2026',this)">Feb 2026</button>
-    <button class="month-btn" onclick="selectMonth('Mar 2026',this)">Mar 2026</button>
+    <button class="month-btn active" onclick="selectMonth('Mar 2026',this)">Mar 2026</button>
     <button class="month-btn" style="opacity:.4;pointer-events:none">Apr 2026</button>
     <button class="month-btn" style="opacity:.4;pointer-events:none">May 2026</button>
     <button class="month-btn" style="opacity:.4;pointer-events:none">Jun 2026</button>
@@ -1216,7 +1216,7 @@ const DB = {"Jan 2026":[{"siteLiveWeek":"1/5/2026 to 1/7/2026","siteLiveDate":"J
 /* ══════════════════════════════════════════
    STATE
 ══════════════════════════════════════════ */
-let activeMonth = 'Jan 2026';
+let activeMonth = 'Mar 2026';
 let activeWeek  = 'all';
 let sortCol     = -1;
 let sortDir     = 1;
@@ -1818,7 +1818,7 @@ function renderP3Sidebar() {
     byMonth[site.month].push(site);
   });
 
-  list.innerHTML = Object.keys(byMonth).map(month => {
+  list.innerHTML = Object.keys(byMonth).reverse().map(month => {
     const items = byMonth[month].map(site => {
       const isActive = site.wrikeId === p3ActiveWrikeId;
       const url = (site.domain||'—').replace(/^https?:\/\//, '').replace(/\/$/, '');
