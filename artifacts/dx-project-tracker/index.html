@@ -1807,11 +1807,10 @@ function renderReport(month, idx) {
           <div class="p3-project-card-icon">🏨</div>
           <div class="p3-project-card-info">
             <div class="p3-project-card-name">${r.propertyName||domainClean||'Project'}</div>
-            <div class="p3-project-card-domain">
-              ${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank">${r.liveDomain}</a>` : '<span style="color:var(--text3)">No live domain</span>'}
-            </div>
-            <div class="p3-project-card-links">
-              ${r.testLink ? `<a href="${r.testLink}" target="_blank" class="p3-card-link">🧪 Test Site</a>` : ''}
+            <div class="p3-cl-section-title" style="margin:8px 0 4px;font-size:.85rem;">Test and Live URL</div>
+            <div class="p3-project-card-links" style="flex-wrap:wrap;gap:8px;">
+              ${r.testLink ? `<a href="${r.testLink}" target="_blank" class="p3-card-link">🧪 Test URL: <span style="font-weight:400">${r.testLink}</span></a>` : ''}
+              ${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank" class="p3-card-link">🌐 Live URL: <span style="font-weight:400">${r.liveDomain}</span></a>` : ''}
               ${r.qaChecklistUrl ? `<a href="${r.qaChecklistUrl}" target="_blank" class="p3-card-link">📊 SharePoint Checklist</a>` : ''}
             </div>
           </div>
@@ -1831,31 +1830,6 @@ function renderReport(month, idx) {
             </div>
             <div class="p3-ring-caption">${r.qaPass} / ${r.qaTotal} Approved</div>
           </div>
-        </div>
-
-        <!-- Project metadata grid -->
-        <div class="p3-meta-grid">
-          ${[
-            ['📅 Date', r.siteLiveDate],
-            ['📆 Week', r.siteLiveWeek],
-            ['🏷 Brand', r.brandName],
-            ['🖥 Server', r.server],
-            ['👤 CSM', r.csm],
-            ['🌐 Type', r.websiteType],
-            ['📦 Actual Plan', r.actualPlanType],
-            ['📦 New Plan', r.newPlanType],
-            ['🔑 Wrike ID', r.wrikeId],
-            ['🆔 Cust ID', r.mainCustId],
-            ['📍 Location ID', r.locationId],
-          ].filter(([,v])=>v).map(([k,v])=>`
-            <span class="p3-meta-pill">
-              <span class="p3-meta-key">${k}</span>
-              <span class="p3-meta-val">${v}</span>
-            </span>`).join('')}
-          ${r.features ? `<span class="p3-meta-pill" style="flex-basis:100%;border-radius:8px">
-            <span class="p3-meta-key">⚡ Features</span>
-            <span class="p3-meta-val" style="font-weight:400">${r.features}</span>
-          </span>` : ''}
         </div>
       </div>
 
