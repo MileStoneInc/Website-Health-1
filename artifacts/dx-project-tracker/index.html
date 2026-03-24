@@ -259,6 +259,42 @@ body{
 }
 .main-content > .page-header{flex-shrink:0}
 
+/* upcoming section */
+.upcoming-section{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  margin:0 0 20px;
+  overflow:hidden;
+  box-shadow:0 2px 12px rgba(2,132,199,.06);
+}
+.upcoming-header{
+  padding:16px 20px 12px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(2,132,199,.06),rgba(56,189,248,.04));
+}
+.upcoming-title-row{
+  display:flex;align-items:center;gap:10px;
+}
+.upcoming-icon{font-size:1.2rem;}
+.upcoming-title{
+  font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;color:var(--text1);margin:0;
+}
+.upcoming-count{
+  font-size:.72rem;font-weight:600;
+  background:rgba(2,132,199,.12);color:#0284c7;
+  padding:3px 10px;border-radius:20px;
+}
+.upcoming-sub{
+  font-size:.73rem;color:var(--text3);margin:4px 0 0;
+}
+.upcoming-section .table-wrap{max-height:320px;overflow-y:auto;}
+.upcoming-section table{font-size:.78rem;}
+.upcoming-section th{font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;background:#f8fafc;color:var(--text2);white-space:nowrap;}
+.table-section-label{
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:700;color:var(--text1);white-space:nowrap;
+}
+
 /* table toolbar */
 .table-toolbar{
   display:flex;align-items:center;gap:12px;
@@ -1111,6 +1147,39 @@ if(sessionStorage.getItem('dxpt_auth')==='1'){
     <button class="month-btn" style="opacity:.4;pointer-events:none">Dec 2026</button>
   </div>
 
+  <!-- Upcoming Launches Section -->
+  <div id="upcomingSection" class="upcoming-section">
+    <div class="upcoming-header">
+      <div class="upcoming-title-row">
+        <span class="upcoming-icon">🚀</span>
+        <h2 class="upcoming-title">Upcoming / This Week's Site Launches</h2>
+        <span class="upcoming-count" id="upcomingCount"></span>
+      </div>
+      <p class="upcoming-sub">Sites scheduled to go live this week and next week</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Site Live Date</th>
+            <th>Week</th>
+            <th>Main Cust ID</th>
+            <th>Wrike ID</th>
+            <th>Location ID</th>
+            <th>Test Link</th>
+            <th>Live Domain</th>
+            <th>View Details</th>
+            <th>QA Report</th>
+          </tr>
+        </thead>
+        <tbody id="upcomingBody"></tbody>
+      </table>
+      <div id="upcomingEmpty" class="empty-state" style="display:none">
+        <p>No upcoming launches this week</p>
+      </div>
+    </div>
+  </div>
+
   <div class="p2-layout">
     <!-- Sidebar -->
     <div class="sidebar">
@@ -1121,6 +1190,7 @@ if(sessionStorage.getItem('dxpt_auth')==='1'){
     <!-- Main content -->
     <div class="main-content">
       <div class="table-toolbar">
+        <div class="table-section-label">📋 All Sites — Full List</div>
         <input class="search-box" id="searchBox" placeholder="Search domain, brand, CSM, Wrike ID…" oninput="renderTable()"/>
         <span class="row-count" id="rowCount"></span>
       </div>
@@ -1217,7 +1287,7 @@ const DB = {"Jan 2026":[{"siteLiveWeek":"1/5/2026 to 1/7/2026","siteLiveDate":"J
    STATE
 ══════════════════════════════════════════ */
 let activeMonth = 'Mar 2026';
-let activeWeek  = 'upcoming';
+let activeWeek  = 'all';
 let sortCol     = -1;
 let sortDir     = 1;
 let activeRowForReport = null;
@@ -1253,15 +1323,51 @@ function showPage(n) {
 ══════════════════════════════════════════ */
 function selectMonth(month, btn) {
   activeMonth = month;
-  activeWeek  = 'upcoming';
+  activeWeek  = 'all';
   document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderPage2();
 }
 
 function renderPage2() {
+  renderUpcoming();
   renderSidebar();
   renderTable();
+}
+
+function renderUpcoming() {
+  var allRows = DB[activeMonth] || [];
+  var range = getUpcomingWeeks();
+  var upcoming = allRows.filter(function(r) {
+    var ws = parseWeekStart(r.siteLiveWeek);
+    return ws >= range.start && ws <= range.end;
+  });
+  var tbody = document.getElementById('upcomingBody');
+  var empty = document.getElementById('upcomingEmpty');
+  var countEl = document.getElementById('upcomingCount');
+  var section = document.getElementById('upcomingSection');
+  countEl.textContent = upcoming.length + ' site' + (upcoming.length !== 1 ? 's' : '');
+  if (!upcoming.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    section.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = upcoming.map(function(r) {
+    var ri = allRows.indexOf(r);
+    return '<tr>' +
+      '<td>' + (r.siteLiveDate || '—') + '</td>' +
+      '<td style="font-size:.72rem;white-space:nowrap;">' + (r.siteLiveWeek || '—') + '</td>' +
+      '<td>' + (r.mainCustId || '—') + '</td>' +
+      '<td style="font-family:monospace;font-size:.75rem">' + (r.wrikeId || '—') + '</td>' +
+      '<td>' + (r.locationId || '—') + '</td>' +
+      '<td class="td-link">' + (r.testLink ? '<a href="' + r.testLink + '" target="_blank" title="' + r.testLink + '">🔗 Test</a>' : '—') + '</td>' +
+      '<td class="td-link">' + (r.liveDomain ? '<a href="' + r.liveDomain + '" target="_blank" title="' + r.liveDomain + '">' + r.liveDomain.replace(/^https?:\/\//, '').replace(/\/$/, '').substring(0, 30) + '</a>' : '—') + '</td>' +
+      '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
+      '<td><button class="btn-sm btn-qa" onclick="openQAReport(' + ri + ')">📊 QA Report</button></td>' +
+      '</tr>';
+  }).join('');
 }
 
 function parseWeekStart(w) {
@@ -1275,7 +1381,6 @@ function renderSidebar() {
   weeks.sort(function(a,b){ return parseWeekStart(b) - parseWeekStart(a); });
   const list  = document.getElementById('weekList');
   list.innerHTML = `<button class="week-btn ${activeWeek==='all'?'active':''}" onclick="selectWeek('all',this)">All Weeks (${rows.length})</button>`;
-  list.innerHTML += `<button class="week-btn ${activeWeek==='upcoming'?'active':''}" onclick="selectWeek('upcoming',this)">📅 Upcoming Launches<br><small style="opacity:.6">This &amp; next week</small></button>`;
   weeks.forEach(w => {
     const count = rows.filter(r => r.siteLiveWeek === w).length;
     list.innerHTML += `<button class="week-btn ${activeWeek===w?'active':''}" onclick="selectWeek('${w.replace(/'/g,"\\'")}',this)">${w}<br><small style="opacity:.6">${count} sites</small></button>`;
