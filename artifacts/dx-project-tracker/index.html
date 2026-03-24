@@ -3140,19 +3140,19 @@ selectSite(0);
 <script>
 
 // CDN_PDFS loaded from pdf-data.js
-const CDN_LABELS={&quot;Grand Velas Riviera Maya&quot;:&quot;rivieramaya.grandvelas.com &#8212; 7 Days CDN&quot;,&quot;Holiday Inn Express Waikīkī&quot;:&quot;www.hiexwaikiki.com &#8212; 7 Days CDN&quot;,&quot;Bien VenU Event Center&quot;:&quot;www.bienvenuevents.com &#8212; 7 Days CDN&quot;,&quot;Kaana Belize Resort&quot;:&quot;www.kaanabelize.com &#8212; 7 Days CDN&quot;,&quot;Chula Vista Resort&quot;:&quot;www.chulavistaresort.com &#8212; 7 Days CDN&quot;,&quot;Hotel Nikko SF – Japanese&quot;:&quot;www.hotelnikkosf.com &#8212; 7 Days CDN (JA)&quot;,&quot;Hotel Nikko SF – Chinese&quot;:&quot;www.hotelnikkosf.com &#8212; 7 Days CDN (CN)&quot;,&quot;Sandy Shore&quot;:&quot;www.sandyshore.com &#8212; 7 Days CDN&quot;,&quot;The Scottsdale Resort&quot;:&quot;www.thescottsdaleresort.com &#8212; 7 Days CDN&quot;,&quot;Radisson Bogota Metrotel&quot;:&quot;www.radissonbogotametrotel.com &#8212; 7 Days CDN&quot;,&quot;Cambria Burbank&quot;:&quot;www.cambriaburbank.com &#8212; 7 Days CDN&quot;,&quot;United Dairy Farmers&quot;:&quot;www.udfinc.com &#8212; 7 Days CDN&quot;,&quot;Lark Hotels&quot;:&quot;www.larkhotels.com &#8212; 7 Days CDN&quot;,&quot;Courier Hotel&quot;:&quot;www.courierhotel.com &#8212; 7 Days CDN&quot;,&quot;Los Cabos Spanish&quot;:&quot;loscabos.grandvelas.com.mx &#8212; 7 Days CDN&quot;,&quot;Mitsubishi Santaclara&quot;:&quot;www.mitsubishi-santaclara.mx &#8212; 7 Days CDN&quot;,&quot;Mitsubishi Riomayo&quot;:&quot;www.mitsubishi-riomayo.mx &#8212; 7 Days CDN&quot;,&quot;Hotel Ardent&quot;:&quot;www.hotelardent.com &#8212; 7 Days CDN&quot;};
+// CDN_LABELS loaded from pdf-data.js
 // ADA_PDFS loaded from pdf-data.js
-const ADA_LABELS={&quot;Grand Velas Riviera Maya&quot;:&quot;Grand Velas Riviera Maya &#8212; Accessibility Report (03-01-2026)&quot;,&quot;Holiday Inn Express Waikīkī&quot;:&quot;Holiday Inn Express Waikiki &#8212; Accessibility Report (02-25-2026)&quot;,&quot;Bien VenU Event Center&quot;:&quot;Bien VenU Event Center &#8212; Accessibility Report (02-25-2026)&quot;,&quot;Kaana Belize Resort&quot;:&quot;Kaana Belize Resort &#8212; ADA Report (02-26-2026)&quot;,&quot;Chula Vista Resort&quot;:&quot;Chula Vista Resort &#8212; Accessibility Report (02-27-2026)&quot;,&quot;Hotel Nikko SF – Japanese&quot;:&quot;Hotel Nikko SF (JA) &#8212; Accessibility Report (02-26-2026)&quot;,&quot;Hotel Nikko SF – Chinese&quot;:&quot;Hotel Nikko SF (CN) &#8212; Accessibility Report (02-26-2026)&quot;,&quot;Hotel Ardent&quot;:&quot;Hotel Ardent &#8212; Accessibility Report (03-03-2026)&quot;,&quot;Los Cabos Spanish&quot;:&quot;Grand Velas Los Cabos &#8212; Accessibility Report (03-05-2026)&quot;,&quot;Courier Hotel&quot;:&quot;The Courier &#8212; Accessibility Report (03-14-2026)&quot;,&quot;Radisson Bogota Metrotel&quot;:&quot;Radisson Bogota Metrotel &#8212; Accessibility Report (03-11-2026)&quot;,&quot;Cambria Burbank&quot;:&quot;Cambria Hotel Burbank Airport &#8212; Accessibility Report (03-11-2026)&quot;,&quot;United Dairy Farmers&quot;:&quot;United Dairy Farmers &#8212; Accessibility Report (03-14-2026)&quot;,&quot;Lark Hotels&quot;:&quot;Lark Hotels Corporate &#8212; Accessibility Report (03-23-2026)&quot;,&quot;The Scottsdale Resort&quot;:&quot;The Scottsdale Resort and Spa &#8212; Accessibility Report (03-13-2026)&quot;,&quot;Sandy Shore&quot;:&quot;Sandy Shore Motel &#8212; Accessibility Report (03-18-2026)&quot;};
+// ADA_LABELS loaded from pdf-data.js
 
 var _pdfJsLoading=false;
-function _ensurePdfJs(cb){if(typeof pdfjsLib!==&quot;undefined&quot;){cb();return;}if(_pdfJsLoading){setTimeout(function(){_ensurePdfJs(cb);},120);return;}_pdfJsLoading=true;var s=document.createElement(&quot;script&quot;);s.src=&quot;https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js&quot;;s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc=&quot;https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js&quot;;cb();};document.head.appendChild(s);}
-async function _renderPdfIntoContainer(b64,container){try{var bin=atob(b64.split(&quot;,&quot;)[1]);var bytes=new Uint8Array(bin.length);for(var i=0;i&lt;bin.length;i++)bytes[i]=bin.charCodeAt(i);var doc=await pdfjsLib.getDocument({data:bytes}).promise;container.innerHTML=&quot;&quot;;for(var p=1;p&lt;=doc.numPages;p++){var page=await doc.getPage(p);var vp=page.getViewport({scale:1.5});var canvas=document.createElement(&quot;canvas&quot;);canvas.style.cssText=&quot;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.6);max-width:100%;display:block;background:#fff;&quot;;canvas.width=vp.width;canvas.height=vp.height;container.appendChild(canvas);await page.render({canvasContext:canvas.getContext(&quot;2d&quot;),viewport:vp}).promise;}}catch(err){container.innerHTML=&quot;&lt;div style=&apos;color:#ef4444;padding:40px;text-align:center;&apos;&gt;Failed to render: &quot;+err.message+&quot;&lt;/div&gt;&quot;;}}
+function _ensurePdfJs(cb){cb();}
+function _renderPdfIntoContainer(b64,container){try{var iframe=document.createElement(&quot;iframe&quot;);iframe.style.cssText=&quot;width:100%;height:80vh;border:none;border-radius:6px;background:#fff;&quot;;iframe.src=b64;container.innerHTML=&quot;&quot;;container.appendChild(iframe);}catch(err){container.innerHTML=&quot;&lt;div style='color:#ef4444;padding:40px;text-align:center;'&gt;Failed to render: &quot;+err.message+&quot;&lt;/div&gt;&quot;;}}
 
 function _openPdfModal(modalId,titleId,subId,dlId,cntId,title,label,b64){var modal=document.getElementById(modalId);document.getElementById(titleId).textContent=title;document.getElementById(subId).textContent=label;var dl=document.getElementById(dlId);var cnt=document.getElementById(cntId);if(!b64){cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;&apos;&gt;No report PDF available.&lt;/div&gt;&quot;;dl.style.display=&quot;none&quot;;modal.style.display=&quot;flex&quot;;return;}dl.href=b64;dl.download=(label||&quot;report&quot;).replace(/[^a-z0-9\-]/gi,&quot;_&quot;)+&quot;.pdf&quot;;dl.style.display=&quot;&quot;;modal.style.display=&quot;flex&quot;;cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;padding:40px;text-align:center;&apos;&gt;Rendering PDF&hellip;&lt;/div&gt;&quot;;_ensurePdfJs(function(){_renderPdfIntoContainer(b64,cnt);});}
 
-function openCdnReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;_openPdfModal(&quot;cdnModal&quot;,&quot;cdnModalTitle&quot;,&quot;cdnModalSub&quot;,&quot;cdnDlLink&quot;,&quot;cdnPdfContainer&quot;,n+&quot; &#8212; CDN Report&quot;,CDN_LABELS[n]||&quot;&quot;,CDN_PDFS[n]||null);}
+function openCdnReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openCdnReportByName){parent.openCdnReportByName(n);}else{_openPdfModal(&quot;cdnModal&quot;,&quot;cdnModalTitle&quot;,&quot;cdnModalSub&quot;,&quot;cdnDlLink&quot;,&quot;cdnPdfContainer&quot;,n+&quot; &#8212; CDN Report&quot;,CDN_LABELS[n]||&quot;&quot;,CDN_PDFS[n]||null);}}
 function closeCdnModal(){document.getElementById(&quot;cdnModal&quot;).style.display=&quot;none&quot;;}
-function openAdaReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;_openPdfModal(&quot;adaModal&quot;,&quot;adaModalTitle&quot;,&quot;adaModalSub&quot;,&quot;adaDlLink&quot;,&quot;adaPdfContainer&quot;,n+&quot; &#8212; Accessibility Report&quot;,ADA_LABELS[n]||&quot;&quot;,ADA_PDFS[n]||null);}
+function openAdaReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openAdaReportByName){parent.openAdaReportByName(n);}else{_openPdfModal(&quot;adaModal&quot;,&quot;adaModalTitle&quot;,&quot;adaModalSub&quot;,&quot;adaDlLink&quot;,&quot;adaPdfContainer&quot;,n+&quot; &#8212; Accessibility Report&quot;,ADA_LABELS[n]||&quot;&quot;,ADA_PDFS[n]||null);}}
 function closeAdaModal(){document.getElementById(&quot;adaModal&quot;).style.display=&quot;none&quot;;}
 document.addEventListener(&quot;keydown&quot;,function(e){if(e.key===&quot;Escape&quot;){closeCdnModal();closeAdaModal();}});
 document.getElementById(&quot;cdnModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeCdnModal();});
@@ -3163,7 +3163,7 @@ document.getElementById(&quot;adaModal&quot;).addEventListener(&quot;click&quot;
 <div id=&quot;sonarModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;&quot;><div style=&quot;background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;&quot;><div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;&quot;><div><div id=&quot;sonarModalTitle&quot; style=&quot;font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;&quot;></div><div id=&quot;sonarModalSub&quot; style=&quot;font-size:.68rem;color:#64748b;margin-top:2px;&quot;></div></div><div style=&quot;display:flex;gap:8px;&quot;><a id=&quot;sonarDlLink&quot; href=&quot;#&quot; download style=&quot;font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(168,85,247,.12);color:#a855f7;border:1px solid rgba(168,85,247,.25);border-radius:7px;padding:5px 11px;text-decoration:none;display:none;&quot;>&#8595; Download</a><button onclick=&quot;closeSonarModal()&quot; style=&quot;background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;&quot;>&#10005;</button></div></div><div id=&quot;sonarImgCnt&quot; style=&quot;flex:1;overflow:auto;background:#0d1117;display:flex;align-items:flex-start;justify-content:center;padding:24px;&quot;><div style=&quot;color:#64748b;padding:40px;&quot;>Loading&hellip;</div></div></div></div>
 <script>
 // SONAR_LABELS loaded from pdf-data.js
-function openSonarReport(idx){var m=document.getElementById(&quot;sonarModal&quot;);var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;var src=SONAR_IMGS[n];document.getElementById(&quot;sonarModalTitle&quot;).textContent=n+&quot; &#8212; Code Optimization&quot;;document.getElementById(&quot;sonarModalSub&quot;).textContent=SONAR_LABELS[n]||&quot;&quot;;var cnt=document.getElementById(&quot;sonarImgCnt&quot;);var dl=document.getElementById(&quot;sonarDlLink&quot;);if(!src){cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;padding:60px;text-align:center;&apos;&gt;No SonarQube report available for this site.&lt;/div&gt;&quot;;dl.style.display=&quot;none&quot;;m.style.display=&quot;flex&quot;;return;}dl.href=src;dl.download=(SONAR_LABELS[n]||&quot;sonarqube&quot;).replace(/[^a-z0-9\-]/gi,&quot;_&quot;)+&quot;.png&quot;;dl.style.display=&quot;&quot;;cnt.innerHTML=&quot;&lt;img src=&apos;&quot;+src+&quot;&apos; style=&apos;max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.6);&apos; alt=&apos;SonarQube Report&apos;/&gt;&quot;;m.style.display=&quot;flex&quot;;}function closeSonarModal(){document.getElementById(&quot;sonarModal&quot;).style.display=&quot;none&quot;;}document.getElementById(&quot;sonarModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeSonarModal();});
+function openSonarReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openSonarReportByName){parent.openSonarReportByName(n);return;}var m=document.getElementById(&quot;sonarModal&quot;);var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;var src=SONAR_IMGS[n];document.getElementById(&quot;sonarModalTitle&quot;).textContent=n+&quot; &#8212; Code Optimization&quot;;document.getElementById(&quot;sonarModalSub&quot;).textContent=SONAR_LABELS[n]||&quot;&quot;;var cnt=document.getElementById(&quot;sonarImgCnt&quot;);var dl=document.getElementById(&quot;sonarDlLink&quot;);if(!src){cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;padding:60px;text-align:center;&apos;&gt;No SonarQube report available for this site.&lt;/div&gt;&quot;;dl.style.display=&quot;none&quot;;m.style.display=&quot;flex&quot;;return;}dl.href=src;dl.download=(SONAR_LABELS[n]||&quot;sonarqube&quot;).replace(/[^a-z0-9\-]/gi,&quot;_&quot;)+&quot;.png&quot;;dl.style.display=&quot;&quot;;cnt.innerHTML=&quot;&lt;img src=&apos;&quot;+src+&quot;&apos; style=&apos;max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.6);&apos; alt=&apos;SonarQube Report&apos;/&gt;&quot;;m.style.display=&quot;flex&quot;;}function closeSonarModal(){document.getElementById(&quot;sonarModal&quot;).style.display=&quot;none&quot;;}document.getElementById(&quot;sonarModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeSonarModal();});
 </script>
 </body>
 </html>
@@ -3412,11 +3412,12 @@ function openFunctionalReport(siteIdxOrName){
 p5BuildSidebar();
 </script>
 
+<script src="pdf-data.js"></script>
 <!-- Sonar Modal -->
 <div id="sonarModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;"><div style="background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;"><div><div id="sonarModalTitle" style="font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div><div id="sonarModalSub" style="font-size:.68rem;color:#64748b;margin-top:2px;"></div></div><div style="display:flex;gap:8px;"><a id="sonarDlLink" href="#" download style="font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(168,85,247,.12);color:#a855f7;border:1px solid rgba(168,85,247,.25);border-radius:7px;padding:5px 11px;text-decoration:none;display:none;">↓ Download</a><button onclick="closeSonarModal()" style="background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;">✕</button></div></div><div id="sonarImgContainer" style="flex:1;overflow:auto;background:#0d1117;display:flex;align-items:flex-start;justify-content:center;padding:20px;"><div style="color:#64748b;font-size:.85rem;padding:40px;">Loading...</div></div></div></div>
 <script>
 // SONAR_IMGS loaded from pdf-data.js
-const SONAR_LABELS={"Grand Velas Riviera Maya":"Grand Velas Riviera Maya — Code Optimization (SonarQube)","Holiday Inn Express Waikīkī":"Holiday Inn Express Waikiki — Code Optimization (SonarQube)","Bien VenU Event Center":"Bien VenU Event Center — Code Optimization (SonarQube)","Kaana Belize Resort":"Kaana Belize Resort — Code Optimization (SonarQube)","Chula Vista Resort":"Chula Vista Resort — Code Optimization (SonarQube)","Hotel Nikko SF – Japanese":"Hotel Nikko SF (JA) — Code Optimization (SonarQube)","Hotel Nikko SF – Chinese":"Hotel Nikko SF (CN) — Code Optimization (SonarQube)"};
+// SONAR_LABELS loaded from pdf-data.js
 
 function openSonarReport(idx){
   var modal=document.getElementById("sonarModal");
@@ -3442,6 +3443,124 @@ function closeSonarModal(){document.getElementById("sonarModal").style.display="
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSonarModal();},true);
 document.getElementById("sonarModal").addEventListener("click",function(e){if(e.target===this)closeSonarModal();});
 
+</script>
+
+
+<!-- CDN Report Modal -->
+<div id="cdnModalOuter" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;">
+      <div>
+        <div id="cdnModalOuterTitle" style="font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div>
+        <div id="cdnModalOuterSub" style="font-size:.68rem;color:#64748b;margin-top:2px;"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a id="cdnDlLinkOuter" href="#" download style="font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.25);border-radius:7px;padding:5px 11px;text-decoration:none;">⬇ Download</a>
+        <button onclick="closeCdnModalOuter()" style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:.85rem;">&times;</button>
+      </div>
+    </div>
+    <div id="cdnPdfContainerOuter" style="flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;"></div>
+  </div>
+</div>
+
+<!-- ADA Report Modal -->
+<div id="adaModalOuter" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;">
+      <div>
+        <div id="adaModalOuterTitle" style="font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div>
+        <div id="adaModalOuterSub" style="font-size:.68rem;color:#64748b;margin-top:2px;"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a id="adaDlLinkOuter" href="#" download style="font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.25);border-radius:7px;padding:5px 11px;text-decoration:none;">⬇ Download</a>
+        <button onclick="closeAdaModalOuter()" style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:.85rem;">&times;</button>
+      </div>
+    </div>
+    <div id="adaPdfContainerOuter" style="flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;align-items:center;gap:16px;"></div>
+  </div>
+</div>
+
+
+<script>
+function _renderPdfOuter(b64, container) {
+  if (!b64) {
+    container.innerHTML = "<div style='color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;'>No report PDF available.</div>";
+    return;
+  }
+  var iframe = document.createElement("iframe");
+  iframe.style.cssText = "width:100%;height:80vh;border:none;border-radius:6px;background:#fff;";
+  iframe.src = b64;
+  container.innerHTML = "";
+  container.appendChild(iframe);
+}
+
+function openCdnReportByName(name) {
+  var modal = document.getElementById("cdnModalOuter");
+  document.getElementById("cdnModalOuterTitle").textContent = name + " — CDN Report";
+  var label = (typeof CDN_LABELS !== "undefined" && CDN_LABELS[name]) || "";
+  document.getElementById("cdnModalOuterSub").textContent = label;
+  var b64 = (typeof CDN_PDFS !== "undefined" && CDN_PDFS[name]) || null;
+  var dl = document.getElementById("cdnDlLinkOuter");
+  var cnt = document.getElementById("cdnPdfContainerOuter");
+  if (!b64) {
+    cnt.innerHTML = "<div style='color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;'>No CDN report available for this site.</div>";
+    dl.style.display = "none";
+  } else {
+    dl.href = b64;
+    dl.download = (label || "cdn_report").replace(/[^a-z0-9\-]/gi, "_") + ".pdf";
+    dl.style.display = "";
+    _renderPdfOuter(b64, cnt);
+  }
+  modal.style.display = "flex";
+}
+
+function openAdaReportByName(name) {
+  var modal = document.getElementById("adaModalOuter");
+  document.getElementById("adaModalOuterTitle").textContent = name + " — Accessibility Report";
+  var label = (typeof ADA_LABELS !== "undefined" && ADA_LABELS[name]) || "";
+  document.getElementById("adaModalOuterSub").textContent = label;
+  var b64 = (typeof ADA_PDFS !== "undefined" && ADA_PDFS[name]) || null;
+  var dl = document.getElementById("adaDlLinkOuter");
+  var cnt = document.getElementById("adaPdfContainerOuter");
+  if (!b64) {
+    cnt.innerHTML = "<div style='color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;'>No accessibility report available for this site.</div>";
+    dl.style.display = "none";
+  } else {
+    dl.href = b64;
+    dl.download = (label || "ada_report").replace(/[^a-z0-9\-]/gi, "_") + ".pdf";
+    dl.style.display = "";
+    _renderPdfOuter(b64, cnt);
+  }
+  modal.style.display = "flex";
+}
+
+function openSonarReportByName(name) {
+  var modal = document.getElementById("sonarModal");
+  var imgSrc = (typeof SONAR_IMGS !== "undefined" && SONAR_IMGS[name]) || null;
+  document.getElementById("sonarModalTitle").textContent = name + " — Code Optimization";
+  document.getElementById("sonarModalSub").textContent = (typeof SONAR_LABELS !== "undefined" && SONAR_LABELS[name]) || "";
+  var cnt = document.getElementById("sonarImgContainer");
+  var dl = document.getElementById("sonarDlLink");
+  if (!imgSrc) {
+    cnt.innerHTML = "<div style='color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;'>No SonarQube report available for this site.</div>";
+    dl.style.display = "none";
+  } else {
+    dl.href = imgSrc;
+    dl.download = (SONAR_LABELS[name] || "sonarqube").replace(/[^a-z0-9\-]/gi, "_") + ".png";
+    dl.style.display = "";
+    cnt.innerHTML = "<img src='" + imgSrc + "' style='max-width:100%;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.5);' alt='SonarQube Report'/>";
+  }
+  modal.style.display = "flex";
+}
+
+function closeCdnModalOuter() { document.getElementById("cdnModalOuter").style.display = "none"; }
+function closeAdaModalOuter() { document.getElementById("adaModalOuter").style.display = "none"; }
+
+document.getElementById("cdnModalOuter").addEventListener("click", function(e) { if (e.target === this) closeCdnModalOuter(); });
+document.getElementById("adaModalOuter").addEventListener("click", function(e) { if (e.target === this) closeAdaModalOuter(); });
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") { closeCdnModalOuter(); closeAdaModalOuter(); }
+}, true);
 </script>
 
 </body>
