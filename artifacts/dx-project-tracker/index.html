@@ -3482,16 +3482,58 @@ document.getElementById("sonarModal").addEventListener("click",function(e){if(e.
 
 
 <script>
-function _renderPdfOuter(b64, container) {
+var _pdfJsLoadedOuter = false;
+var _pdfJsLoadingOuter = false;
+function _ensurePdfJsOuter(cb) {
+  if (_pdfJsLoadedOuter) { cb(); return; }
+  if (_pdfJsLoadingOuter) { setTimeout(function(){ _ensurePdfJsOuter(cb); }, 120); return; }
+  _pdfJsLoadingOuter = true;
+  var s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  s.onload = function() {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    _pdfJsLoadedOuter = true;
+    cb();
+  };
+  s.onerror = function() {
+    _pdfJsLoadingOuter = false;
+    cb();
+  };
+  document.head.appendChild(s);
+}
+
+async function _renderPdfOuter(b64, container) {
   if (!b64) {
     container.innerHTML = "<div style='color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;'>No report PDF available.</div>";
     return;
   }
-  var iframe = document.createElement("iframe");
-  iframe.style.cssText = "width:100%;height:80vh;border:none;border-radius:6px;background:#fff;";
-  iframe.src = b64;
-  container.innerHTML = "";
-  container.appendChild(iframe);
+  container.innerHTML = "<div style='color:#64748b;padding:40px;text-align:center;'>Rendering PDF\u2026</div>";
+  _ensurePdfJsOuter(async function() {
+    try {
+      if (typeof pdfjsLib === "undefined") {
+        container.innerHTML = "<div style='color:#ef4444;padding:40px;text-align:center;'>PDF viewer could not be loaded. Use the Download button instead.</div>";
+        return;
+      }
+      var raw = b64.split(",")[1];
+      var bin = atob(raw);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var doc = await pdfjsLib.getDocument({ data: bytes }).promise;
+      container.innerHTML = "";
+      for (var p = 1; p <= doc.numPages; p++) {
+        var page = await doc.getPage(p);
+        var vp = page.getViewport({ scale: 1.5 });
+        var canvas = document.createElement("canvas");
+        canvas.style.cssText = "border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.6);max-width:100%;display:block;background:#fff;margin-bottom:16px;";
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        container.appendChild(canvas);
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+      }
+    } catch (err) {
+      container.innerHTML = "<div style='color:#ef4444;padding:40px;text-align:center;'>Failed to render: " + err.message + "</div>";
+    }
+  });
 }
 
 function openCdnReportByName(name) {
