@@ -1,0 +1,33 @@
+https://themockingbirdhotel-2025.w016cms.milestoneinternet.info/  -> 
+By clicking on Functional Report  -> 393952 Marriott International  Inc (Parent)  Hotel Vanity Sites for Marriott (Parent) - The Mockingbird formerly Beem - All Teams Common QA Checklist with Dashbaord
+By clicking on Code Optimization -> File needs to be upload (open in pop up … attached Image) 	
+
+https://eventcalendarintake-marriott-2026.w012cms.milestoneinternet.info/ 
+By clicking on Functional Report  -> N/A 
+By clicking on Code Optimization -> www.ecintake.marriott.com (open in pop up … attached Image) 
+
+https://hallartshotel.w016cms.milestoneinternet.info/
+
+By clicking on Functional Report  -> 388447 Marriott International Inc (Parent)  Hotel Vanity Sites for Marriott (Parent)  Hall Arts Hotel (Coury) - All Teams Common QA Checklist with Dashbaord
+By clicking on Code Optimization -> File needs to be upload (open in pop up … attached Image) 
+
+https://cambriacalabasas-2025.w011cms.milestoneinternet.info/
+By clicking on Functional Report  -> 1675112314-DMC Connect (AI Translation)- All Teams Common QA Checklist with Dashbaord
+By clicking on Code Optimization -> cambriacalabasas-2025.w011cms.milestoneinternet.info - SonarQube (open in pop up … attached Image) 
+
+
+https://connecttravelservices-translation.w021cms.milestoneinternet.info/
+By clicking on Functional Report  -> 389991 24Seven Hotels (Parent)  Cambria Hotel Calabasas  - All Teams Common QA Checklist with Dashbaord
+By clicking on Code Optimization -> connecttravelservices-ai-translation-SonarQube  (open in pop up … attached Image) 
+
+
+https://cambrialax-2025.w011cms.milestoneinternet.info/
+
+By clicking on Functional Report  -> 389661 24Seven Hotels (Parent)  Cambria Hotel LAX - All Teams Common QA Checklist with Dashbaord
+By clicking on Code Optimization -> cambrialax-2025.w011cms.milestoneinternet.info - SonarQube  (open in pop up … attached Image) 
+
+https://thebayviewbarharbor.web4cms.milestoneinternet.info/
+
+By clicking on Functional Report  -> 1782462552 - The Bayview Hotel - All Teams Common QA Checklist with Dashbaord (1)
+By clicking on Code Optimization -> thebayviewbarharbor.web4cms.milestoneinternet.info - SonarQube 
+(open in pop up … attached Image) 
