@@ -295,6 +295,66 @@ body{
   font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:700;color:var(--text1);white-space:nowrap;
 }
 
+/* PAGE 6 – Pre-Production */
+#page6{padding:0;overflow-y:auto;background:var(--bg);}
+.pp-header{
+  background:linear-gradient(135deg,#0c4a6e,#0369a1);
+  padding:20px 28px 16px;color:#fff;
+}
+.pp-header-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.pp-domain{font-family:'DM Sans',sans-serif;font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+.pp-domain a{color:#fff;text-decoration:none;}
+.pp-domain a:hover{text-decoration:underline;}
+.pp-domain .ext-icon{font-size:.8rem;opacity:.7;}
+.pp-back-btn{
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;
+  border-radius:8px;padding:6px 14px;font-size:.78rem;font-weight:600;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+}
+.pp-back-btn:hover{background:rgba(255,255,255,.25);}
+.pp-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:.75rem;opacity:.85;}
+.pp-meta-item{display:flex;align-items:center;gap:5px;}
+.pp-meta-icon{font-size:.85rem;}
+.pp-body{padding:24px 28px;max-width:1200px;margin:0 auto;}
+.pp-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.pp-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:20px;text-align:center;position:relative;
+  box-shadow:0 1px 6px rgba(0,0,0,.04);
+}
+.pp-card-value{font-family:'DM Sans',sans-serif;font-size:2rem;font-weight:800;margin:0 0 2px;}
+.pp-card-label{font-size:.78rem;font-weight:600;color:var(--text1);margin:0 0 4px;}
+.pp-card-target{font-size:.68rem;color:var(--text3);margin:0 0 10px;}
+.pp-card-links{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
+.pp-report-link{
+  font-size:.72rem;font-weight:600;color:#0284c7;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;text-decoration:none;
+}
+.pp-report-link:hover{text-decoration:underline;color:#0369a1;}
+.pp-report-link .ricon{font-size:.8rem;}
+.pp-seo-section{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:24px;box-shadow:0 1px 6px rgba(0,0,0,.04);
+}
+.pp-seo-title{font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;color:var(--text1);margin:0 0 18px;}
+.pp-seo-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);}
+.pp-seo-row:last-child{border-bottom:none;}
+.pp-seo-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+.pp-seo-name{font-size:.8rem;font-weight:600;color:var(--text1);min-width:120px;}
+.pp-seo-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.pp-seo-bar-fill{height:100%;border-radius:4px;transition:width .5s ease;}
+.pp-seo-pct{font-size:.78rem;font-weight:700;min-width:50px;text-align:right;}
+.pp-overall{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  position:relative;width:100px;height:100px;flex-shrink:0;
+}
+.pp-overall-ring{transform:rotate(-90deg);}
+.pp-overall-value{
+  position:absolute;font-family:'DM Sans',sans-serif;font-size:1.4rem;font-weight:800;
+}
+.pp-overall-label{font-size:.65rem;color:var(--text3);margin-top:2px;}
+@media(max-width:900px){.pp-cards{grid-template-columns:repeat(2,1fr);}}
+
 /* table toolbar */
 .table-toolbar{
   display:flex;align-items:center;gap:12px;
@@ -1335,7 +1395,20 @@ function renderPage2() {
   renderTable();
 }
 
+function isCurrentMonth(month) {
+  var today = new Date();
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var current = months[today.getMonth()] + ' ' + today.getFullYear();
+  return month === current;
+}
+
 function renderUpcoming() {
+  var section = document.getElementById('upcomingSection');
+  if (!isCurrentMonth(activeMonth) || activeWeek !== 'all') {
+    section.style.display = 'none';
+    return;
+  }
+  section.style.display = 'block';
   var allRows = DB[activeMonth] || [];
   var range = getUpcomingWeeks();
   var upcoming = allRows.filter(function(r) {
@@ -1345,12 +1418,10 @@ function renderUpcoming() {
   var tbody = document.getElementById('upcomingBody');
   var empty = document.getElementById('upcomingEmpty');
   var countEl = document.getElementById('upcomingCount');
-  var section = document.getElementById('upcomingSection');
   countEl.textContent = upcoming.length + ' site' + (upcoming.length !== 1 ? 's' : '');
   if (!upcoming.length) {
     tbody.innerHTML = '';
     empty.style.display = 'block';
-    section.style.display = 'block';
     return;
   }
   empty.style.display = 'none';
@@ -1365,7 +1436,7 @@ function renderUpcoming() {
       '<td class="td-link">' + (r.testLink ? '<a href="' + r.testLink + '" target="_blank" title="' + r.testLink + '">🔗 Test</a>' : '—') + '</td>' +
       '<td class="td-link">' + (r.liveDomain ? '<a href="' + r.liveDomain + '" target="_blank" title="' + r.liveDomain + '">' + r.liveDomain.replace(/^https?:\/\//, '').replace(/\/$/, '').substring(0, 30) + '</a>' : '—') + '</td>' +
       '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
-      '<td><button class="btn-sm btn-qa" onclick="openQAReport(' + ri + ')">📊 QA Report</button></td>' +
+      '<td><button class="btn-sm btn-qa" onclick="openPreProd(' + ri + ')">📊 QA Report</button></td>' +
       '</tr>';
   }).join('');
 }
@@ -1391,6 +1462,7 @@ function selectWeek(week, btn) {
   activeWeek = week;
   document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  renderUpcoming();
   renderTable();
 }
 
@@ -1482,7 +1554,7 @@ function renderTable() {
       <td class="td-link">${r.testLink ? `<a href="${r.testLink}" target="_blank" title="${r.testLink}">🔗 Test</a>` : '—'}</td>
       <td class="td-link">${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank" title="${r.liveDomain}">${r.liveDomain.replace(/^https?:\/\//,'').replace(/\/$/,'').substring(0,30)}${r.liveDomain.length>35?'…':''}</a>` : '—'}</td>
       <td><button class="btn-sm btn-view" onclick="openDetail(${ri})">View More</button></td>
-      <td><button class="btn-sm btn-qa" onclick="openQAReport(${ri})">📊 QA Report</button></td>
+      <td><button class="btn-sm btn-qa" onclick="openPreProd(${ri})">📊 QA Report</button></td>
     </tr>`;
   }).join('');
 }
@@ -3541,6 +3613,162 @@ function openFunctionalReport(siteIdxOrName){
   };
 })();
 p5BuildSidebar();
+</script>
+
+<!-- ════════════════ PAGE 6: PRE-PRODUCTION WEBSITE HEALTH ════════════════ -->
+<div id="page6" class="page">
+  <div class="pp-header">
+    <div class="pp-header-top">
+      <div class="pp-domain" id="ppDomain"></div>
+      <button class="pp-back-btn" onclick="showPage(2)">← Back to Sign Off Sheet</button>
+    </div>
+    <div class="pp-meta" id="ppMeta"></div>
+  </div>
+  <div class="pp-body">
+    <div style="display:flex;align-items:flex-start;gap:24px;margin-bottom:28px;">
+      <div style="flex:1;">
+        <div class="pp-cards" id="ppCards"></div>
+      </div>
+      <div class="pp-overall" id="ppOverall"></div>
+    </div>
+    <div class="pp-seo-section">
+      <h3 class="pp-seo-title">SEO Category Breakdown</h3>
+      <div id="ppSeoRows"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var _ppSiteIdx = -1;
+var _ppMonth = '';
+
+function openPreProd(idx) {
+  var r = (DB[activeMonth]||[])[idx];
+  if (!r) return;
+  _ppSiteIdx = idx;
+  _ppMonth = activeMonth;
+  renderPreProd(r);
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('page6').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderPreProd(r) {
+  var domain = r.liveDomain || '';
+  var shortDomain = domain.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  document.getElementById('ppDomain').innerHTML =
+    (domain ? '<a href="' + domain + '" target="_blank">' + domain + '</a><span class="ext-icon">↗</span>' : '<span>No domain</span>');
+
+  document.getElementById('ppMeta').innerHTML =
+    '<span class="pp-meta-item"><span class="pp-meta-icon">#</span> Outlet ID: <strong>' + (r.mainCustId || '—') + '</strong></span>' +
+    '<span class="pp-meta-item"><span class="pp-meta-icon">📍</span> Location ID: <strong>' + (r.locationId || '—') + '</strong></span>' +
+    '<span class="pp-meta-item"><span class="pp-meta-icon">🏨</span> MARSHA: <strong>' + (r.actualPlanType || '—') + '</strong></span>' +
+    '<span class="pp-meta-item"><span class="pp-meta-icon">🌐</span> Language: <strong>English</strong></span>';
+
+  var seoHealth = r.seoHealth != null ? r.seoHealth : null;
+  var cdnHealth = r.cdnHealth != null ? r.cdnHealth : null;
+  var funcHealth = r.funcHealth != null ? r.funcHealth : null;
+  var techHealth = r.techHealth != null ? r.techHealth : null;
+
+  function pctColor(v) {
+    if (v === null || v === undefined) return '#ef4444';
+    if (v >= 80) return '#10b981';
+    if (v >= 60) return '#f59e0b';
+    return '#ef4444';
+  }
+  function fmtPct(v) { return v != null ? v.toFixed(1) + '%' : 'null%'; }
+
+  var name = r.propertyName || shortDomain;
+
+  var cards = [
+    {
+      label: 'SEO Health', value: seoHealth, target: 'Target >80%', color: pctColor(seoHealth),
+      links: []
+    },
+    {
+      label: 'Global Content', value: cdnHealth, target: 'CDN > 60%', color: pctColor(cdnHealth),
+      links: [{icon:'📁', text:'CDN Report ↗', action:'openCdnReportByName(\'' + name.replace(/'/g,"\\'") + '\')'}]
+    },
+    {
+      label: 'Functional Health', value: funcHealth, target: 'Target >100%', color: pctColor(funcHealth),
+      links: [{icon:'📋', text:'Functional Report ↗', action:'openFunctionalReportByName(\'' + name.replace(/'/g,"\\'") + '\')'}]
+    },
+    {
+      label: 'Technical Health', value: techHealth, target: 'Passed', color: pctColor(techHealth),
+      links: [
+        {icon:'🛡️', text:'ADA Report ↗', action:'openAdaReportByName(\'' + name.replace(/'/g,"\\'") + '\')'},
+        {icon:'⚙️', text:'Code Optimization ↗', action:'openSonarReportByName(\'' + name.replace(/'/g,"\\'") + '\')'}
+      ]
+    }
+  ];
+
+  document.getElementById('ppCards').innerHTML = cards.map(function(c) {
+    var linksHtml = c.links.map(function(l) {
+      return '<a class="pp-report-link" href="#" onclick="' + l.action + ';return false;"><span class="ricon">' + l.icon + '</span> ' + l.text + '</a>';
+    }).join('');
+    return '<div class="pp-card">' +
+      '<div class="pp-card-value" style="color:' + c.color + '">' + fmtPct(c.value) + '</div>' +
+      '<div class="pp-card-label">' + c.label + '</div>' +
+      '<div class="pp-card-target">' + c.target + '</div>' +
+      (linksHtml ? '<div class="pp-card-links">' + linksHtml + '</div>' : '') +
+      '</div>';
+  }).join('');
+
+  var overall = computeOverall(seoHealth, cdnHealth, funcHealth, techHealth);
+  var overallColor = pctColor(overall);
+  var pct = overall != null ? overall : 0;
+  var circumference = 2 * Math.PI * 40;
+  var dashOffset = circumference - (circumference * pct / 100);
+  document.getElementById('ppOverall').innerHTML =
+    '<svg class="pp-overall-ring" width="100" height="100">' +
+    '<circle cx="50" cy="50" r="40" stroke="#e2e8f0" stroke-width="8" fill="none"/>' +
+    '<circle cx="50" cy="50" r="40" stroke="' + overallColor + '" stroke-width="8" fill="none" ' +
+    'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + dashOffset + '" stroke-linecap="round"/>' +
+    '</svg>' +
+    '<span class="pp-overall-value" style="color:' + overallColor + '">' + fmtPct(overall) + '</span>' +
+    '<span class="pp-overall-label">Overall Health</span>';
+
+  var seoCategories = [
+    {name:'Availability', icon:'✓', bg:'#dcfce7', color:'#16a34a'},
+    {name:'Indexability', icon:'📄', bg:'#fef3c7', color:'#d97706'},
+    {name:'Uniqueness', icon:'🔗', bg:'#e0f2fe', color:'#0284c7'},
+    {name:'Discoverability', icon:'🔍', bg:'#ede9fe', color:'#7c3aed'},
+    {name:'Rankability', icon:'📝', bg:'#fce7f3', color:'#db2777'},
+    {name:'Experience', icon:'✨', bg:'#fef9c3', color:'#ca8a04'}
+  ];
+  var seoData = r.seoCategories || {};
+  document.getElementById('ppSeoRows').innerHTML = seoCategories.map(function(cat) {
+    var val = seoData[cat.name] != null ? seoData[cat.name] : null;
+    var barWidth = val != null ? val : 0;
+    var barColor = val != null ? (val >= 80 ? '#10b981' : val >= 60 ? '#f59e0b' : '#ef4444') : '#e2e8f0';
+    var pctText = val != null ? val + '%' : 'null%';
+    var pctColor2 = val != null ? barColor : '#ef4444';
+    return '<div class="pp-seo-row">' +
+      '<div class="pp-seo-icon" style="background:' + cat.bg + ';color:' + cat.color + '">' + cat.icon + '</div>' +
+      '<div class="pp-seo-name">' + cat.name + '</div>' +
+      '<div class="pp-seo-bar"><div class="pp-seo-bar-fill" style="width:' + barWidth + '%;background:' + barColor + ';"></div></div>' +
+      '<div class="pp-seo-pct" style="color:' + pctColor2 + '">' + pctText + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function computeOverall(seo, cdn, func, tech) {
+  var vals = [seo, cdn, func, tech].filter(function(v) { return v != null; });
+  if (!vals.length) return null;
+  var sum = vals.reduce(function(a, b) { return a + b; }, 0);
+  return Math.round(sum / vals.length * 10) / 10;
+}
+
+function openFunctionalReportByName(name) {
+  var allRows = DB[_ppMonth || activeMonth] || [];
+  for (var i = 0; i < allRows.length; i++) {
+    if (allRows[i].propertyName === name) {
+      openFunctionalReport(i);
+      return;
+    }
+  }
+}
 </script>
 
 <script src="pdf-data.js"></script>
