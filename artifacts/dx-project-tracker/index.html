@@ -1227,11 +1227,11 @@ let activeRowForReport = null;
 ══════════════════════════════════════════ */
 function openModalId(id) {
   var m = document.getElementById(id);
-  if (m) m.style.display = 'flex';
+  if (m) { m.classList.add('open'); }
 }
 function closeModalId(id) {
   var m = document.getElementById(id);
-  if (m) m.style.display = 'none';
+  if (m) { m.classList.remove('open'); }
 }
 function closeModal(id, e) {
   if (e && e.target && e.target.id === id) closeModalId(id);
