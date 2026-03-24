@@ -651,6 +651,60 @@ tr:hover td{background:rgba(2,132,199,.04)}
 .report-link-btn:hover{background:rgba(2,132,199,.20)}
 .report-link-btn.disabled{opacity:.35;pointer-events:none}
 
+.btn-add-site{
+  background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;border:none;border-radius:10px;
+  padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;
+  box-shadow:0 2px 8px rgba(8,145,178,.25);transition:all .2s;
+}
+.btn-add-site:hover{background:linear-gradient(135deg,#0e7490,#155e75);box-shadow:0 4px 16px rgba(8,145,178,.35);transform:translateY(-1px)}
+
+.add-site-overlay{
+  display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);
+  align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto;
+}
+.add-site-overlay.open{display:flex}
+.add-site-modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:780px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);animation:fadeInUp .25s ease;
+}
+.add-site-modal-header{
+  display:flex;align-items:center;justify-content:space-between;padding:18px 24px;
+  border-bottom:1px solid var(--border);background:linear-gradient(135deg,#0c4a6e,#155e75);
+  border-radius:16px 16px 0 0;color:#fff;
+}
+.add-site-modal-header h2{font-size:1.05rem;font-weight:700;margin:0}
+.add-site-modal-close{background:none;border:1px solid rgba(255,255,255,.25);border-radius:8px;color:#fff;width:32px;height:32px;font-size:1rem;cursor:pointer}
+.add-site-modal-body{padding:24px;max-height:70vh;overflow-y:auto}
+.add-site-form{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.add-site-form .full-width{grid-column:1/-1}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:.75rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select{
+  padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:.85rem;
+  font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);transition:border .2s;
+}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(8,145,178,.12)}
+.form-section-title{grid-column:1/-1;font-size:.8rem;font-weight:700;color:var(--accent);padding-top:8px;border-top:1px solid var(--border);margin-top:4px}
+.add-site-modal-footer{
+  display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--border);
+}
+.btn-cancel{
+  padding:9px 20px;border:1px solid var(--border);border-radius:8px;background:var(--surface);
+  color:var(--text2);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;
+}
+.btn-cancel:hover{background:var(--bg)}
+.btn-submit-site{
+  padding:9px 24px;border:none;border-radius:8px;background:linear-gradient(135deg,#0891b2,#0e7490);
+  color:#fff;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;
+  box-shadow:0 2px 8px rgba(8,145,178,.25);
+}
+.btn-submit-site:hover{background:linear-gradient(135deg,#0e7490,#155e75)}
+
+@media(max-width:700px){
+  .add-site-form{grid-template-columns:1fr}
+  .add-site-modal-body{padding:16px}
+}
+
 .back-btn{
   font-family:'Open Sans',sans-serif;
   background:var(--surface2);color:var(--text2);
@@ -1185,9 +1239,12 @@ if(sessionStorage.getItem('dxpt_auth')==='1'){
 
 <!-- ════════════════ PAGE 2 ════════════════ -->
 <div id="page2" class="page">
-  <div class="page-header">
-    <h1>Sign Off Sheet Dashboard</h1>
-    <p>Site Live Sign Off · SharePoint Excel Data</p>
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1>Sign Off Sheet Dashboard</h1>
+      <p>Site Live Sign Off · SharePoint Excel Data</p>
+    </div>
+    <button class="btn-add-site" onclick="openAddSiteModal()">+ Add New Site Live Request</button>
   </div>
 
   <!-- Month filter -->
@@ -3356,6 +3413,7 @@ document.getElementById(&quot;adaModal&quot;).addEventListener(&quot;click&quot;
 // SONAR_LABELS loaded from pdf-data.js
 function openSonarReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openSonarReportByName){parent.openSonarReportByName(n);return;}var m=document.getElementById(&quot;sonarModal&quot;);var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;var src=SONAR_IMGS[n];document.getElementById(&quot;sonarModalTitle&quot;).textContent=n+&quot; &#8212; Code Optimization&quot;;document.getElementById(&quot;sonarModalSub&quot;).textContent=SONAR_LABELS[n]||&quot;&quot;;var cnt=document.getElementById(&quot;sonarImgCnt&quot;);var dl=document.getElementById(&quot;sonarDlLink&quot;);if(!src){cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;padding:60px;text-align:center;&apos;&gt;No SonarQube report available for this site.&lt;/div&gt;&quot;;dl.style.display=&quot;none&quot;;m.style.display=&quot;flex&quot;;return;}dl.href=src;dl.download=(SONAR_LABELS[n]||&quot;sonarqube&quot;).replace(/[^a-z0-9\-]/gi,&quot;_&quot;)+&quot;.png&quot;;dl.style.display=&quot;&quot;;cnt.innerHTML=&quot;&lt;img src=&apos;&quot;+src+&quot;&apos; style=&apos;max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.6);&apos; alt=&apos;SonarQube Report&apos;/&gt;&quot;;m.style.display=&quot;flex&quot;;}function closeSonarModal(){document.getElementById(&quot;sonarModal&quot;).style.display=&quot;none&quot;;}document.getElementById(&quot;sonarModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeSonarModal();});
 </script>
+
 </body>
 </html>
 "
@@ -3956,6 +4014,154 @@ document.getElementById("adaModalOuter").addEventListener("click", function(e) {
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") { closeCdnModalOuter(); closeAdaModalOuter(); }
 }, true);
+</script>
+
+
+<!-- Add New Site Live Request Modal -->
+<div class="add-site-overlay" id="addSiteOverlay" onclick="if(event.target===this)closeAddSiteModal()">
+  <div class="add-site-modal">
+    <div class="add-site-modal-header">
+      <h2>Add New Site Live Request</h2>
+      <button class="add-site-modal-close" onclick="closeAddSiteModal()">&times;</button>
+    </div>
+    <div class="add-site-modal-body">
+      <form id="addSiteForm" class="add-site-form" onsubmit="submitNewSite(event)">
+        <div class="form-section-title">Project Information</div>
+        <div class="form-group"><label>Site Live Date *</label><input type="date" id="ns_siteLiveDate" required></div>
+        <div class="form-group"><label>Week</label><input type="text" id="ns_week" placeholder="e.g. 3/23/2026 to 3/27/2026"></div>
+        <div class="form-group"><label>Main Cust ID</label><input type="text" id="ns_mainCustId" placeholder="e.g. 394535"></div>
+        <div class="form-group"><label>Wrike ID *</label><input type="text" id="ns_wrikeId" required placeholder="e.g. 1782462572"></div>
+        <div class="form-group"><label>Location ID</label><input type="text" id="ns_locationId" placeholder="e.g. 394535.1"></div>
+        <div class="form-group"><label>Brand Name *</label><input type="text" id="ns_brandName" required placeholder="e.g. Marriott"></div>
+
+        <div class="form-section-title">URLs</div>
+        <div class="form-group full-width"><label>Test URL</label><input type="url" id="ns_testLink" placeholder="https://site.web4cms.milestoneinternet.info/"></div>
+        <div class="form-group full-width"><label>Live URL</label><input type="url" id="ns_liveDomain" placeholder="https://www.example.com"></div>
+
+        <div class="form-section-title">Configuration</div>
+        <div class="form-group full-width"><label>Add-ons / Features</label><input type="text" id="ns_features" placeholder="e.g. ADA + Blog + Content Studio"></div>
+        <div class="form-group"><label>Website Type</label><select id="ns_websiteType"><option value="">Select...</option><option>Revamp</option><option>New</option><option>Milestone Revamp</option><option>Redesign</option></select></div>
+        <div class="form-group"><label>Server</label><input type="text" id="ns_server" placeholder="e.g. POD 21"></div>
+        <div class="form-group"><label>Actual Plan Type</label><input type="text" id="ns_actualPlanType" placeholder="e.g. Web Push"></div>
+        <div class="form-group"><label>New Plan Type</label><select id="ns_newPlanType"><option value="">Select...</option><option>Template</option><option>Full Custom</option><option>Home Page Custom</option></select></div>
+        <div class="form-group"><label>CSM Name</label><input type="text" id="ns_csm" placeholder="e.g. Rhonda"></div>
+
+        <div class="form-section-title">Health Scores</div>
+        <div class="form-group"><label>Overall Health Score</label><input type="number" id="ns_overallHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>SEO Health Score</label><input type="number" id="ns_seoHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>Availability</label><input type="number" id="ns_availability" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>Indexability</label><input type="number" id="ns_indexability" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>Uniqueness</label><input type="number" id="ns_uniqueness" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>Discoverability</label><input type="number" id="ns_discoverability" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>Rankability</label><input type="number" id="ns_rankability" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>Experience</label><input type="number" id="ns_experience" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>Functional Health</label><input type="number" id="ns_funcHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group full-width"><label>Functional Health Report URL</label><input type="url" id="ns_funcHealthReport" placeholder="https://..."></div>
+        <div class="form-group"><label>Technical Health</label><input type="number" id="ns_techHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group full-width"><label>Technical Health Report URL</label><input type="url" id="ns_techHealthReport" placeholder="https://..."></div>
+      </form>
+    </div>
+    <div class="add-site-modal-footer">
+      <button class="btn-cancel" onclick="closeAddSiteModal()">Cancel</button>
+      <button class="btn-submit-site" type="submit" form="addSiteForm">Add Site Live Request</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function openAddSiteModal() {
+  document.getElementById('addSiteForm').reset();
+  document.getElementById('addSiteOverlay').classList.add('open');
+}
+function closeAddSiteModal() {
+  document.getElementById('addSiteOverlay').classList.remove('open');
+}
+
+function submitNewSite(e) {
+  e.preventDefault();
+  var v = function(id) { return document.getElementById(id).value.trim(); };
+  var n = function(id) { var x = document.getElementById(id).value.trim(); return x === '' ? null : parseFloat(x); };
+
+  var rawDate = v('ns_siteLiveDate');
+  var dateObj = new Date(rawDate + 'T00:00:00');
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var formatted = months[dateObj.getMonth()] + ' ' + String(dateObj.getDate()).padStart(2,'0') + ', ' + dateObj.getFullYear();
+  var monthKey = months[dateObj.getMonth()] + ' ' + dateObj.getFullYear();
+
+  var week = v('ns_week');
+  if (!week) {
+    var d = new Date(dateObj);
+    var day = d.getDay();
+    var mon = new Date(d); mon.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
+    var fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+    week = (mon.getMonth()+1) + '/' + mon.getDate() + '/' + mon.getFullYear() + ' to ' + (fri.getMonth()+1) + '/' + fri.getDate() + '/' + fri.getFullYear();
+  }
+
+  var brandName = v('ns_brandName');
+
+  var record = {
+    siteLiveWeek: week,
+    siteLiveDate: formatted,
+    mainCustId: v('ns_mainCustId'),
+    wrikeId: v('ns_wrikeId'),
+    locationId: v('ns_locationId'),
+    testLink: v('ns_testLink'),
+    liveDomain: v('ns_liveDomain'),
+    server: v('ns_server'),
+    features: v('ns_features'),
+    websiteType: v('ns_websiteType'),
+    brandName: brandName,
+    actualPlanType: v('ns_actualPlanType'),
+    newPlanType: v('ns_newPlanType'),
+    csm: v('ns_csm'),
+    qaData: {
+      'QA Team': 'Pending',
+      'Design Team': 'Pending',
+      'Content': 'Pending',
+      'Analytics': 'Pending',
+      'Technical SEO': 'Pending',
+      'MPC Tooling Team': 'Pending',
+      'IT Team': 'Pending',
+      'Comments': ''
+    },
+    qaChecklistUrl: v('ns_funcHealthReport'),
+    qaChecklistNote: '',
+    propertyName: brandName,
+    qaPass: 0,
+    qaTotal: 7,
+    seoHealth: n('ns_seoHealth'),
+    funcHealth: n('ns_funcHealth'),
+    techHealth: n('ns_techHealth'),
+    overallHealth: n('ns_overallHealth'),
+    seoCategories: {
+      Availability: n('ns_availability'),
+      Indexability: n('ns_indexability'),
+      Uniqueness: n('ns_uniqueness'),
+      Discoverability: n('ns_discoverability'),
+      Rankability: n('ns_rankability'),
+      Experience: n('ns_experience')
+    }
+  };
+
+  if (!DB[monthKey]) DB[monthKey] = [];
+  DB[monthKey].push(record);
+
+  if (activeMonth !== monthKey) {
+    activeMonth = monthKey;
+    document.querySelectorAll('.month-btn').forEach(function(b) {
+      b.classList.toggle('active', b.textContent.trim() === monthKey);
+    });
+  }
+
+  closeAddSiteModal();
+  renderPage2();
+
+  var toast = document.createElement('div');
+  toast.textContent = 'Site "' + brandName + '" added to ' + monthKey;
+  toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 24px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
+  document.body.appendChild(toast);
+  setTimeout(function() { toast.remove(); }, 3000);
+}
 </script>
 
 </body>
