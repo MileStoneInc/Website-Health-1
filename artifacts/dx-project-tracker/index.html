@@ -705,6 +705,13 @@ tr:hover td{background:rgba(2,132,199,.04)}
   .add-site-modal-body{padding:16px}
 }
 
+.admin-col{display:none}
+body.is-admin .admin-col{display:table-cell}
+.btn-edit{background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.2);border-radius:6px;padding:4px 10px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-edit:hover{background:rgba(59,130,246,.22)}
+.btn-del{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:4px 10px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-del:hover{background:rgba(239,68,68,.2)}
+
 .back-btn{
   font-family:'Open Sans',sans-serif;
   background:var(--surface2);color:var(--text2);
@@ -1167,6 +1174,8 @@ function handleLogin(e){
   if(pwd==='*Mile123*'){
     document.getElementById('loginOverlay').style.display='none';
     sessionStorage.setItem('dxpt_auth','1');
+    sessionStorage.setItem('dxpt_admin','1');
+    document.body.classList.add('is-admin');
     return false;
   }
   document.getElementById('loginError').style.display='block';
@@ -1187,6 +1196,9 @@ function togglePasswordVisibility(){
 }
 if(sessionStorage.getItem('dxpt_auth')==='1'){
   document.getElementById('loginOverlay').style.display='none';
+}
+if(sessionStorage.getItem('dxpt_admin')==='1'){
+  document.body.classList.add('is-admin');
 }
 </script>
 
@@ -1244,7 +1256,10 @@ if(sessionStorage.getItem('dxpt_auth')==='1'){
       <h1>Sign Off Sheet Dashboard</h1>
       <p>Site Live Sign Off · SharePoint Excel Data</p>
     </div>
-    <button class="btn-add-site" onclick="openAddSiteModal()">+ Add New Site Live Request</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn-add-site" onclick="openAddSiteModal()">+ Add New Site Live Request</button>
+      <button class="btn-add-site" style="background:linear-gradient(135deg,#059669,#047857)" onclick="exportToExcel()">📥 Export to Excel</button>
+    </div>
   </div>
 
   <!-- Month filter -->
@@ -1287,6 +1302,7 @@ if(sessionStorage.getItem('dxpt_auth')==='1'){
             <th>Live Domain</th>
             <th>View Details</th>
             <th>QA Report</th>
+            <th class="admin-col">Actions</th>
           </tr>
         </thead>
         <tbody id="upcomingBody"></tbody>
@@ -1323,6 +1339,7 @@ if(sessionStorage.getItem('dxpt_auth')==='1'){
               <th onclick="sortTable(5)">Live Domain<span class="sort-icon">↕</span></th>
               <th>View Details</th>
               <th>QA Report</th>
+              <th class="admin-col">Actions</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -1408,6 +1425,139 @@ let activeWeek  = 'all';
 let sortCol     = -1;
 let sortDir     = 1;
 let activeRowForReport = null;
+let editingIdx = -1;
+
+/* ══════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════ */
+function fmtDate(val) {
+  if (!val) return '';
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var d;
+  if (/^\d{4}-\d{2}-\d{2}/.test(val)) { d = new Date(val + 'T00:00:00'); }
+  else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(val)) { d = new Date(val); }
+  else if (/^[A-Z][a-z]{2}\s/.test(val)) {
+    d = new Date(val);
+    if (isNaN(d)) return val;
+  } else { return val; }
+  if (isNaN(d)) return val;
+  return months[d.getMonth()] + ' ' + String(d.getDate()).padStart(2,'0') + ', ' + d.getFullYear();
+}
+
+/* ══════════════════════════════════════════
+   ADMIN: EDIT / DELETE
+══════════════════════════════════════════ */
+function editSite(idx) {
+  var r = (DB[activeMonth]||[])[idx];
+  if (!r) return;
+  editingIdx = idx;
+  openAddSiteModal();
+  document.querySelector('.add-site-modal-header h2').textContent = 'Edit Site Live Request';
+  document.querySelector('.btn-submit-site').textContent = 'Save Changes';
+  var dateVal = '';
+  if (r.siteLiveDate) {
+    var dp = new Date(r.siteLiveDate);
+    if (!isNaN(dp)) dateVal = dp.getFullYear() + '-' + String(dp.getMonth()+1).padStart(2,'0') + '-' + String(dp.getDate()).padStart(2,'0');
+  }
+  document.getElementById('ns_siteLiveDate').value = dateVal;
+  document.getElementById('ns_week').value = r.siteLiveWeek || '';
+  document.getElementById('ns_mainCustId').value = r.mainCustId || '';
+  document.getElementById('ns_wrikeId').value = r.wrikeId || '';
+  document.getElementById('ns_locationId').value = r.locationId || '';
+  document.getElementById('ns_brandName').value = r.brandName || '';
+  document.getElementById('ns_testLink').value = r.testLink || '';
+  document.getElementById('ns_liveDomain').value = r.liveDomain || '';
+  document.getElementById('ns_features').value = r.features || '';
+  document.getElementById('ns_websiteType').value = r.websiteType || '';
+  document.getElementById('ns_server').value = r.server || '';
+  document.getElementById('ns_actualPlanType').value = r.actualPlanType || '';
+  document.getElementById('ns_newPlanType').value = r.newPlanType || '';
+  document.getElementById('ns_csm').value = r.csm || '';
+  document.getElementById('ns_overallHealth').value = r.overallHealth != null ? r.overallHealth : '';
+  document.getElementById('ns_seoHealth').value = r.seoHealth != null ? r.seoHealth : '';
+  document.getElementById('ns_funcHealth').value = r.funcHealth != null ? r.funcHealth : '';
+  document.getElementById('ns_techHealth').value = r.techHealth != null ? r.techHealth : '';
+  if (r.seoCategories) {
+    document.getElementById('ns_availability').value = r.seoCategories.Availability != null ? r.seoCategories.Availability : '';
+    document.getElementById('ns_indexability').value = r.seoCategories.Indexability != null ? r.seoCategories.Indexability : '';
+    document.getElementById('ns_uniqueness').value = r.seoCategories.Uniqueness != null ? r.seoCategories.Uniqueness : '';
+    document.getElementById('ns_discoverability').value = r.seoCategories.Discoverability != null ? r.seoCategories.Discoverability : '';
+    document.getElementById('ns_rankability').value = r.seoCategories.Rankability != null ? r.seoCategories.Rankability : '';
+    document.getElementById('ns_experience').value = r.seoCategories.Experience != null ? r.seoCategories.Experience : '';
+  }
+  document.getElementById('ns_funcHealthReport').value = r.qaChecklistUrl || '';
+}
+
+function deleteSite(idx) {
+  var r = (DB[activeMonth]||[])[idx];
+  if (!r) return;
+  var name = r.propertyName || r.brandName || 'this site';
+  if (!confirm('Delete "' + name + '" from ' + activeMonth + '?\n\nThis action cannot be undone.')) return;
+  DB[activeMonth].splice(idx, 1);
+  renderPage2();
+  var toast = document.createElement('div');
+  toast.textContent = '"' + name + '" deleted from ' + activeMonth;
+  toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#991b1b;color:#fff;padding:12px 24px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
+  document.body.appendChild(toast);
+  setTimeout(function() { toast.remove(); }, 3000);
+}
+
+/* ══════════════════════════════════════════
+   EXCEL EXPORT
+══════════════════════════════════════════ */
+function exportToExcel() {
+  var script = document.createElement('script');
+  script.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  script.onload = function() { doExport(); };
+  if (window.XLSX) { doExport(); return; }
+  document.head.appendChild(script);
+}
+function doExport() {
+  var wb = XLSX.utils.book_new();
+  var allMonths = Object.keys(DB).sort(function(a,b){
+    var ma=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var pa = a.split(' '), pb = b.split(' ');
+    return (parseInt(pa[1])*100 + ma.indexOf(pa[0])) - (parseInt(pb[1])*100 + ma.indexOf(pb[0]));
+  });
+  allMonths.forEach(function(month) {
+    var rows = DB[month] || [];
+    if (!rows.length) return;
+    var data = rows.map(function(r) {
+      return {
+        'Site Live Date': fmtDate(r.siteLiveDate),
+        'Week': r.siteLiveWeek || '',
+        'Main Cust ID': r.mainCustId || '',
+        'Wrike ID': r.wrikeId || '',
+        'Location ID': r.locationId || '',
+        'Test Link': r.testLink || '',
+        'Live Domain': r.liveDomain || '',
+        'Server': r.server || '',
+        'Features': r.features || '',
+        'Website Type': r.websiteType || '',
+        'Brand Name': r.brandName || '',
+        'Actual Plan Type': r.actualPlanType || '',
+        'New Plan Type': r.newPlanType || '',
+        'CSM': r.csm || '',
+        'Property Name': r.propertyName || '',
+        'Overall Health': r.overallHealth != null ? r.overallHealth : '',
+        'SEO Health': r.seoHealth != null ? r.seoHealth : '',
+        'Availability': r.seoCategories ? (r.seoCategories.Availability != null ? r.seoCategories.Availability : '') : '',
+        'Indexability': r.seoCategories ? (r.seoCategories.Indexability != null ? r.seoCategories.Indexability : '') : '',
+        'Uniqueness': r.seoCategories ? (r.seoCategories.Uniqueness != null ? r.seoCategories.Uniqueness : '') : '',
+        'Discoverability': r.seoCategories ? (r.seoCategories.Discoverability != null ? r.seoCategories.Discoverability : '') : '',
+        'Rankability': r.seoCategories ? (r.seoCategories.Rankability != null ? r.seoCategories.Rankability : '') : '',
+        'Experience': r.seoCategories ? (r.seoCategories.Experience != null ? r.seoCategories.Experience : '') : '',
+        'Functional Health': r.funcHealth != null ? r.funcHealth : '',
+        'Technical Health': r.techHealth != null ? r.techHealth : ''
+      };
+    });
+    var ws = XLSX.utils.json_to_sheet(data);
+    var colWidths = Object.keys(data[0]).map(function(k){ return {wch: Math.max(k.length + 2, 14)}; });
+    ws['!cols'] = colWidths;
+    XLSX.utils.book_append_sheet(wb, ws, month);
+  });
+  XLSX.writeFile(wb, 'Site_Live_Requests_' + new Date().toISOString().slice(0,10) + '.xlsx');
+}
 
 /* ══════════════════════════════════════════
    NAVIGATION
@@ -1485,7 +1635,7 @@ function renderUpcoming() {
   tbody.innerHTML = upcoming.map(function(r) {
     var ri = allRows.indexOf(r);
     return '<tr>' +
-      '<td>' + (r.siteLiveDate || '—') + '</td>' +
+      '<td>' + (fmtDate(r.siteLiveDate) || '—') + '</td>' +
       '<td style="font-size:.72rem;white-space:nowrap;">' + (r.siteLiveWeek || '—') + '</td>' +
       '<td>' + (r.mainCustId || '—') + '</td>' +
       '<td style="font-family:monospace;font-size:.75rem">' + (r.wrikeId || '—') + '</td>' +
@@ -1494,6 +1644,7 @@ function renderUpcoming() {
       '<td class="td-link">' + (r.liveDomain ? '<a href="' + r.liveDomain + '" target="_blank" title="' + r.liveDomain + '">' + r.liveDomain.replace(/^https?:\/\//, '').replace(/\/$/, '').substring(0, 30) + '</a>' : '—') + '</td>' +
       '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
       '<td><button class="btn-sm btn-qa" onclick="openPreProd(' + ri + ')">📊 QA Report</button></td>' +
+      '<td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(' + ri + ')">✏️ Edit</button><button class="btn-del" onclick="deleteSite(' + ri + ')">🗑 Delete</button></div></td>' +
       '</tr>';
   }).join('');
 }
@@ -1599,12 +1750,13 @@ function renderTable() {
   empty.style.display = 'none';
 
   const allRows = DB[activeMonth] || [];
+  const isAdmin = document.body.classList.contains('is-admin');
   tbody.innerHTML = rows.map((r, vi) => {
-    const ri = allRows.indexOf(r); // original index for modal
+    const ri = allRows.indexOf(r);
     const pct = Math.round((r.qaPass / r.qaTotal) * 100);
     const barColor = pct>=70 ? '#10b981' : pct>=40 ? '#f59e0b' : '#ef4444';
     return `<tr>
-      <td>${r.siteLiveDate||'—'}</td>
+      <td>${fmtDate(r.siteLiveDate)||'—'}</td>
       <td>${r.mainCustId||'—'}</td>
       <td style="font-family:monospace;font-size:.75rem">${r.wrikeId||'—'}</td>
       <td>${r.locationId||'—'}</td>
@@ -1612,6 +1764,7 @@ function renderTable() {
       <td class="td-link">${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank" title="${r.liveDomain}">${r.liveDomain.replace(/^https?:\/\//,'').replace(/\/$/,'').substring(0,30)}${r.liveDomain.length>35?'…':''}</a>` : '—'}</td>
       <td><button class="btn-sm btn-view" onclick="openDetail(${ri})">View More</button></td>
       <td><button class="btn-sm btn-qa" onclick="openPreProd(${ri})">📊 QA Report</button></td>
+      <td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(${ri})">✏️ Edit</button><button class="btn-del" onclick="deleteSite(${ri})">🗑 Delete</button></div></td>
     </tr>`;
   }).join('');
 }
@@ -4059,6 +4212,16 @@ document.addEventListener("keydown", function(e) {
         <div class="form-group full-width"><label>Functional Health Report URL</label><input type="url" id="ns_funcHealthReport" placeholder="https://..."></div>
         <div class="form-group"><label>Technical Health</label><input type="number" id="ns_techHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
         <div class="form-group full-width"><label>Technical Health Report URL</label><input type="url" id="ns_techHealthReport" placeholder="https://..."></div>
+      
+        <div class="form-section-title">Report File Uploads</div>
+        <div class="form-group full-width">
+          <label>Functional Health Report (Excel file)</label>
+          <input type="file" id="ns_funcFile" accept=".xlsx,.xls,.csv" style="font-size:.8rem;">
+        </div>
+        <div class="form-group full-width">
+          <label>Technical Health Report (Excel file)</label>
+          <input type="file" id="ns_techFile" accept=".xlsx,.xls,.csv" style="font-size:.8rem;">
+        </div>
       </form>
     </div>
     <div class="add-site-modal-footer">
@@ -4070,7 +4233,10 @@ document.addEventListener("keydown", function(e) {
 
 <script>
 function openAddSiteModal() {
+  editingIdx = -1;
   document.getElementById('addSiteForm').reset();
+  document.querySelector('.add-site-modal-header h2').textContent = 'Add New Site Live Request';
+  document.querySelector('.btn-submit-site').textContent = 'Add Site Live Request';
   document.getElementById('addSiteOverlay').classList.add('open');
 }
 function closeAddSiteModal() {
@@ -4143,8 +4309,36 @@ function submitNewSite(e) {
     }
   };
 
-  if (!DB[monthKey]) DB[monthKey] = [];
-  DB[monthKey].push(record);
+  if (editingIdx >= 0) {
+    var existingRecord = (DB[activeMonth]||[])[editingIdx];
+    if (existingRecord) {
+      record.qaData = existingRecord.qaData;
+      record.qaPass = existingRecord.qaPass;
+      record.qaTotal = existingRecord.qaTotal;
+      record.qaChecklistNote = existingRecord.qaChecklistNote;
+    }
+    if (activeMonth === monthKey) {
+      DB[activeMonth][editingIdx] = record;
+    } else {
+      DB[activeMonth].splice(editingIdx, 1);
+      if (!DB[monthKey]) DB[monthKey] = [];
+      DB[monthKey].push(record);
+    }
+    editingIdx = -1;
+  } else {
+    if (!DB[monthKey]) DB[monthKey] = [];
+    DB[monthKey].push(record);
+  }
+
+  // Handle file uploads
+  var funcFile = document.getElementById('ns_funcFile');
+  var techFile = document.getElementById('ns_techFile');
+  if (funcFile && funcFile.files.length > 0) {
+    parseUploadedReport(funcFile.files[0], record.wrikeId, 'functional');
+  }
+  if (techFile && techFile.files.length > 0) {
+    parseUploadedReport(techFile.files[0], record.wrikeId, 'technical');
+  }
 
   if (activeMonth !== monthKey) {
     activeMonth = monthKey;
@@ -4157,11 +4351,82 @@ function submitNewSite(e) {
   renderPage2();
 
   var toast = document.createElement('div');
-  toast.textContent = 'Site "' + brandName + '" added to ' + monthKey;
+  toast.textContent = editingIdx >= 0 ? 'Site "' + brandName + '" updated' : 'Site "' + brandName + '" added to ' + monthKey;
   toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 24px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
   document.body.appendChild(toast);
   setTimeout(function() { toast.remove(); }, 3000);
 }
+
+
+function parseUploadedReport(file, wrikeId, type) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var script = document.createElement('script');
+    script.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    script.onload = function() { processReport(e.target.result, wrikeId, type, file.name); };
+    if (window.XLSX) { processReport(e.target.result, wrikeId, type, file.name); return; }
+    document.head.appendChild(script);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function processReport(data, wrikeId, type, fileName) {
+  var workbook = XLSX.read(data, {type:'array'});
+  var ALL_SHEETS = ['Functional - QA','Design','Analytics','PRE SEO QA','POST SEO QA','Content QA','IT QA'];
+  var result = {};
+  workbook.SheetNames.forEach(function(name) {
+    if (ALL_SHEETS.indexOf(name) < 0) return;
+    var sheet = workbook.Sheets[name];
+    var sheetData = XLSX.utils.sheet_to_json(sheet, {header:1});
+    if (sheetData.length < 2) return;
+    var rawHeaders = sheetData[0].map(function(h){return (h||'').toString().trim().replace(/[\r\n].*/,'');});
+    var colMap, cIdx;
+    if (name === 'Functional - QA' || name === 'Design') {
+      colMap = ['No','Checklist Points','Testlink Status','Pre-Live Status','Post-Live Status','Comments'];
+      cIdx = [2,3,5,6,7,8];
+    } else if (name === 'Analytics') {
+      colMap = ['No','Checklist Points','Pre-Live Status','Post-Live Status','Comments'];
+      cIdx = [2,3,5,6,7];
+    } else if (name === 'PRE SEO QA' || name === 'POST SEO QA') {
+      colMap = rawHeaders.slice(0,6); cIdx = [0,1,2,3,4,5];
+    } else if (name === 'Content QA') {
+      colMap = rawHeaders.slice(0,3); cIdx = [0,1,2];
+    } else if (name === 'IT QA') {
+      colMap = rawHeaders.slice(0,6); cIdx = [0,1,2,3,4,5];
+    }
+    var rows = [];
+    var currentSection = '';
+    for (var i = 1; i < sheetData.length; i++) {
+      var row = sheetData[i];
+      if (!row || row.length === 0) continue;
+      if (name === 'Functional - QA' || name === 'Design') {
+        var checklistPt = (row[3]||'').toString().trim();
+        var noCol = (row[2]||'').toString().trim();
+        if (checklistPt && !noCol && !row[5] && !row[6]) { currentSection = checklistPt; continue; }
+        var d = cIdx.map(function(ci){return row[ci] != null ? row[ci].toString().trim() : '';});
+        if (d.every(function(v2){return !v2;})) continue;
+        rows.push({s:currentSection, d:d});
+      } else {
+        var d2 = cIdx.map(function(ci){return row[ci] != null ? row[ci].toString().trim() : '';});
+        if (d2.every(function(v2){return !v2;})) continue;
+        if (name === 'PRE SEO QA' || name === 'POST SEO QA') {
+          if (d2[0]) currentSection = d2[0]; else d2[0] = currentSection;
+        }
+        rows.push({s:currentSection||'', d:d2});
+      }
+    }
+    if (rows.length > 0) result[name] = {c:colMap, r:rows};
+  });
+  if (Object.keys(result).length > 0) {
+    if (typeof CL !== 'undefined') CL[wrikeId] = result;
+    var toast2 = document.createElement('div');
+    toast2.textContent = (type === 'functional' ? 'Functional' : 'Technical') + ' report uploaded and processed (' + Object.keys(result).length + ' sheets)';
+    toast2.style.cssText = 'position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1e40af;color:#fff;padding:10px 20px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.82rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
+    document.body.appendChild(toast2);
+    setTimeout(function(){toast2.remove();},3000);
+  }
+}
+
 </script>
 
 </body>
