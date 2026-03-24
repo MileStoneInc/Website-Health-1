@@ -1217,7 +1217,7 @@ const DB = {"Jan 2026":[{"siteLiveWeek":"1/5/2026 to 1/7/2026","siteLiveDate":"J
    STATE
 ══════════════════════════════════════════ */
 let activeMonth = 'Mar 2026';
-let activeWeek  = 'all';
+let activeWeek  = 'upcoming';
 let sortCol     = -1;
 let sortDir     = 1;
 let activeRowForReport = null;
@@ -1253,7 +1253,7 @@ function showPage(n) {
 ══════════════════════════════════════════ */
 function selectMonth(month, btn) {
   activeMonth = month;
-  activeWeek  = 'all';
+  activeWeek  = 'upcoming';
   document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderPage2();
@@ -1264,11 +1264,18 @@ function renderPage2() {
   renderTable();
 }
 
+function parseWeekStart(w) {
+  var m = (w||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? new Date(+m[3], +m[1]-1, +m[2]) : new Date(0);
+}
+
 function renderSidebar() {
   const rows  = DB[activeMonth] || [];
   const weeks = [...new Set(rows.map(r => r.siteLiveWeek))];
+  weeks.sort(function(a,b){ return parseWeekStart(b) - parseWeekStart(a); });
   const list  = document.getElementById('weekList');
   list.innerHTML = `<button class="week-btn ${activeWeek==='all'?'active':''}" onclick="selectWeek('all',this)">All Weeks (${rows.length})</button>`;
+  list.innerHTML += `<button class="week-btn ${activeWeek==='upcoming'?'active':''}" onclick="selectWeek('upcoming',this)">📅 Upcoming Launches<br><small style="opacity:.6">This &amp; next week</small></button>`;
   weeks.forEach(w => {
     const count = rows.filter(r => r.siteLiveWeek === w).length;
     list.innerHTML += `<button class="week-btn ${activeWeek===w?'active':''}" onclick="selectWeek('${w.replace(/'/g,"\\'")}',this)">${w}<br><small style="opacity:.6">${count} sites</small></button>`;
@@ -1305,9 +1312,28 @@ function sortTable(col) {
   renderTable();
 }
 
+function getUpcomingWeeks() {
+  var today = new Date();
+  today.setHours(0,0,0,0);
+  var dayOfWeek = today.getDay();
+  var weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - ((dayOfWeek + 6) % 7));
+  var nextWeekEnd = new Date(weekStart);
+  nextWeekEnd.setDate(weekStart.getDate() + 13);
+  return { start: weekStart, end: nextWeekEnd };
+}
+
 function getFiltered() {
   let rows = DB[activeMonth] || [];
-  if (activeWeek !== 'all') rows = rows.filter(r => r.siteLiveWeek === activeWeek);
+  if (activeWeek === 'upcoming') {
+    var range = getUpcomingWeeks();
+    rows = rows.filter(function(r) {
+      var ws = parseWeekStart(r.siteLiveWeek);
+      return ws >= range.start && ws <= range.end;
+    });
+  } else if (activeWeek !== 'all') {
+    rows = rows.filter(r => r.siteLiveWeek === activeWeek);
+  }
   const q = (document.getElementById('searchBox')?.value||'').toLowerCase().trim();
   if (q) rows = rows.filter(r =>
     [r.siteLiveDate,r.mainCustId,r.wrikeId,r.locationId,r.liveDomain,r.testLink,r.brandName,r.csm,r.propertyName]
