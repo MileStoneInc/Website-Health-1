@@ -1284,7 +1284,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
     <div class="upcoming-header">
       <div class="upcoming-title-row">
         <span class="upcoming-icon">🚀</span>
-        <h2 class="upcoming-title">Upcoming / This Week's Site Launches</h2>
+        <h2 class="upcoming-title">Upcoming Site Launches</h2>
         <span class="upcoming-count" id="upcomingCount"></span>
       </div>
       <p class="upcoming-sub">Sites scheduled to go live this week and next week</p>
@@ -1442,6 +1442,14 @@ function fmtDate(val) {
   } else { return val; }
   if (isNaN(d)) return val;
   return months[d.getMonth()] + ' ' + String(d.getDate()).padStart(2,'0') + ', ' + d.getFullYear();
+}
+
+function parseDateVal(val) {
+  if (!val) return new Date(0);
+  if (/^\d{4}-\d{2}-\d{2}/.test(val)) return new Date(val + 'T00:00:00');
+  if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(val)) return new Date(val);
+  var d = new Date(val);
+  return isNaN(d) ? new Date(0) : d;
 }
 
 /* ══════════════════════════════════════════
@@ -1618,9 +1626,12 @@ function renderUpcoming() {
   section.style.display = 'block';
   var allRows = DB[activeMonth] || [];
   var range = getUpcomingWeeks();
+  var today = new Date(); today.setHours(0,0,0,0);
   var upcoming = allRows.filter(function(r) {
     var ws = parseWeekStart(r.siteLiveWeek);
-    return ws >= range.start && ws <= range.end;
+    if (ws < range.start || ws > range.end) return false;
+    var ld = parseDateVal(r.siteLiveDate);
+    return ld >= today;
   });
   var tbody = document.getElementById('upcomingBody');
   var empty = document.getElementById('upcomingEmpty');
