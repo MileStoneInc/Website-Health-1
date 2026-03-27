@@ -69,7 +69,8 @@ Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client insta
 
 - `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
 - `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
+- `src/schema/sites.ts` — `sites` table (id, month, wrike_id, data JSONB) for Website Health site records
+- `src/seed.ts` — seed script to populate initial site data from JSON export
 - `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
 - Exports: `.` (pool, db, schema), `./schema` (schema only)
 
@@ -107,7 +108,10 @@ DX Project Tracker — a vanilla HTML/CSS/JS dashboard for monitoring website la
 - FUNC_SITES: ordered to match SITES sorted order; FUNC_MAP maps site names to FUNC_XL keys; FUNC_LABELS has display titles
 - Routing: `openFunctionalReport(nameOrIdx)` accepts site name string (from iframe onclick) or index; looks up in FUNC_SITES by name
 - All report modals preserved: CDN, ADA/Accessibility, SonarQube Code Optimization
-- Data: embedded JSON dataset in inline `<script>` tag (~6.7 MB total with QA data)
+- Data: loaded from PostgreSQL via API (`GET /api/sites`), persisted through CRUD operations
+- Backend persistence: Add/Edit/Delete operations call `/api/sites` endpoints with auth token
+- Vite proxy: `/api` requests proxy to `http://localhost:8080` (api-server)
+- Auth: write endpoints require `X-Admin-Token: dxpt_admin_key` header
 
 ### `scripts` (`@workspace/scripts`)
 
