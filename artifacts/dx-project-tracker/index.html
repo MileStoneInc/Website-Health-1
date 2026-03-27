@@ -1470,8 +1470,8 @@ function parseDateVal(val) {
 function editSite(idx) {
   var r = (DB[activeMonth]||[])[idx];
   if (!r) return;
-  editingIdx = idx;
   openAddSiteModal();
+  editingIdx = idx;
   document.querySelector('.add-site-modal-header h2').textContent = 'Edit Site Live Request';
   document.querySelector('.btn-submit-site').textContent = 'Save Changes';
   var dateVal = '';
