@@ -1725,6 +1725,7 @@ function renderUpcoming() {
       '<td class="td-link">' + (r.liveDomain ? '<a href="' + r.liveDomain + '" target="_blank" title="' + r.liveDomain + '">' + r.liveDomain.replace(/^https?:\/\//, '').replace(/\/$/, '').substring(0, 30) + '</a>' : '—') + '</td>' +
       '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
       '<td><button class="btn-sm btn-qa" onclick="openPreProd(' + ri + ')">📊 QA Report</button></td>' +
+      '<td><button class="btn-signoff" onclick="openSignOff(' + ri + ')">' + signOffBadgeHtml(r) + '</button></td>' +
       '<td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(' + ri + ')">✏️ Edit</button><button class="btn-del" onclick="deleteSite(' + ri + ')">🗑 Delete</button></div></td>' +
       '</tr>';
   }).join('');
@@ -1845,6 +1846,7 @@ function renderTable() {
       <td class="td-link">${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank" title="${r.liveDomain}">${r.liveDomain.replace(/^https?:\/\//,'').replace(/\/$/,'').substring(0,30)}${r.liveDomain.length>35?'…':''}</a>` : '—'}</td>
       <td><button class="btn-sm btn-view" onclick="openDetail(${ri})">View More</button></td>
       <td><button class="btn-sm btn-qa" onclick="openPreProd(${ri})">📊 QA Report</button></td>
+      <td><button class="btn-signoff" onclick="openSignOff(${ri})">${signOffBadgeHtml(r)}</button></td>
       <td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(${ri})">✏️ Edit</button><button class="btn-del" onclick="deleteSite(${ri})">🗑 Delete</button></div></td>
     </tr>`;
   }).join('');
@@ -4686,6 +4688,122 @@ async function saveCLToDb(wrikeId, clData) {
     console.error('Failed to save checklist to DB:', err);
     showToast('Failed to save checklist to database', 'error');
   }
+}
+
+/* ══════════════════════════════════════════
+   SIGN OFF STATUS
+══════════════════════════════════════════ */
+var SIGN_OFF_TEAMS = [
+  { key: 'qa',        label: 'QA',        icon: '🧪', bg: 'rgba(139,92,246,.12)' },
+  { key: 'design',    label: 'Design',    icon: '🎨', bg: 'rgba(236,72,153,.12)' },
+  { key: 'content',   label: 'Content',   icon: '📝', bg: 'rgba(245,158,11,.12)' },
+  { key: 'seo',       label: 'SEO',       icon: '🔍', bg: 'rgba(16,185,129,.12)' },
+  { key: 'analytics', label: 'Analytics', icon: '📊', bg: 'rgba(59,130,246,.12)' },
+  { key: 'it',        label: 'IT',        icon: '🖥️', bg: 'rgba(107,114,128,.12)' }
+];
+
+var signOffIdx = -1;
+
+function getSignOff(r) {
+  return r.signOff || {};
+}
+
+function signOffBadgeHtml(r) {
+  var so = getSignOff(r);
+  var total = SIGN_OFF_TEAMS.length;
+  var done = 0;
+  SIGN_OFF_TEAMS.forEach(function(t) {
+    if (so[t.key] && so[t.key].status === 'Good to Go') done++;
+  });
+  if (done === 0) return '<span class="signoff-badge so-awaiting">Awaiting Sign Off</span>';
+  if (done < total) return '<span class="signoff-badge so-partial">' + done + '/' + total + ' Signed Off</span>';
+  return '<span class="signoff-badge so-complete">All Signed Off</span>';
+}
+
+function openSignOff(idx) {
+  signOffIdx = idx;
+  var r = (DB[activeMonth] || [])[idx];
+  if (!r) return;
+  var so = getSignOff(r);
+  var name = r.propertyName || r.liveDomain || 'Site';
+  document.getElementById('signOffTitle').textContent = 'Sign Off — ' + name;
+
+  var total = SIGN_OFF_TEAMS.length;
+  var done = 0;
+  SIGN_OFF_TEAMS.forEach(function(t) {
+    if (so[t.key] && so[t.key].status === 'Good to Go') done++;
+  });
+
+  var summaryHtml = '<div class="so-summary">';
+  SIGN_OFF_TEAMS.forEach(function(t) {
+    var st = (so[t.key] && so[t.key].status) || 'Awaiting Sign Off';
+    var cls = st === 'Good to Go' ? 'good' : 'awaiting';
+    summaryHtml += '<span class="so-summary-chip ' + cls + '">' + t.icon + ' ' + t.label + ': ' + st + '</span>';
+  });
+  summaryHtml += '</div>';
+
+  var teamsHtml = '';
+  SIGN_OFF_TEAMS.forEach(function(t) {
+    var st = (so[t.key] && so[t.key].status) || 'Awaiting Sign Off';
+    var rem = (so[t.key] && so[t.key].remarks) || '';
+    teamsHtml += '<div class="so-team-row">' +
+      '<div class="so-team-icon" style="background:' + t.bg + '">' + t.icon + '</div>' +
+      '<div class="so-team-info">' +
+        '<div class="so-team-name">' + t.label + '</div>' +
+        '<div class="so-team-fields">' +
+          '<select id="so_status_' + t.key + '">' +
+            '<option value="Awaiting Sign Off"' + (st === 'Awaiting Sign Off' ? ' selected' : '') + '>Awaiting Sign Off</option>' +
+            '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>Good to Go</option>' +
+          '</select>' +
+          '<textarea id="so_remarks_' + t.key + '" placeholder="Remarks (optional)…" rows="1">' + (rem || '') + '</textarea>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  });
+
+  document.getElementById('signOffBody').innerHTML = summaryHtml + teamsHtml;
+  openModalId('signOffModal');
+}
+
+async function saveSignOff() {
+  if (signOffIdx < 0) return;
+  var allRows = DB[activeMonth] || [];
+  var r = allRows[signOffIdx];
+  if (!r) return;
+
+  var so = {};
+  SIGN_OFF_TEAMS.forEach(function(t) {
+    var statusEl = document.getElementById('so_status_' + t.key);
+    var remarksEl = document.getElementById('so_remarks_' + t.key);
+    so[t.key] = {
+      status: statusEl ? statusEl.value : 'Awaiting Sign Off',
+      remarks: remarksEl ? remarksEl.value.trim() : ''
+    };
+  });
+
+  r.signOff = so;
+
+  if (r._id) {
+    try {
+      var resp = await fetch('/api/sites/' + r._id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
+        body: JSON.stringify({ month: activeMonth, data: r })
+      });
+      if (!resp.ok) {
+        showToast('Failed to save sign-off (status ' + resp.status + ')', 'error');
+        return;
+      }
+    } catch(err) {
+      console.error('Failed to save sign-off:', err);
+      showToast('Failed to save sign-off to database', 'error');
+      return;
+    }
+  }
+
+  closeModalId('signOffModal');
+  showToast('Sign-off status updated', 'success');
+  renderPage2();
 }
 
 </script>
