@@ -324,7 +324,8 @@ body{
 }
 .pp-card-value{font-family:'DM Sans',sans-serif;font-size:2rem;font-weight:800;margin:0 0 2px;}
 .pp-card-label{font-size:.78rem;font-weight:600;color:var(--text1);margin:0 0 4px;}
-.pp-card-target{font-size:.68rem;color:var(--text3);margin:0 0 10px;}
+.pp-card-target{font-size:.68rem;color:var(--text3);margin:0 0 2px;}
+.pp-card-measured{font-size:.62rem;color:var(--text3);font-style:italic;margin:0 0 10px;}
 .pp-card-links{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
 .pp-report-link{
   font-size:.72rem;font-weight:600;color:#0284c7;cursor:pointer;
@@ -2773,6 +2774,12 @@ body {
   font-weight: 500;
   color: var(--blue-600);
 }
+.health-card-measured {
+  font-size: .65rem;
+  color: var(--text3);
+  font-style: italic;
+  margin-top: 2px;
+}
 .health-card-link {
   display: inline-flex;
   align-items: center;
@@ -3577,26 +3584,30 @@ function renderDashboard(s) {
     <div class=&quot;health-card&quot;>
       <div class=&quot;health-card-value ${scoreClass(seoP,80)}&quot;>${(s.seoScore * 100).toFixed(1)}%</div>
       <div class=&quot;health-card-label&quot;>SEO Health</div>
-      <div class=&quot;health-card-target&quot;>Target &amp;gt;80%</div>
+      <div class=&quot;health-card-target&quot;>Target 80%</div>
+      <div class=&quot;health-card-measured&quot;>Measured 7 days after site launch</div>
       ${s.seoLink ? `<a class=&quot;health-card-link&quot; href=&quot;${s.seoLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>📊 Lumar Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
       <div class=&quot;health-card-value ${s.cdnAvailability >= 0.6 ? 'score-green' : 'score-red'}&quot;>${s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) + '%' : '—'}</div>
       <div class=&quot;health-card-label&quot;>Global Content</div>
-      <div class=&quot;health-card-target&quot;>CDN &amp;gt; 60%</div>
+      <div class=&quot;health-card-target&quot;>Content served from CDN 60%</div>
+      <div class=&quot;health-card-measured&quot;>Measured 14 days after site launch</div>
       ${s.cdnLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openCdnReport(activeSite);return false;&quot;>📁 CDN Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
       <div class=&quot;health-card-value ${s.functional===1?'score-green':'score-red'}&quot;>${s.functional===1?'100%':'Partial'}</div>
       <div class=&quot;health-card-label&quot;>Functional Health</div>
-      <div class=&quot;health-card-target&quot;>Target &amp;gt;100%</div>
+      <div class=&quot;health-card-target&quot;>Target 100%</div>
+      <div class=&quot;health-card-measured&quot;>Measured at site launch</div>
       ${s.functionalLink &amp;&amp; s.functionalLink!==true ? `<a class=&quot;health-card-link&quot; href=&quot;${s.functionalLink}&quot; target=&quot;_blank&quot;>📋 Functional Report ↗</a>` : ''}
       ${s.functionalLink===true ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport('${s.projectName}')}catch(e){}return false;&quot;>📋 Functional Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
       <div class=&quot;health-card-value ${s.technical===1?'score-green':'score-red'}&quot;>${s.technical===1?'100%':'Critical'}</div>
       <div class=&quot;health-card-label&quot;>Technical Health</div>
-      <div class=&quot;health-card-target&quot;>Passed</div>
+      <div class=&quot;health-card-target&quot;>Target no critical errors</div>
+      <div class=&quot;health-card-measured&quot;>Measured at site launch</div>
       ${s.technicalLink ? `<a class=&quot;health-card-link&quot; href=&quot;${s.technicalLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>🔧 Technical Report ↗</a>` : ''}
       ${s.accessibilityLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openAdaReport(activeSite);return false;&quot;>♿ ADA Report ↗</a>` : ''}
       ${s.codeOptLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openSonarReport(activeSite);return false;&quot;>⚙️ Code Optimization ↗</a>` : ''}
@@ -4045,15 +4056,15 @@ function renderPreProd(r) {
 
   var cards = [
     {
-      label: 'SEO Health', value: seoHealth, target: 'Target >80%', color: pctColor(seoHealth),
+      label: 'SEO Health', value: seoHealth, target: 'Target 80%', measured: 'Measured 7 days after site launch', color: pctColor(seoHealth),
       links: []
     },
     {
-      label: 'Functional Health', value: funcHealth, target: 'Target >100%', color: pctColor(funcHealth),
+      label: 'Functional Health', value: funcHealth, target: 'Target 100%', measured: 'Measured at site launch', color: pctColor(funcHealth),
       links: [{icon:'📋', text:'Functional Report ↗', action:'openFunctionalReportFromPreProd(\'' + (r.wrikeId || '') + '\')'}]
     },
     {
-      label: 'Technical Health', value: techHealth, target: 'Passed', color: pctColor(techHealth),
+      label: 'Technical Health', value: techHealth, target: 'Target no critical errors', measured: 'Measured at site launch', color: pctColor(techHealth),
       links: [
         {icon:'⚙️', text:'Code Optimization ↗', action:'openSonarReportByName(\'' + sonarKey.replace(/'/g,"\\'") + '\')'}
       ]
@@ -4068,6 +4079,7 @@ function renderPreProd(r) {
       '<div class="pp-card-value" style="color:' + c.color + '">' + fmtPct(c.value) + '</div>' +
       '<div class="pp-card-label">' + c.label + '</div>' +
       '<div class="pp-card-target">' + c.target + '</div>' +
+      (c.measured ? '<div class="pp-card-measured">' + c.measured + '</div>' : '') +
       (linksHtml ? '<div class="pp-card-links">' + linksHtml + '</div>' : '') +
       '</div>';
   }).join('');
