@@ -712,6 +712,28 @@ body.is-admin .admin-col{display:table-cell}
 .btn-edit:hover{background:rgba(59,130,246,.22)}
 .btn-del{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:4px 10px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
 .btn-del:hover{background:rgba(239,68,68,.2)}
+.btn-signoff{background:transparent;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;transition:background .15s}
+.btn-signoff:hover{background:rgba(0,0,0,.05)}
+.signoff-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;white-space:nowrap}
+.signoff-badge.so-awaiting{background:rgba(245,158,11,.12);color:#b45309;border:1px solid rgba(245,158,11,.25)}
+.signoff-badge.so-partial{background:rgba(59,130,246,.12);color:#2563eb;border:1px solid rgba(59,130,246,.25)}
+.signoff-badge.so-complete{background:rgba(16,185,129,.12);color:#047857;border:1px solid rgba(16,185,129,.25)}
+.so-team-row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.so-team-row:last-child{border-bottom:none}
+.so-team-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.so-team-info{flex:1;min-width:0}
+.so-team-name{font-weight:700;font-size:.82rem;color:var(--text1);margin-bottom:6px}
+.so-team-fields{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.so-team-fields select{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'DM Sans',sans-serif;background:var(--surface1);color:var(--text1);min-width:160px}
+.so-team-fields select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
+.so-team-fields textarea{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'DM Sans',sans-serif;background:var(--surface1);color:var(--text1);flex:1;min-width:200px;min-height:36px;resize:vertical}
+.so-team-fields textarea:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
+.so-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--border)}
+.so-summary-chip{padding:4px 10px;border-radius:16px;font-size:.68rem;font-weight:600}
+.so-summary-chip.good{background:rgba(16,185,129,.12);color:#047857}
+.so-summary-chip.awaiting{background:rgba(245,158,11,.12);color:#b45309}
+.btn-primary{background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-primary:hover{opacity:.9}
 
 .back-btn{
   font-family:'Open Sans',sans-serif;
@@ -1303,6 +1325,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
             <th>Live Domain</th>
             <th>View Details</th>
             <th>QA Report</th>
+            <th>Sign Off Status</th>
             <th class="admin-col">Actions</th>
           </tr>
         </thead>
@@ -1340,6 +1363,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
               <th onclick="sortTable(5)">Live Domain<span class="sort-icon">↕</span></th>
               <th>View Details</th>
               <th>QA Report</th>
+              <th>Sign Off Status</th>
               <th class="admin-col">Actions</th>
             </tr>
           </thead>
@@ -1393,6 +1417,21 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
     <div class="modal-body" id="detailBody"></div>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeModalId('detailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ MODAL: Sign Off Status ════════ -->
+<div class="modal-overlay" id="signOffModal" onclick="closeModal('signOffModal',event)">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header" style="background:linear-gradient(135deg,#0e4d6e 0%,#1a6fa0 100%)">
+      <h3 id="signOffTitle">Sign Off Status</h3>
+      <button class="modal-close" onclick="closeModalId('signOffModal')">✕</button>
+    </div>
+    <div class="modal-body" id="signOffBody" style="padding:20px"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModalId('signOffModal')">Cancel</button>
+      <button class="btn-primary" id="signOffSaveBtn" onclick="saveSignOff()">Save Changes</button>
     </div>
   </div>
 </div>
