@@ -1246,12 +1246,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
   </div>
 
 
-  <div class="stats-row">
-    <div class="stat-pill"><span class="stat-dot"></span>Jan 2026 <strong>20 sites</strong></div>
-    <div class="stat-pill"><span class="stat-dot" style="background:var(--accent2)"></span>Feb 2026 <strong>22 sites</strong></div>
-    <div class="stat-pill"><span class="stat-dot" style="background:var(--gold)"></span>Mar 2026 <strong>10 sites</strong></div>
-    <div class="stat-pill"><span class="stat-dot" style="background:var(--success)"></span>Total <strong>52 launches tracked</strong></div>
-  </div>
+  <div class="stats-row" id="splashStats"></div>
 
   <div class="cards-grid">
     <div class="dashboard-card" onclick="showPage(2)">
@@ -1471,7 +1466,29 @@ async function loadDB() {
   } catch(e) {
     console.error("Failed to load sites from API:", e);
   }
+  renderSplashStats();
   renderPage2();
+}
+
+function renderSplashStats() {
+  var el = document.getElementById('splashStats');
+  if (!el) return;
+  var months = Object.keys(DB).sort(function(a, b) {
+    var ma = new Date(a + ' 1');
+    var mb = new Date(b + ' 1');
+    return ma - mb;
+  });
+  var dotColors = ['var(--accent)', 'var(--accent2)', 'var(--gold)', 'var(--success)', 'var(--blue-600)', '#a855f7'];
+  var total = 0;
+  var html = '';
+  months.forEach(function(m, i) {
+    var count = (DB[m] || []).length;
+    total += count;
+    var color = dotColors[i % dotColors.length];
+    html += '<div class="stat-pill"><span class="stat-dot" style="background:' + color + '"></span>' + m + ' <strong>' + count + ' sites</strong></div>';
+  });
+  html += '<div class="stat-pill"><span class="stat-dot" style="background:var(--success)"></span>Total <strong>' + total + ' launches tracked</strong></div>';
+  el.innerHTML = html;
 }
 
 /* ══════════════════════════════════════════
