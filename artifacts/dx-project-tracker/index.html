@@ -3467,6 +3467,14 @@ function linkIcon(url) {
 function initials(name) {
   return name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
 }
+function fmtDateLocal(val) {
+  if (!val) return '';
+  var d = new Date(val);
+  if (isNaN(d.getTime())) return val;
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+}
+
 function scoreClass(v, target=80) {
   const p = v <= 1 ? v*100 : v;
   if (p >= target) return 'score-green';
@@ -3615,6 +3623,7 @@ function renderDashboard(s) {
         <svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#93c5fd&quot; stroke-width=&quot;2&quot;><path d=&quot;M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6&quot;/><polyline points=&quot;15 3 21 3 21 9&quot;/><line x1=&quot;10&quot; y1=&quot;14&quot; x2=&quot;21&quot; y2=&quot;3&quot;/></svg>
       </div>
       <div class=&quot;site-banner-meta&quot;>
+        <span class=&quot;site-banner-chip&quot;>📅 Site Live Date: <strong>${s.siteLiveDate ? fmtDateLocal(s.siteLiveDate) : '—'}</strong></span>
         <span class=&quot;site-banner-chip&quot;># Outlet ID: <strong>${s.wrikeId}</strong></span>
         <span class=&quot;site-banner-chip&quot;>📍 Location ID: <strong>${s.wrikeId}</strong></span>
         <span class=&quot;site-banner-chip&quot;>🏨 MARSHA: <strong>${s.planType}</strong></span>
