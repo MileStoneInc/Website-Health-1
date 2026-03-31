@@ -1450,6 +1450,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
    DATA
 ══════════════════════════════════════════ */
 let DB = {};
+var HEALTH_EDITS = {};
 
 async function loadDB() {
   try {
@@ -1461,6 +1462,9 @@ async function loadDB() {
         if (r.clData && r.wrikeId) {
           CL[r.wrikeId] = r.clData;
         }
+        if (r.healthEdits && r.wrikeId) {
+          HEALTH_EDITS[r.wrikeId] = r.healthEdits;
+        }
       });
     });
   } catch(e) {
@@ -1468,6 +1472,10 @@ async function loadDB() {
   }
   renderSplashStats();
   renderPage2();
+  var hf = document.getElementById("healthFrame");
+  if (hf) {
+    hf.addEventListener("load", function() { pushHealthEditsToIframe(); });
+  }
 }
 
 function renderSplashStats() {
@@ -1676,6 +1684,7 @@ function showPage(n) {
   if (nv) nv.classList.add('active');
   if (n === 2) renderPage2();
   if (n === 3) renderP3Sidebar();
+  if (n === 4) pushHealthEditsToIframe();
   window.scrollTo(0,0);
 }
 
@@ -3628,6 +3637,7 @@ function renderDashboard(s) {
         <span class=&quot;site-banner-chip&quot;>📍 Location ID: <strong>${s.wrikeId}</strong></span>
         <span class=&quot;site-banner-chip&quot;>🏨 MARSHA: <strong>${s.planType}</strong></span>
         <span class=&quot;site-banner-chip&quot;>🌐 Language: <strong>English</strong></span>
+        <button onclick=&quot;openHealthEdit(activeSite)&quot; style=&quot;display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:5px 12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:6px;color:#fff;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;backdrop-filter:blur(2px);transition:background .2s;&quot; onmouseover=&quot;this.style.background=&apos;rgba(255,255,255,.28)&apos;&quot; onmouseout=&quot;this.style.background=&apos;rgba(255,255,255,.15)&apos;&quot;>✏️ Edit Health Data</button>
       </div>
     </div>
     <div class=&quot;overall-score-wrap&quot;>
@@ -3804,7 +3814,127 @@ document.getElementById(&quot;adaModal&quot;).addEventListener(&quot;click&quot;
 <script>
 // SONAR_LABELS loaded from pdf-data.js
 function openSonarReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openSonarReportByName){parent.openSonarReportByName(n);return;}var m=document.getElementById(&quot;sonarModal&quot;);var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;var src=SONAR_IMGS[n];document.getElementById(&quot;sonarModalTitle&quot;).textContent=n+&quot; &#8212; Code Optimization&quot;;document.getElementById(&quot;sonarModalSub&quot;).textContent=SONAR_LABELS[n]||&quot;&quot;;var cnt=document.getElementById(&quot;sonarImgCnt&quot;);var dl=document.getElementById(&quot;sonarDlLink&quot;);if(!src){cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;padding:60px;text-align:center;&apos;&gt;No SonarQube report available for this site.&lt;/div&gt;&quot;;dl.style.display=&quot;none&quot;;m.style.display=&quot;flex&quot;;return;}dl.href=src;dl.download=(SONAR_LABELS[n]||&quot;sonarqube&quot;).replace(/[^a-z0-9\-]/gi,&quot;_&quot;)+&quot;.png&quot;;dl.style.display=&quot;&quot;;cnt.innerHTML=&quot;&lt;img src=&apos;&quot;+src+&quot;&apos; style=&apos;max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.6);&apos; alt=&apos;SonarQube Report&apos;/&gt;&quot;;m.style.display=&quot;flex&quot;;}function closeSonarModal(){document.getElementById(&quot;sonarModal&quot;).style.display=&quot;none&quot;;}document.getElementById(&quot;sonarModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeSonarModal();});
+
+var healthEditIdx = -1;
+
+function openHealthEdit(idx) {
+  healthEditIdx = idx;
+  var s = SITES[idx];
+  if (!s) return;
+  document.getElementById(&quot;heTitle&quot;).textContent = &quot;Edit Health Data — &quot; + s.projectName;
+  document.getElementById(&quot;he_seoScore&quot;).value = s.seoScore != null ? Math.round(s.seoScore * 100) : &quot;&quot;;
+  document.getElementById(&quot;he_seoLink&quot;).value = s.seoLink || &quot;&quot;;
+  document.getElementById(&quot;he_functional&quot;).value = s.functional != null ? String(s.functional) : &quot;1&quot;;
+  document.getElementById(&quot;he_functionalLink&quot;).value = (s.functionalLink &amp;&amp; s.functionalLink !== true) ? s.functionalLink : &quot;&quot;;
+  document.getElementById(&quot;he_technical&quot;).value = s.technical != null ? String(s.technical) : &quot;1&quot;;
+  document.getElementById(&quot;he_technicalLink&quot;).value = s.technicalLink || &quot;&quot;;
+  document.getElementById(&quot;he_cdnAvailability&quot;).value = s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) : &quot;&quot;;
+  document.getElementById(&quot;he_cdnLink&quot;).value = s.cdnLink || &quot;&quot;;
+  document.getElementById(&quot;he_remark&quot;).value = s.remark || &quot;&quot;;
+  document.getElementById(&quot;healthEditModal&quot;).style.display = &quot;flex&quot;;
+}
+
+function closeHealthEdit() {
+  document.getElementById(&quot;healthEditModal&quot;).style.display = &quot;none&quot;;
+}
+
+function clampNum(v, lo, hi, fallback) { var n = parseFloat(v); return isNaN(n) ? fallback : Math.max(lo, Math.min(hi, n)); }
+
+function saveHealthEdit() {
+  if (healthEditIdx &lt; 0) return;
+  var s = SITES[healthEditIdx];
+  s.seoScore = clampNum(document.getElementById(&quot;he_seoScore&quot;).value, 0, 100, 0) / 100;
+  s.seoLink = document.getElementById(&quot;he_seoLink&quot;).value.trim() || null;
+  s.functional = parseInt(document.getElementById(&quot;he_functional&quot;).value) === 1 ? 1 : 0;
+  var fLink = document.getElementById(&quot;he_functionalLink&quot;).value.trim();
+  s.functionalLink = fLink || null;
+  s.technical = parseInt(document.getElementById(&quot;he_technical&quot;).value) === 1 ? 1 : 0;
+  s.technicalLink = document.getElementById(&quot;he_technicalLink&quot;).value.trim() || null;
+  s.cdnAvailability = clampNum(document.getElementById(&quot;he_cdnAvailability&quot;).value, 0, 100, 0) / 100;
+  s.cdnLink = document.getElementById(&quot;he_cdnLink&quot;).value.trim() || null;
+  s.remark = document.getElementById(&quot;he_remark&quot;).value.trim() || null;
+  s.overall = computeOverallScore(s);
+  closeHealthEdit();
+  renderDashboard(s);
+  if (parent &amp;&amp; parent.saveHealthEdit) {
+    parent.saveHealthEdit(s.wrikeId, {
+      seoScore: s.seoScore, seoLink: s.seoLink,
+      functional: s.functional, functionalLink: s.functionalLink,
+      technical: s.technical, technicalLink: s.technicalLink,
+      cdnAvailability: s.cdnAvailability, cdnLink: s.cdnLink,
+      remark: s.remark, overall: s.overall
+    });
+  }
+}
+
+function computeOverallScore(s) {
+  var seo = s.seoScore != null ? s.seoScore * 100 : 0;
+  var cdn = s.cdnAvailability != null ? s.cdnAvailability * 100 : 0;
+  var func = s.functional === 1 ? 100 : 0;
+  var tech = s.technical === 1 ? 100 : 0;
+  return (seo + cdn + func + tech) / 4;
+}
+
+function applyHealthEdits(edits) {
+  if (!edits) return;
+  SITES.forEach(function(s) {
+    var e = edits[s.wrikeId];
+    if (!e) return;
+    if (e.seoScore != null) s.seoScore = e.seoScore;
+    if (e.seoLink !== undefined) s.seoLink = e.seoLink;
+    if (e.functional != null) s.functional = e.functional;
+    if (e.functionalLink !== undefined) s.functionalLink = e.functionalLink;
+    if (e.technical != null) s.technical = e.technical;
+    if (e.technicalLink !== undefined) s.technicalLink = e.technicalLink;
+    if (e.cdnAvailability != null) s.cdnAvailability = e.cdnAvailability;
+    if (e.cdnLink !== undefined) s.cdnLink = e.cdnLink;
+    if (e.remark !== undefined) s.remark = e.remark;
+    if (e.overall != null) s.overall = e.overall;
+  });
+  renderSiteList();
+  if (activeSite !== null) renderDashboard(SITES[activeSite]);
+}
+
+window.addEventListener(&quot;message&quot;, function(e) {
+  if (e.data &amp;&amp; e.data.type === &quot;healthEdits&quot;) {
+    applyHealthEdits(e.data.edits);
+  }
+});
+
 </script>
+
+<div id=&quot;healthEditModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;&quot;>
+  <div style=&quot;background:#fff;border-radius:16px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25);&quot;>
+    <div style=&quot;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;&quot;>
+      <h3 id=&quot;heTitle&quot; style=&quot;margin:0;color:#fff;font-size:.95rem;font-weight:700;font-family:DM Sans,sans-serif;&quot;>Edit Health Data</h3>
+      <button onclick=&quot;closeHealthEdit()&quot; style=&quot;background:rgba(255,255,255,.15);border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-size:.85rem;cursor:pointer;&quot;>&#10005;</button>
+    </div>
+    <div style=&quot;padding:20px;display:flex;flex-direction:column;gap:16px;&quot;>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SEO Health Score (%)</label><input id=&quot;he_seoScore&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Lumar Report URL</label><input id=&quot;he_seoLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+      </div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Health</label><select id=&quot;he_functional&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Partial (Fail)</option></select></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report URL</label><input id=&quot;he_functionalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+      </div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Health</label><select id=&quot;he_technical&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Critical (Fail)</option></select></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Report URL</label><input id=&quot;he_technicalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+      </div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Availability (%)</label><input id=&quot;he_cdnAvailability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;he_cdnLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+      </div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Remarks</label><textarea id=&quot;he_remark&quot; rows=&quot;4&quot; placeholder=&quot;Add remarks or notes...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;resize:vertical;box-sizing:border-box;&quot;></textarea></div>
+    </div>
+    <div style=&quot;padding:12px 20px 16px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #e2e8f0;&quot;>
+      <button onclick=&quot;closeHealthEdit()&quot; style=&quot;padding:8px 18px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#475569;font-size:.78rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>Cancel</button>
+      <button onclick=&quot;saveHealthEdit()&quot; style=&quot;padding:8px 18px;border:none;border-radius:8px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>Save Changes</button>
+    </div>
+  </div>
+</div>
+<script>document.getElementById(&quot;healthEditModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeHealthEdit();});</script>
 
 </body>
 </html>
@@ -4407,6 +4537,45 @@ document.getElementById("adaModalOuter").addEventListener("click", function(e) {
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") { closeCdnModalOuter(); closeAdaModalOuter(); }
 }, true);
+
+function saveHealthEdit(wrikeId, data) {
+  if (!wrikeId) return;
+  HEALTH_EDITS[wrikeId] = data;
+  var siteRecord = null;
+  var siteMonth = null;
+  Object.keys(DB).forEach(function(month) {
+    (DB[month]||[]).forEach(function(r) {
+      if (r.wrikeId === wrikeId && r._id) {
+        siteRecord = r;
+        siteMonth = month;
+      }
+    });
+  });
+  if (!siteRecord || !siteRecord._id) {
+    showToast("Could not find site record for " + wrikeId, "error");
+    return;
+  }
+  siteRecord.healthEdits = data;
+  fetch("/api/sites/" + siteRecord._id, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-Admin-Token": "dxpt_admin_key" },
+    body: JSON.stringify({ month: siteMonth, data: siteRecord })
+  }).then(function(resp) {
+    if (!resp.ok) throw new Error("Save failed " + resp.status);
+    showToast("Health data saved", "success");
+  }).catch(function(err) {
+    console.error("saveHealthEdit error:", err);
+    showToast("Failed to save health data", "error");
+  });
+}
+
+function pushHealthEditsToIframe() {
+  var iframe = document.getElementById("healthFrame");
+  if (!iframe || !iframe.contentWindow) return;
+  try {
+    iframe.contentWindow.postMessage({ type: "healthEdits", edits: HEALTH_EDITS }, "*");
+  } catch(e) { console.warn("postMessage to iframe failed:", e); }
+}
 </script>
 
 

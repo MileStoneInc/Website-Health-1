@@ -102,7 +102,7 @@ DX Project Tracker — a vanilla HTML/CSS/JS dashboard for monitoring website la
 - Pages: Dashboard (home), Site Live Request, Site Launch (iframe), Functional Report (page 5)
 - Features: Password-protected login (`*Mile123*`, sessionStorage key `dxpt_auth`), branding as "Website Health"
 - 18 sites total (7 Feb 2026, 11 Mar 2026), sorted by launch date descending, with month filter buttons
-- Site Launch page (Page 4): iframe srcdoc with entity-encoded HTML, dark blue banner + circular Overall Score, 4 health cards, SEO Category Breakdown, TTV Analysis, and Remarks
+- Site Launch page (Page 4): iframe srcdoc with entity-encoded HTML, dark blue banner + circular Overall Score, 4 health cards, SEO Category Breakdown, TTV Analysis, and Remarks. Has "Edit Health Data" button in banner that opens a modal to edit SEO score, functional/technical health, CDN availability, report links, and remarks — persisted to DB via `healthEdits` field on site records, synced to iframe via postMessage.
 - Functional Report page (Page 5): sidebar of all 18 sites, sheet tabs (Functional QA, Design, Analytics, SEO QA, Content QA, IT QA), table with PASS/FAIL/NA badges
 - FUNC_XL: embedded JSON with parsed Excel QA checklist data per site key
 - FUNC_SITES: ordered to match SITES sorted order; FUNC_MAP maps site names to FUNC_XL keys; FUNC_LABELS has display titles
