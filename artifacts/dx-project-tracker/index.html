@@ -1280,20 +1280,8 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
   </div>
 
   <!-- Month filter -->
-  <div class="month-bar">
+  <div class="month-bar" id="monthBar">
     <label>2026</label>
-    <button class="month-btn" onclick="selectMonth('Jan 2026',this)">Jan 2026</button>
-    <button class="month-btn" onclick="selectMonth('Feb 2026',this)">Feb 2026</button>
-    <button class="month-btn active" onclick="selectMonth('Mar 2026',this)">Mar 2026</button>
-    <button class="month-btn" style="opacity:.4;pointer-events:none">Apr 2026</button>
-    <button class="month-btn" style="opacity:.4;pointer-events:none">May 2026</button>
-    <button class="month-btn" style="opacity:.4;pointer-events:none">Jun 2026</button>
-    <button class="month-btn" style="opacity:.4;pointer-events:none">Jul 2026</button>
-    <button class="month-btn" style="opacity:.4;pointer-events:none">Aug 2026</button>
-    <button class="month-btn" style="opacity:.4;pointer-events:none">Sep 2026</button>
-    <button class="month-btn" style="opacity:.4;pointer-events:none">Oct 2026</button>
-    <button class="month-btn" style="opacity:.4;pointer-events:none">Nov 2026</button>
-    <button class="month-btn" style="opacity:.4;pointer-events:none">Dec 2026</button>
   </div>
 
   <!-- Upcoming Launches Section -->
@@ -1471,6 +1459,7 @@ async function loadDB() {
     console.error("Failed to load sites from API:", e);
   }
   renderSplashStats();
+  buildMonthButtons();
   renderPage2();
   var hf = document.getElementById("healthFrame");
   if (hf) {
@@ -1691,6 +1680,29 @@ function showPage(n) {
 /* ══════════════════════════════════════════
    PAGE 2 LOGIC
 ══════════════════════════════════════════ */
+function buildMonthButtons() {
+  var bar = document.getElementById('monthBar');
+  if (!bar) return;
+  var label = bar.querySelector('label');
+  bar.innerHTML = '';
+  if (label) bar.appendChild(label);
+  var allMonths = ['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
+  var dbKeys = Object.keys(DB);
+  allMonths.forEach(function(m) {
+    var hasData = dbKeys.indexOf(m) !== -1 && DB[m] && DB[m].length > 0;
+    var btn = document.createElement('button');
+    btn.className = 'month-btn' + (m === activeMonth ? ' active' : '');
+    btn.textContent = m;
+    if (hasData) {
+      btn.onclick = function() { selectMonth(m, btn); };
+    } else {
+      btn.style.opacity = '.4';
+      btn.style.pointerEvents = 'none';
+    }
+    bar.appendChild(btn);
+  });
+}
+
 function selectMonth(month, btn) {
   activeMonth = month;
   activeWeek  = 'all';
@@ -4769,13 +4781,9 @@ function submitNewSite(e) {
       return;
     }
 
-    if (activeMonth !== monthKey) {
-      activeMonth = monthKey;
-      document.querySelectorAll('.month-btn').forEach(function(b) {
-        b.classList.toggle('active', b.textContent.trim() === monthKey);
-      });
-      renderPage2();
-    }
+    activeMonth = monthKey;
+    buildMonthButtons();
+    renderPage2();
 
     var toast = document.createElement('div');
     toast.textContent = isEdit ? 'Site "' + brandName + '" updated' : 'Site "' + brandName + '" added to ' + monthKey;
