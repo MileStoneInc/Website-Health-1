@@ -2978,6 +2978,7 @@ body {
       </div>
     </div>
     <div style=&quot;padding:0 12px 8px;display:flex;gap:6px;flex-wrap:wrap;&quot; id=&quot;monthFilters&quot;></div>
+    <div style=&quot;padding:0 12px 8px;&quot;><button onclick=&quot;openAddWebsiteModal()&quot; style=&quot;width:100%;padding:8px 12px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;border:none;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s;&quot; onmouseover=&quot;this.style.opacity='.85'&quot; onmouseout=&quot;this.style.opacity='1'&quot;>+ Add New Website</button></div>
     <div class=&quot;sidebar-section-label&quot;>All Websites <span class=&quot;sidebar-count&quot; id=&quot;visibleCount&quot;>18</span></div>
     <div id=&quot;siteList&quot;></div>
   </aside>
@@ -3538,8 +3539,17 @@ function renderSidebar(filter) {
   const list = document.getElementById('siteList');
   const q = filter.toLowerCase();
   let count = 0;
-  list.innerHTML = SITES.map((s, i) => {
-    const match = !q || s.projectName.toLowerCase().includes(q) || s.url.toLowerCase().includes(q);
+  var indices = SITES.map(function(s, i) { return i; });
+  indices.sort(function(a, b) {
+    var da = new Date(SITES[a].siteLiveDate);
+    var db = new Date(SITES[b].siteLiveDate);
+    var ta = isNaN(da.getTime()) ? 0 : da.getTime();
+    var tb = isNaN(db.getTime()) ? 0 : db.getTime();
+    return tb - ta;
+  });
+  list.innerHTML = indices.map(function(i) {
+    var s = SITES[i];
+    const match = !q || s.projectName.toLowerCase().includes(q) || (s.url||'').toLowerCase().includes(q);
     if (!match) return '';
     if (activeMonthFilter !== 'all') {
       var d = new Date(s.siteLiveDate);
@@ -3550,7 +3560,7 @@ function renderSidebar(filter) {
     const sc = Math.round(s.overall);
     const cls = sc >= 98 ? 'score-green' : sc >= 90 ? 'score-amber' : 'score-red';
     const bgCls = sc >= 98 ? 'bg-green' : sc >= 90 ? 'bg-amber' : 'bg-red';
-    const domainShort = s.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').substring(0,28);
+    const domainShort = (s.url||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').substring(0,28);
     return `<div class=&quot;site-item&quot; id=&quot;item-${i}&quot; onclick=&quot;selectSite(${i})&quot;>
       <div class=&quot;site-item-icon&quot;>${initials(s.projectName)}</div>
       <div class=&quot;site-item-info&quot;>
@@ -4001,6 +4011,171 @@ window.addEventListener(&quot;message&quot;, function(e) {
   </div>
 </div>
 <script>document.getElementById(&quot;healthEditModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeHealthEdit();});</script>
+
+<div id=&quot;addWebsiteModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;&quot;>
+  <div style=&quot;background:#fff;border-radius:16px;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25);&quot;>
+    <div style=&quot;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;&quot;>
+      <h3 id=&quot;awTitle&quot; style=&quot;margin:0;color:#fff;font-size:.95rem;font-weight:700;font-family:DM Sans,sans-serif;&quot;>Add New Website</h3>
+      <button onclick=&quot;closeAddWebsite()&quot; style=&quot;background:rgba(255,255,255,.15);border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-size:.85rem;cursor:pointer;&quot;>&#10005;</button>
+    </div>
+    <form id=&quot;addWebsiteForm&quot; onsubmit=&quot;submitAddWebsite(event)&quot; style=&quot;padding:20px;display:flex;flex-direction:column;gap:14px;&quot;>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;&quot;>Site Details</div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Project Name *</label><input id=&quot;aw_name&quot; required style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Hyatt Place Waikiki&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Site Live Date *</label><input id=&quot;aw_liveDate&quot; type=&quot;date&quot; required style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+      </div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Wrike ID</label><input id=&quot;aw_wrikeId&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. 1782462572&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Brand Name</label><input id=&quot;aw_brand&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Marriott&quot;/></div>
+      </div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Live Domain URL</label><input id=&quot;aw_domain&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://www.example.com&quot;/></div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Main Cust ID</label><input id=&quot;aw_custId&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. 394535&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Location ID</label><input id=&quot;aw_locId&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. 394535.1&quot;/></div>
+      </div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Website Type</label><select id=&quot;aw_type&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;&quot;>Select...</option><option>Revamp</option><option>New</option><option>Milestone Revamp</option><option>Redesign</option></select></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Server</label><input id=&quot;aw_server&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. POD 21&quot;/></div>
+      </div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Plan Type</label><input id=&quot;aw_plan&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Web Push&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CSM Name</label><input id=&quot;aw_csm&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Rhonda&quot;/></div>
+      </div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Add-ons / Features</label><input id=&quot;aw_features&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. ADA + Blog + Content Studio&quot;/></div>
+
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Health Scores</div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SEO Health Score (%)</label><input id=&quot;aw_seo&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Health</label><select id=&quot;aw_func&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Partial (Fail)</option></select></div>
+      </div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Health</label><select id=&quot;aw_tech&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Critical (Fail)</option></select></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Availability (%)</label><input id=&quot;aw_cdn&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+      </div>
+
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>SEO Categories</div>
+      <div style=&quot;display:flex;gap:12px;flex-wrap:wrap;&quot;>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Availability</label><input id=&quot;aw_avail&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Indexability</label><input id=&quot;aw_index&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Uniqueness</label><input id=&quot;aw_unique&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+      </div>
+      <div style=&quot;display:flex;gap:12px;flex-wrap:wrap;&quot;>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Discoverability</label><input id=&quot;aw_discover&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Rankability</label><input id=&quot;aw_rank&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Experience</label><input id=&quot;aw_exp&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+      </div>
+
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Report Links</div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Lumar SEO Report URL</label><input id=&quot;aw_seoLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;aw_cdnLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Code Optimization Link</label><input id=&quot;aw_codeOptLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SonarQube Report Image</label>
+        <div id=&quot;aw_sonarPreview&quot; style=&quot;display:none;margin-bottom:6px;position:relative;&quot;>
+          <img id=&quot;aw_sonarImg&quot; style=&quot;max-width:100%;max-height:120px;border-radius:8px;border:1px solid #e2e8f0;&quot;/>
+          <button onclick=&quot;_awSonarB64=null;document.getElementById('aw_sonarFile').value='';document.getElementById('aw_sonarPreview').style.display='none';&quot; type=&quot;button&quot; style=&quot;position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(239,68,68,.9);border:none;color:#fff;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;&quot;>&#10005;</button>
+        </div>
+        <input id=&quot;aw_sonarFile&quot; type=&quot;file&quot; accept=&quot;image/*&quot; onchange=&quot;if(this.files[0]){var r=new FileReader();r.onload=function(e){_awSonarB64=e.target.result;document.getElementById('aw_sonarImg').src=_awSonarB64;document.getElementById('aw_sonarPreview').style.display='block';};r.readAsDataURL(this.files[0]);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+      </div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Remarks</label><textarea id=&quot;aw_remark&quot; rows=&quot;3&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;resize:vertical;box-sizing:border-box;&quot; placeholder=&quot;Add any notes...&quot;></textarea></div>
+    </form>
+    <div style=&quot;padding:12px 20px 16px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #e2e8f0;position:sticky;bottom:0;background:#fff;&quot;>
+      <button onclick=&quot;closeAddWebsite()&quot; style=&quot;padding:8px 18px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#475569;font-size:.78rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>Cancel</button>
+      <button type=&quot;submit&quot; form=&quot;addWebsiteForm&quot; style=&quot;padding:8px 18px;border:none;border-radius:8px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>Add Website</button>
+    </div>
+  </div>
+</div>
+<script>
+var _awSonarB64 = null;
+function openAddWebsiteModal() {
+  document.getElementById(&quot;addWebsiteForm&quot;).reset();
+  _awSonarB64 = null;
+  document.getElementById(&quot;aw_sonarPreview&quot;).style.display = &quot;none&quot;;
+  document.getElementById(&quot;addWebsiteModal&quot;).style.display = &quot;flex&quot;;
+}
+function closeAddWebsite() {
+  document.getElementById(&quot;addWebsiteModal&quot;).style.display = &quot;none&quot;;
+}
+document.getElementById(&quot;addWebsiteModal&quot;).addEventListener(&quot;click&quot;, function(e) { if (e.target === this) closeAddWebsite(); });
+
+function submitAddWebsite(e) {
+  e.preventDefault();
+  var v = function(id) { return document.getElementById(id).value.trim(); };
+  var n = function(id) { var x = v(id); return x === &quot;&quot; ? null : parseFloat(x); };
+  var name = v(&quot;aw_name&quot;);
+  var rawDate = v(&quot;aw_liveDate&quot;);
+  if (!name || !rawDate) return;
+  var dateObj = new Date(rawDate + &quot;T00:00:00&quot;);
+  var months = [&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;,&quot;Apr&quot;,&quot;May&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Aug&quot;,&quot;Sep&quot;,&quot;Oct&quot;,&quot;Nov&quot;,&quot;Dec&quot;];
+  var formatted = (dateObj.getMonth()+1) + &quot;/&quot; + dateObj.getDate() + &quot;/&quot; + dateObj.getFullYear();
+
+  var seoVal = n(&quot;aw_seo&quot;);
+  var seoScore = seoVal != null ? seoVal / 100 : null;
+  var funcVal = parseInt(document.getElementById(&quot;aw_func&quot;).value);
+  var techVal = parseInt(document.getElementById(&quot;aw_tech&quot;).value);
+  var cdnVal = n(&quot;aw_cdn&quot;);
+  var cdnAvail = cdnVal != null ? cdnVal / 100 : null;
+
+  var site = {
+    wrikeId: v(&quot;aw_wrikeId&quot;) || (&quot;AW&quot; + Date.now()),
+    wrikeLink: null,
+    siteLiveDate: formatted,
+    projectName: name,
+    url: v(&quot;aw_domain&quot;) || &quot;&quot;,
+    liveDomain: v(&quot;aw_domain&quot;) || &quot;&quot;,
+    mainCustId: v(&quot;aw_custId&quot;) || &quot;&quot;,
+    locationId: v(&quot;aw_locId&quot;) || &quot;&quot;,
+    brandName: v(&quot;aw_brand&quot;) || &quot;&quot;,
+    websiteType: v(&quot;aw_type&quot;) || &quot;&quot;,
+    server: v(&quot;aw_server&quot;) || &quot;&quot;,
+    actualPlanType: v(&quot;aw_plan&quot;) || &quot;&quot;,
+    csm: v(&quot;aw_csm&quot;) || &quot;&quot;,
+    features: v(&quot;aw_features&quot;) || &quot;&quot;,
+    seoScore: seoScore,
+    seoLink: v(&quot;aw_seoLink&quot;) || null,
+    functional: funcVal,
+    functionalLink: null,
+    technical: techVal,
+    technicalLink: null,
+    cdnAvailability: cdnAvail,
+    cdnLink: v(&quot;aw_cdnLink&quot;) || null,
+    codeOptimization: 1,
+    codeOptLink: v(&quot;aw_codeOptLink&quot;) || null,
+    externalLibraries: 1,
+    sonarImg: _awSonarB64 || null,
+    remark: v(&quot;aw_remark&quot;) || null,
+    seoCategories: {
+      Availability: n(&quot;aw_avail&quot;),
+      Indexability: n(&quot;aw_index&quot;),
+      Uniqueness: n(&quot;aw_unique&quot;),
+      Discoverability: n(&quot;aw_discover&quot;),
+      Rankability: n(&quot;aw_rank&quot;),
+      Experience: n(&quot;aw_exp&quot;)
+    },
+    overall: 0
+  };
+  site.overall = computeOverallScore(site);
+
+  closeAddWebsite();
+
+  if (parent &amp;&amp; parent.addWebsiteFromIframe) {
+    parent.addWebsiteFromIframe(site, function(ok) {
+      if (ok) {
+        SITES.push(site);
+        MONTHS_LIST = (function() { var m = {}; SITES.forEach(function(s) { var d = new Date(s.siteLiveDate); if (isNaN(d)) return; m[d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0')] = 1; }); return Object.keys(m).sort().reverse(); })();
+        buildMonthButtons();
+        renderSidebar();
+        selectSite(SITES.length - 1);
+      } else {
+        alert(&quot;Failed to save website. Please try again.&quot;);
+      }
+    });
+  } else {
+    SITES.push(site);
+    renderSidebar();
+    selectSite(SITES.length - 1);
+  }
+}
+</script>
 
 </body>
 </html>
@@ -4849,6 +5024,93 @@ function submitNewSite(e) {
   })();
 }
 
+
+function addWebsiteFromIframe(site, callback) {
+  var rawDate = site.siteLiveDate;
+  var dateObj = new Date(rawDate);
+  if (isNaN(dateObj.getTime())) { if (callback) callback(false); return; }
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var formatted = months[dateObj.getMonth()] + ' ' + String(dateObj.getDate()).padStart(2,'0') + ', ' + dateObj.getFullYear();
+  var monthKey = months[dateObj.getMonth()] + ' ' + dateObj.getFullYear();
+
+  var d = new Date(dateObj);
+  var day = d.getDay();
+  var mon = new Date(d); mon.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
+  var fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+  var week = (mon.getMonth()+1) + '/' + mon.getDate() + '/' + mon.getFullYear() + ' to ' + (fri.getMonth()+1) + '/' + fri.getDate() + '/' + fri.getFullYear();
+
+  var record = {
+    siteLiveWeek: week,
+    siteLiveDate: formatted,
+    mainCustId: site.mainCustId || '',
+    wrikeId: site.wrikeId || ('AW' + Date.now()),
+    locationId: site.locationId || '',
+    testLink: '',
+    liveDomain: site.liveDomain || site.url || '',
+    server: site.server || '',
+    features: site.features || '',
+    websiteType: site.websiteType || '',
+    brandName: site.brandName || site.projectName,
+    actualPlanType: site.actualPlanType || '',
+    newPlanType: '',
+    csm: site.csm || '',
+    qaData: {
+      'QA Team': 'Pending',
+      'Design Team': 'Pending',
+      'Content': 'Pending',
+      'Analytics': 'Pending',
+      'Technical SEO': 'Pending',
+      'MPC Tooling Team': 'Pending',
+      'IT Team': 'Pending',
+      'Comments': ''
+    },
+    qaChecklistUrl: '',
+    qaChecklistNote: '',
+    propertyName: site.projectName,
+    qaPass: 0,
+    qaTotal: 7,
+    seoHealth: site.seoScore != null ? site.seoScore * 100 : null,
+    funcHealth: site.functional === 1 ? 100 : 0,
+    techHealth: site.technical === 1 ? 100 : 0,
+    overallHealth: site.overall || null,
+    seoCategories: site.seoCategories || {},
+    healthEdits: {}
+  };
+  if (site.sonarImg) {
+    record.healthEdits.sonarImg = site.sonarImg;
+  }
+  if (site.remark) {
+    record.healthEdits.remark = site.remark;
+  }
+
+  (async function() {
+    try {
+      var resp = await fetch('/api/sites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
+        body: JSON.stringify({ month: monthKey, data: record })
+      });
+      if (!resp.ok) throw new Error('API error ' + resp.status);
+      await loadDB();
+    } catch(err) {
+      console.error('addWebsiteFromIframe save failed:', err);
+      if (callback) callback(false);
+      return;
+    }
+
+    activeMonth = monthKey;
+    buildMonthButtons();
+    renderPage2();
+
+    if (callback) callback(true);
+
+    var toast = document.createElement('div');
+    toast.textContent = 'Website "' + site.projectName + '" added from Health page';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 24px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
+    document.body.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 3000);
+  })();
+}
 
 function parseUploadedReport(file, wrikeId, type) {
   var reader = new FileReader();
