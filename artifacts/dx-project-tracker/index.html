@@ -3958,6 +3958,11 @@ function applyHealthEdits(edits) {
     if (e.remark !== undefined) s.remark = e.remark;
     if (e.overall != null) s.overall = e.overall;
     if (e.sonarImg !== undefined) s.sonarImg = e.sonarImg;
+    if (e.accessibility != null) s.accessibility = e.accessibility;
+    if (e.accessibilityLink !== undefined) s.accessibilityLink = e.accessibilityLink;
+    if (e.funcReportFile !== undefined) s.funcReportFile = e.funcReportFile;
+    if (e.cdnReportFile !== undefined) s.cdnReportFile = e.cdnReportFile;
+    if (e.adaReportFile !== undefined) s.adaReportFile = e.adaReportFile;
   });
   renderSiteList();
   if (activeSite !== null) renderDashboard(SITES[activeSite]);
@@ -4067,8 +4072,27 @@ window.addEventListener(&quot;message&quot;, function(e) {
 
       <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Report Links</div>
       <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Lumar SEO Report URL</label><input id=&quot;aw_seoLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report URL</label><input id=&quot;aw_funcLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
       <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;aw_cdnLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Accessibility Score (%)</label><input id=&quot;aw_adaScore&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>ADA Report URL</label><input id=&quot;aw_adaLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      </div>
       <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Code Optimization Link</label><input id=&quot;aw_codeOptLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Report File Uploads</div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report (Excel file)</label>
+        <div id=&quot;aw_funcPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:.75rem;color:#166534;display:none;align-items:center;gap:6px;&quot;><span>📋</span> <span id=&quot;aw_funcFileName&quot;></span> <button onclick=&quot;_awFuncB64=null;_awFuncName=null;document.getElementById('aw_funcFile').value='';document.getElementById('aw_funcPreview').style.display='none';&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
+        <input id=&quot;aw_funcFile&quot; type=&quot;file&quot; accept=&quot;.xlsx,.xls,.csv&quot; onchange=&quot;if(this.files[0]){var f=this.files[0];_awFuncName=f.name;var r=new FileReader();r.onload=function(e){_awFuncB64=e.target.result;document.getElementById('aw_funcFileName').textContent=f.name;document.getElementById('aw_funcPreview').style.display='flex';};r.readAsDataURL(f);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+      </div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report (PDF file)</label>
+        <div id=&quot;aw_cdnFilePreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:.75rem;color:#1e40af;display:none;align-items:center;gap:6px;&quot;><span>📁</span> <span id=&quot;aw_cdnFileName&quot;></span> <button onclick=&quot;_awCdnB64=null;_awCdnName=null;document.getElementById('aw_cdnRptFile').value='';document.getElementById('aw_cdnFilePreview').style.display='none';&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
+        <input id=&quot;aw_cdnRptFile&quot; type=&quot;file&quot; accept=&quot;.pdf,.xlsx,.xls,.csv&quot; onchange=&quot;if(this.files[0]){var f=this.files[0];_awCdnName=f.name;var r=new FileReader();r.onload=function(e){_awCdnB64=e.target.result;document.getElementById('aw_cdnFileName').textContent=f.name;document.getElementById('aw_cdnFilePreview').style.display='flex';};r.readAsDataURL(f);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+      </div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>ADA Report (PDF file)</label>
+        <div id=&quot;aw_adaFilePreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#fdf4ff;border:1px solid #f0abfc;border-radius:8px;font-size:.75rem;color:#86198f;display:none;align-items:center;gap:6px;&quot;><span>♿</span> <span id=&quot;aw_adaFileName&quot;></span> <button onclick=&quot;_awAdaB64=null;_awAdaName=null;document.getElementById('aw_adaRptFile').value='';document.getElementById('aw_adaFilePreview').style.display='none';&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
+        <input id=&quot;aw_adaRptFile&quot; type=&quot;file&quot; accept=&quot;.pdf,.xlsx,.xls,.csv&quot; onchange=&quot;if(this.files[0]){var f=this.files[0];_awAdaName=f.name;var r=new FileReader();r.onload=function(e){_awAdaB64=e.target.result;document.getElementById('aw_adaFileName').textContent=f.name;document.getElementById('aw_adaFilePreview').style.display='flex';};r.readAsDataURL(f);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+      </div>
       <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SonarQube Report Image</label>
         <div id=&quot;aw_sonarPreview&quot; style=&quot;display:none;margin-bottom:6px;position:relative;&quot;>
           <img id=&quot;aw_sonarImg&quot; style=&quot;max-width:100%;max-height:120px;border-radius:8px;border:1px solid #e2e8f0;&quot;/>
@@ -4086,10 +4110,19 @@ window.addEventListener(&quot;message&quot;, function(e) {
 </div>
 <script>
 var _awSonarB64 = null;
+var _awFuncB64 = null; var _awFuncName = null;
+var _awCdnB64 = null; var _awCdnName = null;
+var _awAdaB64 = null; var _awAdaName = null;
 function openAddWebsiteModal() {
   document.getElementById(&quot;addWebsiteForm&quot;).reset();
   _awSonarB64 = null;
+  _awFuncB64 = null; _awFuncName = null;
+  _awCdnB64 = null; _awCdnName = null;
+  _awAdaB64 = null; _awAdaName = null;
   document.getElementById(&quot;aw_sonarPreview&quot;).style.display = &quot;none&quot;;
+  document.getElementById(&quot;aw_funcPreview&quot;).style.display = &quot;none&quot;;
+  document.getElementById(&quot;aw_cdnFilePreview&quot;).style.display = &quot;none&quot;;
+  document.getElementById(&quot;aw_adaFilePreview&quot;).style.display = &quot;none&quot;;
   document.getElementById(&quot;addWebsiteModal&quot;).style.display = &quot;flex&quot;;
 }
 function closeAddWebsite() {
@@ -4114,6 +4147,8 @@ function submitAddWebsite(e) {
   var techVal = parseInt(document.getElementById(&quot;aw_tech&quot;).value);
   var cdnVal = n(&quot;aw_cdn&quot;);
   var cdnAvail = cdnVal != null ? cdnVal / 100 : null;
+  var adaVal = n(&quot;aw_adaScore&quot;);
+  var adaScore = adaVal != null ? adaVal / 100 : null;
 
   var site = {
     wrikeId: v(&quot;aw_wrikeId&quot;) || (&quot;AW&quot; + Date.now()),
@@ -4133,15 +4168,23 @@ function submitAddWebsite(e) {
     seoScore: seoScore,
     seoLink: v(&quot;aw_seoLink&quot;) || null,
     functional: funcVal,
-    functionalLink: null,
+    functionalLink: _awFuncB64 ? true : (v(&quot;aw_funcLink&quot;) || null),
     technical: techVal,
     technicalLink: null,
     cdnAvailability: cdnAvail,
-    cdnLink: v(&quot;aw_cdnLink&quot;) || null,
+    cdnLink: _awCdnB64 ? true : (v(&quot;aw_cdnLink&quot;) || null),
+    accessibility: adaScore,
+    accessibilityLink: _awAdaB64 ? true : (v(&quot;aw_adaLink&quot;) || null),
     codeOptimization: 1,
     codeOptLink: v(&quot;aw_codeOptLink&quot;) || null,
     externalLibraries: 1,
     sonarImg: _awSonarB64 || null,
+    funcReportFile: _awFuncB64 || null,
+    funcReportName: _awFuncName || null,
+    cdnReportFile: _awCdnB64 || null,
+    cdnReportName: _awCdnName || null,
+    adaReportFile: _awAdaB64 || null,
+    adaReportName: _awAdaName || null,
     remark: v(&quot;aw_remark&quot;) || null,
     seoCategories: {
       Availability: n(&quot;aw_avail&quot;),
@@ -4695,12 +4738,40 @@ async function _renderPdfOuter(b64, container) {
   });
 }
 
+function _findUploadedReport(name, type) {
+  if (typeof HEALTH_EDITS === 'undefined') return null;
+  var keys = Object.keys(HEALTH_EDITS);
+  for (var i = 0; i < keys.length; i++) {
+    var e = HEALTH_EDITS[keys[i]];
+    if (!e) continue;
+    var rec = null;
+    var months = Object.keys(DB || {});
+    for (var m = 0; m < months.length; m++) {
+      var arr = DB[months[m]] || [];
+      for (var j = 0; j < arr.length; j++) {
+        if (String(arr[j].wrikeId) === String(keys[i]) || String(arr[j]._id) === String(keys[i])) {
+          rec = arr[j]; break;
+        }
+      }
+      if (rec) break;
+    }
+    var pName = rec ? (rec.propertyName || rec.brandName || '') : '';
+    if (pName === name || (rec && rec.liveDomain && rec.liveDomain.indexOf(name) !== -1)) {
+      if (type === 'cdn' && e.cdnReportFile) return e.cdnReportFile;
+      if (type === 'ada' && e.adaReportFile) return e.adaReportFile;
+      if (type === 'func' && e.funcReportFile) return e.funcReportFile;
+    }
+  }
+  return null;
+}
+
 function openCdnReportByName(name) {
   var modal = document.getElementById("cdnModalOuter");
   document.getElementById("cdnModalOuterTitle").textContent = name + " — CDN Report";
   var label = (typeof CDN_LABELS !== "undefined" && CDN_LABELS[name]) || "";
   document.getElementById("cdnModalOuterSub").textContent = label;
   var b64 = (typeof CDN_PDFS !== "undefined" && CDN_PDFS[name]) || null;
+  if (!b64) b64 = _findUploadedReport(name, 'cdn');
   var dl = document.getElementById("cdnDlLinkOuter");
   var cnt = document.getElementById("cdnPdfContainerOuter");
   if (!b64) {
@@ -4721,6 +4792,7 @@ function openAdaReportByName(name) {
   var label = (typeof ADA_LABELS !== "undefined" && ADA_LABELS[name]) || "";
   document.getElementById("adaModalOuterSub").textContent = label;
   var b64 = (typeof ADA_PDFS !== "undefined" && ADA_PDFS[name]) || null;
+  if (!b64) b64 = _findUploadedReport(name, 'ada');
   var dl = document.getElementById("adaDlLinkOuter");
   var cnt = document.getElementById("adaPdfContainerOuter");
   if (!b64) {
@@ -5076,12 +5148,27 @@ function addWebsiteFromIframe(site, callback) {
     seoCategories: site.seoCategories || {},
     healthEdits: {}
   };
-  if (site.sonarImg) {
-    record.healthEdits.sonarImg = site.sonarImg;
+  if (site.functionalLink) record.healthEdits.functionalLink = site.functionalLink;
+  if (site.cdnLink && site.cdnLink !== true) record.healthEdits.cdnLink = site.cdnLink;
+  if (site.sonarImg) record.healthEdits.sonarImg = site.sonarImg;
+  if (site.remark) record.healthEdits.remark = site.remark;
+  if (site.funcReportFile) {
+    record.healthEdits.funcReportFile = site.funcReportFile;
+    record.healthEdits.funcReportName = site.funcReportName;
+    record.healthEdits.functionalLink = true;
   }
-  if (site.remark) {
-    record.healthEdits.remark = site.remark;
+  if (site.cdnReportFile) {
+    record.healthEdits.cdnReportFile = site.cdnReportFile;
+    record.healthEdits.cdnReportName = site.cdnReportName;
+    record.healthEdits.cdnLink = true;
   }
+  if (site.adaReportFile) {
+    record.healthEdits.adaReportFile = site.adaReportFile;
+    record.healthEdits.adaReportName = site.adaReportName;
+    record.healthEdits.accessibilityLink = true;
+  }
+  if (site.accessibility != null) record.healthEdits.accessibility = site.accessibility;
+  if (site.accessibilityLink && !site.adaReportFile) record.healthEdits.accessibilityLink = site.accessibilityLink;
 
   (async function() {
     try {
