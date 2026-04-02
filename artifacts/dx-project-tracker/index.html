@@ -4258,7 +4258,7 @@ function renderPreProd(r) {
   function fmtPct(v) { return v != null ? v.toFixed(1) + '%' : 'N/A'; }
 
   var name = r.propertyName || shortDomain;
-  var sonarKey = shortDomain || name;
+  var sonarKey = (typeof SONAR_IMGS !== "undefined" && SONAR_IMGS[r.propertyName]) ? r.propertyName : shortDomain || name;
 
   var cards = [
     {
