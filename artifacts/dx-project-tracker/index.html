@@ -3823,9 +3823,45 @@ document.getElementById(&quot;adaModal&quot;).addEventListener(&quot;click&quot;
 <div id=&quot;sonarModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;&quot;><div style=&quot;background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;&quot;><div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;&quot;><div><div id=&quot;sonarModalTitle&quot; style=&quot;font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;&quot;></div><div id=&quot;sonarModalSub&quot; style=&quot;font-size:.68rem;color:#64748b;margin-top:2px;&quot;></div></div><div style=&quot;display:flex;gap:8px;&quot;><a id=&quot;sonarDlLink&quot; href=&quot;#&quot; download style=&quot;font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(168,85,247,.12);color:#a855f7;border:1px solid rgba(168,85,247,.25);border-radius:7px;padding:5px 11px;text-decoration:none;display:none;&quot;>&#8595; Download</a><button onclick=&quot;closeSonarModal()&quot; style=&quot;background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;&quot;>&#10005;</button></div></div><div id=&quot;sonarImgCnt&quot; style=&quot;flex:1;overflow:auto;background:#0d1117;display:flex;align-items:flex-start;justify-content:center;padding:24px;&quot;><div style=&quot;color:#64748b;padding:40px;&quot;>Loading&hellip;</div></div></div></div>
 <script>
 // SONAR_LABELS loaded from pdf-data.js
-function openSonarReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openSonarReportByName){parent.openSonarReportByName(n);return;}var m=document.getElementById(&quot;sonarModal&quot;);var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;var src=SONAR_IMGS[n];document.getElementById(&quot;sonarModalTitle&quot;).textContent=n+&quot; &#8212; Code Optimization&quot;;document.getElementById(&quot;sonarModalSub&quot;).textContent=SONAR_LABELS[n]||&quot;&quot;;var cnt=document.getElementById(&quot;sonarImgCnt&quot;);var dl=document.getElementById(&quot;sonarDlLink&quot;);if(!src){cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;padding:60px;text-align:center;&apos;&gt;No SonarQube report available for this site.&lt;/div&gt;&quot;;dl.style.display=&quot;none&quot;;m.style.display=&quot;flex&quot;;return;}dl.href=src;dl.download=(SONAR_LABELS[n]||&quot;sonarqube&quot;).replace(/[^a-z0-9\-]/gi,&quot;_&quot;)+&quot;.png&quot;;dl.style.display=&quot;&quot;;cnt.innerHTML=&quot;&lt;img src=&apos;&quot;+src+&quot;&apos; style=&apos;max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.6);&apos; alt=&apos;SonarQube Report&apos;/&gt;&quot;;m.style.display=&quot;flex&quot;;}function closeSonarModal(){document.getElementById(&quot;sonarModal&quot;).style.display=&quot;none&quot;;}document.getElementById(&quot;sonarModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeSonarModal();});
+function openSonarReport(idx){
+  var s=SITES[idx];
+  var n=s?s.projectName:&quot;&quot;;
+  var uploadedImg=s&amp;&amp;s.sonarImg?s.sonarImg:null;
+  if(parent&amp;&amp;parent.openSonarReportByName){parent.openSonarReportByName(n,uploadedImg);return;}
+  var m=document.getElementById(&quot;sonarModal&quot;);
+  var src=uploadedImg||(typeof SONAR_IMGS!==&quot;undefined&quot;&amp;&amp;SONAR_IMGS[n])||null;
+  document.getElementById(&quot;sonarModalTitle&quot;).textContent=n+&quot; &#8212; Code Optimization&quot;;
+  document.getElementById(&quot;sonarModalSub&quot;).textContent=(typeof SONAR_LABELS!==&quot;undefined&quot;&amp;&amp;SONAR_LABELS[n])||&quot;&quot;;
+  var cnt=document.getElementById(&quot;sonarImgCnt&quot;);
+  var dl=document.getElementById(&quot;sonarDlLink&quot;);
+  if(!src){cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;padding:60px;text-align:center;&apos;&gt;No SonarQube report available for this site.&lt;/div&gt;&quot;;dl.style.display=&quot;none&quot;;m.style.display=&quot;flex&quot;;return;}
+  dl.href=src;dl.download=(n||&quot;sonarqube&quot;).replace(/[^a-z0-9\-]/gi,&quot;_&quot;)+&quot;.png&quot;;dl.style.display=&quot;&quot;;
+  cnt.innerHTML=&quot;&lt;img src=&apos;&quot;+src+&quot;&apos; style=&apos;max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.6);&apos; alt=&apos;SonarQube Report&apos;/&gt;&quot;;
+  m.style.display=&quot;flex&quot;;
+}
+function closeSonarModal(){document.getElementById(&quot;sonarModal&quot;).style.display=&quot;none&quot;;}
+document.getElementById(&quot;sonarModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeSonarModal();});
 
 var healthEditIdx = -1;
+var _sonarBase64 = null;
+
+function handleSonarUpload(input) {
+  if (!input.files || !input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    _sonarBase64 = e.target.result;
+    document.getElementById(&quot;he_sonarImg&quot;).src = _sonarBase64;
+    document.getElementById(&quot;he_sonarPreview&quot;).style.display = &quot;block&quot;;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function clearSonarUpload() {
+  _sonarBase64 = null;
+  document.getElementById(&quot;he_sonarFile&quot;).value = &quot;&quot;;
+  document.getElementById(&quot;he_sonarPreview&quot;).style.display = &quot;none&quot;;
+  document.getElementById(&quot;he_sonarImg&quot;).src = &quot;&quot;;
+}
 
 function openHealthEdit(idx) {
   healthEditIdx = idx;
@@ -3841,6 +3877,15 @@ function openHealthEdit(idx) {
   document.getElementById(&quot;he_cdnAvailability&quot;).value = s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) : &quot;&quot;;
   document.getElementById(&quot;he_cdnLink&quot;).value = s.cdnLink || &quot;&quot;;
   document.getElementById(&quot;he_remark&quot;).value = s.remark || &quot;&quot;;
+  _sonarBase64 = s.sonarImg || null;
+  if (_sonarBase64) {
+    document.getElementById(&quot;he_sonarImg&quot;).src = _sonarBase64;
+    document.getElementById(&quot;he_sonarPreview&quot;).style.display = &quot;block&quot;;
+  } else {
+    document.getElementById(&quot;he_sonarPreview&quot;).style.display = &quot;none&quot;;
+    document.getElementById(&quot;he_sonarImg&quot;).src = &quot;&quot;;
+  }
+  document.getElementById(&quot;he_sonarFile&quot;).value = &quot;&quot;;
   document.getElementById(&quot;healthEditModal&quot;).style.display = &quot;flex&quot;;
 }
 
@@ -3863,6 +3908,7 @@ function saveHealthEdit() {
   s.cdnAvailability = clampNum(document.getElementById(&quot;he_cdnAvailability&quot;).value, 0, 100, 0) / 100;
   s.cdnLink = document.getElementById(&quot;he_cdnLink&quot;).value.trim() || null;
   s.remark = document.getElementById(&quot;he_remark&quot;).value.trim() || null;
+  s.sonarImg = _sonarBase64 || null;
   s.overall = computeOverallScore(s);
   closeHealthEdit();
   renderDashboard(s);
@@ -3872,7 +3918,8 @@ function saveHealthEdit() {
       functional: s.functional, functionalLink: s.functionalLink,
       technical: s.technical, technicalLink: s.technicalLink,
       cdnAvailability: s.cdnAvailability, cdnLink: s.cdnLink,
-      remark: s.remark, overall: s.overall
+      remark: s.remark, overall: s.overall,
+      sonarImg: s.sonarImg
     });
   }
 }
@@ -3900,6 +3947,7 @@ function applyHealthEdits(edits) {
     if (e.cdnLink !== undefined) s.cdnLink = e.cdnLink;
     if (e.remark !== undefined) s.remark = e.remark;
     if (e.overall != null) s.overall = e.overall;
+    if (e.sonarImg !== undefined) s.sonarImg = e.sonarImg;
   });
   renderSiteList();
   if (activeSite !== null) renderDashboard(SITES[activeSite]);
@@ -3935,6 +3983,14 @@ window.addEventListener(&quot;message&quot;, function(e) {
       <div style=&quot;display:flex;gap:12px;&quot;>
         <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Availability (%)</label><input id=&quot;he_cdnAvailability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
         <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;he_cdnLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+      </div>
+      <div>
+        <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SonarQube Report Image</label>
+        <div id=&quot;he_sonarPreview&quot; style=&quot;display:none;margin-bottom:6px;position:relative;&quot;>
+          <img id=&quot;he_sonarImg&quot; style=&quot;max-width:100%;max-height:160px;border-radius:8px;border:1px solid #e2e8f0;&quot;/>
+          <button onclick=&quot;clearSonarUpload()&quot; type=&quot;button&quot; style=&quot;position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(239,68,68,.9);border:none;color:#fff;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;&quot;>&#10005;</button>
+        </div>
+        <input id=&quot;he_sonarFile&quot; type=&quot;file&quot; accept=&quot;image/*&quot; onchange=&quot;handleSonarUpload(this)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
       </div>
       <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Remarks</label><textarea id=&quot;he_remark&quot; rows=&quot;4&quot; placeholder=&quot;Add remarks or notes...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;resize:vertical;box-sizing:border-box;&quot;></textarea></div>
     </div>
@@ -4364,24 +4420,8 @@ function openFunctionalReportFromPreProd(wrikeId) {
 // SONAR_LABELS loaded from pdf-data.js
 
 function openSonarReport(idx){
-  var modal=document.getElementById("sonarModal");
-  var n=SITES[idx]?SITES[idx].projectName:"";
-  var imgSrc=SONAR_IMGS[n];
-  document.getElementById("sonarModalTitle").textContent=n+" — Code Optimization";
-  document.getElementById("sonarModalSub").textContent=SONAR_LABELS[n]||"";
-  var cnt=document.getElementById("sonarImgContainer");
-  var dl=document.getElementById("sonarDlLink");
-  if(!imgSrc){
-    cnt.innerHTML="<div style='color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;'>No SonarQube report image available for this site.</div>";
-    dl.style.display="none";
-    modal.style.display="flex";
-    return;
-  }
-  dl.href=imgSrc;
-  dl.download=(SONAR_LABELS[n]||"sonarqube").replace(/[^a-z0-9\-]/gi,"_")+".png";
-  dl.style.display="";
-  cnt.innerHTML="<img src='"+imgSrc+"' style='max-width:100%;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.5);' alt='SonarQube Report'/>";
-  modal.style.display="flex";
+  var n = (typeof SITES !== "undefined" && SITES[idx]) ? SITES[idx].projectName : "";
+  openSonarReportByName(n);
 }
 function closeSonarModal(){document.getElementById("sonarModal").style.display="none";}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSonarModal();},true);
@@ -4520,9 +4560,9 @@ function openAdaReportByName(name) {
   modal.style.display = "flex";
 }
 
-function openSonarReportByName(name) {
+function openSonarReportByName(name, uploadedImg) {
   var modal = document.getElementById("sonarModal");
-  var imgSrc = (typeof SONAR_IMGS !== "undefined" && SONAR_IMGS[name]) || null;
+  var imgSrc = uploadedImg || _findSonarImg(name);
   document.getElementById("sonarModalTitle").textContent = name + " — Code Optimization";
   document.getElementById("sonarModalSub").textContent = (typeof SONAR_LABELS !== "undefined" && SONAR_LABELS[name]) || "";
   var cnt = document.getElementById("sonarImgContainer");
@@ -4532,11 +4572,29 @@ function openSonarReportByName(name) {
     dl.style.display = "none";
   } else {
     dl.href = imgSrc;
-    dl.download = (SONAR_LABELS[name] || "sonarqube").replace(/[^a-z0-9\-]/gi, "_") + ".png";
+    dl.download = ((typeof SONAR_LABELS !== "undefined" && SONAR_LABELS[name]) || name || "sonarqube").replace(/[^a-z0-9\-]/gi, "_") + ".png";
     dl.style.display = "";
     cnt.innerHTML = "<img src='" + imgSrc + "' style='max-width:100%;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.5);' alt='SonarQube Report'/>";
   }
   modal.style.display = "flex";
+}
+function _findSonarImg(name) {
+  if (typeof HEALTH_EDITS !== "undefined") {
+    var keys = Object.keys(HEALTH_EDITS);
+    for (var i = 0; i < keys.length; i++) {
+      var e = HEALTH_EDITS[keys[i]];
+      if (e && e.sonarImg) {
+        var found = false;
+        Object.keys(DB).forEach(function(m) {
+          (DB[m]||[]).forEach(function(r) {
+            if (r.wrikeId === keys[i] && (r.propertyName === name || (r.liveDomain||"").indexOf(name) >= 0)) found = true;
+          });
+        });
+        if (found) return e.sonarImg;
+      }
+    }
+  }
+  return (typeof SONAR_IMGS !== "undefined" && SONAR_IMGS[name]) || null;
 }
 
 function closeCdnModalOuter() { document.getElementById("cdnModalOuter").style.display = "none"; }
