@@ -3696,8 +3696,7 @@ function renderDashboard(s) {
       <div class=&quot;health-card-label&quot;>Functional Health</div>
       <div class=&quot;health-card-target&quot;>Target 100%</div>
       <div class=&quot;health-card-measured&quot;>Measured at site launch</div>
-      ${s.functionalLink &amp;&amp; s.functionalLink!==true ? `<a class=&quot;health-card-link&quot; href=&quot;${s.functionalLink}&quot; target=&quot;_blank&quot;>📋 Functional Report ↗</a>` : ''}
-      ${s.functionalLink===true ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport('${s.projectName}')}catch(e){}return false;&quot;>📋 Functional Report ↗</a>` : ''}
+      ${s.functionalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport('${s.projectName}')}catch(e){console.error('FuncReport err:',e);}return false;&quot;>📋 Functional Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
       <div class=&quot;health-card-value ${s.technical===1?'score-green':'score-red'}&quot;>${s.technical===1?'100%':'Critical'}</div>
@@ -3912,11 +3911,12 @@ function saveHealthEdit() {
   s.seoLink = document.getElementById(&quot;he_seoLink&quot;).value.trim() || null;
   s.functional = parseInt(document.getElementById(&quot;he_functional&quot;).value) === 1 ? 1 : 0;
   var fLink = document.getElementById(&quot;he_functionalLink&quot;).value.trim();
-  s.functionalLink = fLink || null;
+  s.functionalLink = fLink || s.functionalLink || null;
   s.technical = parseInt(document.getElementById(&quot;he_technical&quot;).value) === 1 ? 1 : 0;
   s.technicalLink = document.getElementById(&quot;he_technicalLink&quot;).value.trim() || null;
   s.cdnAvailability = clampNum(document.getElementById(&quot;he_cdnAvailability&quot;).value, 0, 100, 0) / 100;
-  s.cdnLink = document.getElementById(&quot;he_cdnLink&quot;).value.trim() || null;
+  var cLink = document.getElementById(&quot;he_cdnLink&quot;).value.trim();
+  s.cdnLink = cLink || s.cdnLink || null;
   s.remark = document.getElementById(&quot;he_remark&quot;).value.trim() || null;
   s.sonarImg = _sonarBase64 || null;
   s.overall = computeOverallScore(s);
@@ -4447,13 +4447,14 @@ function openFunctionalReport(siteIdxOrName){
   if(p5)p5.classList.add('active');
   if(n5){n5.style.display='';n5.classList.add('active');}
   p5BuildSidebar();
-  let idx=0;
+  let idx=-1;
   if(typeof siteIdxOrName==='string'){
     const found=FUNC_SITES.findIndex(s=>s.name===siteIdxOrName);
     if(found>=0)idx=found;
   } else if(typeof siteIdxOrName==='number'){
     idx=siteIdxOrName;
   }
+  if(idx<0)idx=0;
   p5Select(idx);
   window.scrollTo(0,0);
 }
