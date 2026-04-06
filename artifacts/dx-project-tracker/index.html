@@ -3853,6 +3853,9 @@ document.getElementById(&quot;sonarModal&quot;).addEventListener(&quot;click&quo
 
 var healthEditIdx = -1;
 var _sonarBase64 = null;
+var _heFuncB64 = null; var _heFuncName = null;
+var _heCdnB64 = null; var _heCdnName = null;
+var _heAdaB64 = null; var _heAdaName = null;
 
 function handleSonarUpload(input) {
   if (!input.files || !input.files[0]) return;
@@ -3872,6 +3875,24 @@ function clearSonarUpload() {
   document.getElementById(&quot;he_sonarImg&quot;).src = &quot;&quot;;
 }
 
+function heFileUpload(inputEl, type) {
+  if (!inputEl.files || !inputEl.files[0]) return;
+  var f = inputEl.files[0];
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    if (type === &apos;func&apos;) { _heFuncB64 = e.target.result; _heFuncName = f.name; document.getElementById(&apos;he_funcFileName&apos;).textContent = f.name; document.getElementById(&apos;he_funcPreview&apos;).style.display = &apos;flex&apos;; }
+    if (type === &apos;cdn&apos;) { _heCdnB64 = e.target.result; _heCdnName = f.name; document.getElementById(&apos;he_cdnFileName&apos;).textContent = f.name; document.getElementById(&apos;he_cdnPreview&apos;).style.display = &apos;flex&apos;; }
+    if (type === &apos;ada&apos;) { _heAdaB64 = e.target.result; _heAdaName = f.name; document.getElementById(&apos;he_adaFileName&apos;).textContent = f.name; document.getElementById(&apos;he_adaPreview&apos;).style.display = &apos;flex&apos;; }
+  };
+  reader.readAsDataURL(f);
+}
+
+function heClearFile(type) {
+  if (type === &apos;func&apos;) { _heFuncB64 = null; _heFuncName = null; document.getElementById(&apos;he_funcFile&apos;).value = &apos;&apos;; document.getElementById(&apos;he_funcPreview&apos;).style.display = &apos;none&apos;; }
+  if (type === &apos;cdn&apos;) { _heCdnB64 = null; _heCdnName = null; document.getElementById(&apos;he_cdnFile&apos;).value = &apos;&apos;; document.getElementById(&apos;he_cdnPreview&apos;).style.display = &apos;none&apos;; }
+  if (type === &apos;ada&apos;) { _heAdaB64 = null; _heAdaName = null; document.getElementById(&apos;he_adaFile&apos;).value = &apos;&apos;; document.getElementById(&apos;he_adaPreview&apos;).style.display = &apos;none&apos;; }
+}
+
 function openHealthEdit(idx) {
   healthEditIdx = idx;
   var s = SITES[idx];
@@ -3879,6 +3900,12 @@ function openHealthEdit(idx) {
   document.getElementById(&quot;heTitle&quot;).textContent = &quot;Edit Health Data — &quot; + s.projectName;
   document.getElementById(&quot;he_seoScore&quot;).value = s.seoScore != null ? Math.round(s.seoScore * 100) : &quot;&quot;;
   document.getElementById(&quot;he_seoLink&quot;).value = s.seoLink || &quot;&quot;;
+  document.getElementById(&quot;he_availability&quot;).value = s.availability != null ? s.availability : &quot;&quot;;
+  document.getElementById(&quot;he_indexability&quot;).value = s.indexability != null ? s.indexability : &quot;&quot;;
+  document.getElementById(&quot;he_uniqueness&quot;).value = s.uniqueness != null ? s.uniqueness : &quot;&quot;;
+  document.getElementById(&quot;he_discoverability&quot;).value = s.discoverability != null ? s.discoverability : &quot;&quot;;
+  document.getElementById(&quot;he_rankability&quot;).value = s.rankability != null ? s.rankability : &quot;&quot;;
+  document.getElementById(&quot;he_experience&quot;).value = s.experience != null ? s.experience : &quot;&quot;;
   document.getElementById(&quot;he_functional&quot;).value = s.functional != null ? String(s.functional) : &quot;1&quot;;
   document.getElementById(&quot;he_functionalLink&quot;).value = (s.functionalLink &amp;&amp; s.functionalLink !== true) ? s.functionalLink : &quot;&quot;;
   document.getElementById(&quot;he_technical&quot;).value = s.technical != null ? String(s.technical) : &quot;1&quot;;
@@ -3895,6 +3922,15 @@ function openHealthEdit(idx) {
     document.getElementById(&quot;he_sonarImg&quot;).src = &quot;&quot;;
   }
   document.getElementById(&quot;he_sonarFile&quot;).value = &quot;&quot;;
+  _heFuncB64 = s.funcReportFile || null; _heFuncName = s.funcReportName || null;
+  _heCdnB64 = s.cdnReportFile || null; _heCdnName = s.cdnReportName || null;
+  _heAdaB64 = s.adaReportFile || null; _heAdaName = s.adaReportName || null;
+  document.getElementById(&quot;he_funcFile&quot;).value = &quot;&quot;;
+  document.getElementById(&quot;he_cdnFile&quot;).value = &quot;&quot;;
+  document.getElementById(&quot;he_adaFile&quot;).value = &quot;&quot;;
+  if (_heFuncB64) { document.getElementById(&apos;he_funcFileName&apos;).textContent = _heFuncName || &apos;Uploaded&apos;; document.getElementById(&apos;he_funcPreview&apos;).style.display = &apos;flex&apos;; } else { document.getElementById(&apos;he_funcPreview&apos;).style.display = &apos;none&apos;; }
+  if (_heCdnB64) { document.getElementById(&apos;he_cdnFileName&apos;).textContent = _heCdnName || &apos;Uploaded&apos;; document.getElementById(&apos;he_cdnPreview&apos;).style.display = &apos;flex&apos;; } else { document.getElementById(&apos;he_cdnPreview&apos;).style.display = &apos;none&apos;; }
+  if (_heAdaB64) { document.getElementById(&apos;he_adaFileName&apos;).textContent = _heAdaName || &apos;Uploaded&apos;; document.getElementById(&apos;he_adaPreview&apos;).style.display = &apos;flex&apos;; } else { document.getElementById(&apos;he_adaPreview&apos;).style.display = &apos;none&apos;; }
   document.getElementById(&quot;healthEditModal&quot;).style.display = &quot;flex&quot;;
 }
 
@@ -3909,14 +3945,27 @@ function saveHealthEdit() {
   var s = SITES[healthEditIdx];
   s.seoScore = clampNum(document.getElementById(&quot;he_seoScore&quot;).value, 0, 100, 0) / 100;
   s.seoLink = document.getElementById(&quot;he_seoLink&quot;).value.trim() || null;
+  s.availability = clampNum(document.getElementById(&quot;he_availability&quot;).value, 0, 100, null);
+  s.indexability = clampNum(document.getElementById(&quot;he_indexability&quot;).value, 0, 100, null);
+  s.uniqueness = clampNum(document.getElementById(&quot;he_uniqueness&quot;).value, 0, 100, null);
+  s.discoverability = clampNum(document.getElementById(&quot;he_discoverability&quot;).value, 0, 100, null);
+  s.rankability = clampNum(document.getElementById(&quot;he_rankability&quot;).value, 0, 100, null);
+  s.experience = clampNum(document.getElementById(&quot;he_experience&quot;).value, 0, 100, null);
   s.functional = parseInt(document.getElementById(&quot;he_functional&quot;).value) === 1 ? 1 : 0;
   var fLink = document.getElementById(&quot;he_functionalLink&quot;).value.trim();
-  s.functionalLink = fLink || s.functionalLink || null;
   s.technical = parseInt(document.getElementById(&quot;he_technical&quot;).value) === 1 ? 1 : 0;
   s.technicalLink = document.getElementById(&quot;he_technicalLink&quot;).value.trim() || null;
   s.cdnAvailability = clampNum(document.getElementById(&quot;he_cdnAvailability&quot;).value, 0, 100, 0) / 100;
   var cLink = document.getElementById(&quot;he_cdnLink&quot;).value.trim();
-  s.cdnLink = cLink || s.cdnLink || null;
+  s.funcReportFile = _heFuncB64 || null;
+  s.funcReportName = _heFuncName || null;
+  s.cdnReportFile = _heCdnB64 || null;
+  s.cdnReportName = _heCdnName || null;
+  s.adaReportFile = _heAdaB64 || null;
+  s.adaReportName = _heAdaName || null;
+  if (_heFuncB64) { s.functionalLink = fLink || s.functionalLink || true; } else { s.functionalLink = fLink || s.functionalLink || null; }
+  if (_heCdnB64) { s.cdnLink = cLink || s.cdnLink || true; } else { s.cdnLink = cLink || s.cdnLink || null; }
+  if (_heAdaB64) { s.accessibilityLink = s.accessibilityLink || true; }
   s.remark = document.getElementById(&quot;he_remark&quot;).value.trim() || null;
   s.sonarImg = _sonarBase64 || null;
   s.overall = computeOverallScore(s);
@@ -3925,11 +3974,18 @@ function saveHealthEdit() {
   if (parent &amp;&amp; parent.saveHealthEdit) {
     parent.saveHealthEdit(s.wrikeId, {
       seoScore: s.seoScore, seoLink: s.seoLink,
+      availability: s.availability, indexability: s.indexability,
+      uniqueness: s.uniqueness, discoverability: s.discoverability,
+      rankability: s.rankability, experience: s.experience,
       functional: s.functional, functionalLink: s.functionalLink,
       technical: s.technical, technicalLink: s.technicalLink,
       cdnAvailability: s.cdnAvailability, cdnLink: s.cdnLink,
       remark: s.remark, overall: s.overall,
-      sonarImg: s.sonarImg
+      sonarImg: s.sonarImg,
+      funcReportFile: s.funcReportFile || null, funcReportName: s.funcReportName || null,
+      cdnReportFile: s.cdnReportFile || null, cdnReportName: s.cdnReportName || null,
+      adaReportFile: s.adaReportFile || null, adaReportName: s.adaReportName || null,
+      accessibilityLink: s.accessibilityLink || null
     });
   }
 }
@@ -3949,6 +4005,12 @@ function applyHealthEdits(edits) {
     if (!e) return;
     if (e.seoScore != null) s.seoScore = e.seoScore;
     if (e.seoLink !== undefined) s.seoLink = e.seoLink;
+    if (e.availability !== undefined) s.availability = e.availability;
+    if (e.indexability !== undefined) s.indexability = e.indexability;
+    if (e.uniqueness !== undefined) s.uniqueness = e.uniqueness;
+    if (e.discoverability !== undefined) s.discoverability = e.discoverability;
+    if (e.rankability !== undefined) s.rankability = e.rankability;
+    if (e.experience !== undefined) s.experience = e.experience;
     if (e.functional != null) s.functional = e.functional;
     if (e.functionalLink !== undefined) s.functionalLink = e.functionalLink;
     if (e.technical != null) s.technical = e.technical;
@@ -3961,8 +4023,11 @@ function applyHealthEdits(edits) {
     if (e.accessibility != null) s.accessibility = e.accessibility;
     if (e.accessibilityLink !== undefined) s.accessibilityLink = e.accessibilityLink;
     if (e.funcReportFile !== undefined) s.funcReportFile = e.funcReportFile;
+    if (e.funcReportName !== undefined) s.funcReportName = e.funcReportName;
     if (e.cdnReportFile !== undefined) s.cdnReportFile = e.cdnReportFile;
+    if (e.cdnReportName !== undefined) s.cdnReportName = e.cdnReportName;
     if (e.adaReportFile !== undefined) s.adaReportFile = e.adaReportFile;
+    if (e.adaReportName !== undefined) s.adaReportName = e.adaReportName;
   });
   renderSiteList();
   if (activeSite !== null) renderDashboard(SITES[activeSite]);
@@ -3987,6 +4052,18 @@ window.addEventListener(&quot;message&quot;, function(e) {
         <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SEO Health Score (%)</label><input id=&quot;he_seoScore&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
         <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Lumar Report URL</label><input id=&quot;he_seoLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Lumar SEO Category Breakdown</div>
+      <div style=&quot;display:flex;gap:10px;flex-wrap:wrap;&quot;>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#10003;</span> Availability (%)</label><input id=&quot;he_availability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128196;</span> Indexability (%)</label><input id=&quot;he_indexability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128279;</span> Uniqueness (%)</label><input id=&quot;he_uniqueness&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+      </div>
+      <div style=&quot;display:flex;gap:10px;flex-wrap:wrap;&quot;>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128269;</span> Discoverability (%)</label><input id=&quot;he_discoverability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128200;</span> Rankability (%)</label><input id=&quot;he_rankability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#10024;</span> Experience (%)</label><input id=&quot;he_experience&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+      </div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Health Status</div>
       <div style=&quot;display:flex;gap:12px;&quot;>
         <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Health</label><select id=&quot;he_functional&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Partial (Fail)</option></select></div>
         <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report URL</label><input id=&quot;he_functionalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
@@ -3999,6 +4076,23 @@ window.addEventListener(&quot;message&quot;, function(e) {
         <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Availability (%)</label><input id=&quot;he_cdnAvailability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
         <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;he_cdnLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Report Uploads</div>
+      <div>
+        <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Upload Functional Report (Excel)</label>
+        <div id=&quot;he_funcPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:.75rem;color:#166534;align-items:center;gap:6px;&quot;><span>&#128203;</span> <span id=&quot;he_funcFileName&quot;></span> <button onclick=&quot;heClearFile(&apos;func&apos;)&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
+        <input id=&quot;he_funcFile&quot; type=&quot;file&quot; accept=&quot;.xlsx,.xls,.csv&quot; onchange=&quot;heFileUpload(this,&apos;func&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+      </div>
+      <div>
+        <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Upload CDN Report (PDF)</label>
+        <div id=&quot;he_cdnPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:.75rem;color:#1e40af;align-items:center;gap:6px;&quot;><span>&#128196;</span> <span id=&quot;he_cdnFileName&quot;></span> <button onclick=&quot;heClearFile(&apos;cdn&apos;)&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
+        <input id=&quot;he_cdnFile&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; onchange=&quot;heFileUpload(this,&apos;cdn&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+      </div>
+      <div>
+        <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Upload ADA Report (PDF)</label>
+        <div id=&quot;he_adaPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#fdf4ff;border:1px solid #f0abfc;border-radius:8px;font-size:.75rem;color:#86198f;align-items:center;gap:6px;&quot;><span>&#9855;</span> <span id=&quot;he_adaFileName&quot;></span> <button onclick=&quot;heClearFile(&apos;ada&apos;)&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
+        <input id=&quot;he_adaFile&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; onchange=&quot;heFileUpload(this,&apos;ada&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+      </div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Other</div>
       <div>
         <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SonarQube Report Image</label>
         <div id=&quot;he_sonarPreview&quot; style=&quot;display:none;margin-bottom:6px;position:relative;&quot;>
