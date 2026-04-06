@@ -3926,11 +3926,11 @@ function openHealthEdit(idx) {
   document.getElementById(&quot;he_rankability&quot;).value = s.rankability != null ? s.rankability : &quot;&quot;;
   document.getElementById(&quot;he_experience&quot;).value = s.experience != null ? s.experience : &quot;&quot;;
   document.getElementById(&quot;he_functional&quot;).value = s.functional != null ? String(s.functional) : &quot;1&quot;;
-  document.getElementById(&quot;he_functionalLink&quot;).value = (s.functionalLink &amp;&amp; s.functionalLink !== true) ? s.functionalLink : &quot;&quot;;
+  document.getElementById(&quot;he_functionalLink&quot;).value = (s.functionalLink &amp;&amp; s.functionalLink !== true &amp;&amp; s.functionalLink !== &quot;true&quot;) ? s.functionalLink : &quot;&quot;;
   document.getElementById(&quot;he_technical&quot;).value = s.technical != null ? String(s.technical) : &quot;1&quot;;
-  document.getElementById(&quot;he_technicalLink&quot;).value = s.technicalLink || &quot;&quot;;
+  document.getElementById(&quot;he_technicalLink&quot;).value = (s.technicalLink &amp;&amp; s.technicalLink !== true &amp;&amp; s.technicalLink !== &quot;true&quot;) ? s.technicalLink : &quot;&quot;;
   document.getElementById(&quot;he_cdnAvailability&quot;).value = s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) : &quot;&quot;;
-  document.getElementById(&quot;he_cdnLink&quot;).value = s.cdnLink || &quot;&quot;;
+  document.getElementById(&quot;he_cdnLink&quot;).value = (s.cdnLink &amp;&amp; s.cdnLink !== true &amp;&amp; s.cdnLink !== &quot;true&quot;) ? s.cdnLink : &quot;&quot;;
   document.getElementById(&quot;he_remark&quot;).value = s.remark || &quot;&quot;;
   _sonarBase64 = s.sonarImg || null;
   if (_sonarBase64) {
@@ -3972,18 +3972,22 @@ function saveHealthEdit() {
   s.experience = clampNum(document.getElementById(&quot;he_experience&quot;).value, 0, 100, null);
   s.functional = parseInt(document.getElementById(&quot;he_functional&quot;).value) === 1 ? 1 : 0;
   var fLink = document.getElementById(&quot;he_functionalLink&quot;).value.trim();
+  if (fLink === &quot;true&quot;) fLink = &quot;&quot;;
   s.technical = parseInt(document.getElementById(&quot;he_technical&quot;).value) === 1 ? 1 : 0;
-  s.technicalLink = document.getElementById(&quot;he_technicalLink&quot;).value.trim() || null;
+  var tLink = document.getElementById(&quot;he_technicalLink&quot;).value.trim();
+  if (tLink === &quot;true&quot;) tLink = &quot;&quot;;
+  s.technicalLink = tLink || null;
   s.cdnAvailability = clampNum(document.getElementById(&quot;he_cdnAvailability&quot;).value, 0, 100, 0) / 100;
   var cLink = document.getElementById(&quot;he_cdnLink&quot;).value.trim();
+  if (cLink === &quot;true&quot;) cLink = &quot;&quot;;
   s.funcReportFile = _heFuncB64 || null;
   s.funcReportName = _heFuncName || null;
   s.cdnReportFile = _heCdnB64 || null;
   s.cdnReportName = _heCdnName || null;
   s.adaReportFile = _heAdaB64 || null;
   s.adaReportName = _heAdaName || null;
-  if (_heFuncB64) { s.functionalLink = fLink || s.functionalLink || true; } else { s.functionalLink = fLink || s.functionalLink || null; }
-  if (_heCdnB64) { s.cdnLink = cLink || s.cdnLink || true; } else { s.cdnLink = cLink || s.cdnLink || null; }
+  if (_heFuncB64) { s.functionalLink = fLink || (s.functionalLink === true || s.functionalLink === &quot;true&quot; ? true : s.functionalLink) || true; } else { s.functionalLink = fLink || (s.functionalLink === true || s.functionalLink === &quot;true&quot; ? true : s.functionalLink) || null; }
+  if (_heCdnB64) { s.cdnLink = cLink || (s.cdnLink === true || s.cdnLink === &quot;true&quot; ? true : s.cdnLink) || true; } else { s.cdnLink = cLink || (s.cdnLink === true || s.cdnLink === &quot;true&quot; ? true : s.cdnLink) || null; }
   if (_heAdaB64) { s.accessibilityLink = s.accessibilityLink || true; }
   s.remark = document.getElementById(&quot;he_remark&quot;).value.trim() || null;
   s.sonarImg = _sonarBase64 || null;
@@ -4031,11 +4035,11 @@ function applyHealthEdits(edits) {
     if (e.rankability !== undefined) s.rankability = e.rankability;
     if (e.experience !== undefined) s.experience = e.experience;
     if (e.functional != null) s.functional = e.functional;
-    if (e.functionalLink !== undefined) s.functionalLink = e.functionalLink;
+    if (e.functionalLink !== undefined) s.functionalLink = (e.functionalLink === &quot;true&quot;) ? true : e.functionalLink;
     if (e.technical != null) s.technical = e.technical;
-    if (e.technicalLink !== undefined) s.technicalLink = e.technicalLink;
+    if (e.technicalLink !== undefined) s.technicalLink = (e.technicalLink === &quot;true&quot;) ? true : e.technicalLink;
     if (e.cdnAvailability != null) s.cdnAvailability = e.cdnAvailability;
-    if (e.cdnLink !== undefined) s.cdnLink = e.cdnLink;
+    if (e.cdnLink !== undefined) s.cdnLink = (e.cdnLink === &quot;true&quot;) ? true : e.cdnLink;
     if (e.remark !== undefined) s.remark = e.remark;
     if (e.overall != null) s.overall = e.overall;
     if (e.sonarImg !== undefined) s.sonarImg = e.sonarImg;
