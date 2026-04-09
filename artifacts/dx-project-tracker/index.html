@@ -729,7 +729,8 @@ body.is-admin .admin-col{display:table-cell}
 .so-team-fields textarea:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
 .so-team-fields input[type="email"]{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'DM Sans',sans-serif;background:var(--surface1);color:var(--text1);min-width:200px;flex:1}
 .so-team-fields input[type="email"]:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
-.so-signedby-display{font-size:.68rem;color:#64748b;margin-top:2px;font-style:italic}
+.so-signedby-display{font-size:.72rem;color:#0284c7;margin-top:4px;font-weight:500;display:flex;align-items:center;gap:4px}
+.so-signedby-display::before{content:'✉';font-size:.7rem}
 .so-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--border)}
 .so-summary-chip{padding:4px 10px;border-radius:16px;font-size:.68rem;font-weight:600}
 .so-summary-chip.good{background:rgba(16,185,129,.12);color:#047857}
@@ -1228,8 +1229,11 @@ function togglePasswordVisibility(){
   if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
   else{inp.type='password';btn.textContent='👁';}
 }
-if(sessionStorage.getItem('dxpt_auth')==='1'){
+if(sessionStorage.getItem('dxpt_auth')==='1' && sessionStorage.getItem('dxpt_user_email')){
   document.getElementById('loginOverlay').style.display='none';
+} else {
+  sessionStorage.removeItem('dxpt_auth');
+  sessionStorage.removeItem('dxpt_admin');
 }
 if(sessionStorage.getItem('dxpt_admin')==='1'){
   document.body.classList.add('is-admin');
