@@ -1171,17 +1171,10 @@ body.is-admin .admin-col{display:table-cell}
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     </div>
     <h2 style="font-family:'Open Sans',sans-serif;font-weight:800;font-size:1.5rem;color:#0f172a;margin-bottom:6px;letter-spacing:-.5px;">Website Health</h2>
-    <p style="color:#64748b;font-size:.88rem;margin-bottom:28px;">Enter your email and password to access the dashboard</p>
+    <p style="color:#64748b;font-size:.88rem;margin-bottom:28px;">Enter your password to access the dashboard</p>
     <form id="loginForm" onsubmit="return handleLogin(event)" autocomplete="off">
-      <div style="margin-bottom:16px;">
-        <input type="email" id="loginEmail" placeholder="Enter your email" required
-          style="width:100%;padding:12px 16px;border:1.5px solid #e0f2fe;border-radius:10px;font-family:'Open Sans',sans-serif;font-size:.9rem;color:#0f172a;outline:none;transition:border-color .2s,box-shadow .2s;background:#f0f9ff;box-sizing:border-box;"
-          onfocus="this.style.borderColor='#0284c7';this.style.boxShadow='0 0 0 3px rgba(2,132,199,.12)'"
-          onblur="this.style.borderColor='#e0f2fe';this.style.boxShadow='none'"
-        />
-      </div>
       <div style="position:relative;margin-bottom:16px;">
-        <input type="password" id="loginPassword" placeholder="Enter password"
+        <input type="password" id="loginPassword" placeholder="Enter password" autofocus
           style="width:100%;padding:12px 44px 12px 16px;border:1.5px solid #e0f2fe;border-radius:10px;font-family:'Open Sans',sans-serif;font-size:.9rem;color:#0f172a;outline:none;transition:border-color .2s,box-shadow .2s;background:#f0f9ff;"
           onfocus="this.style.borderColor='#0284c7';this.style.boxShadow='0 0 0 3px rgba(2,132,199,.12)'"
           onblur="this.style.borderColor='#e0f2fe';this.style.boxShadow='none'"
@@ -1204,13 +1197,12 @@ body.is-admin .admin-col{display:table-cell}
 function handleLogin(e){
   e.preventDefault();
   var pwd=document.getElementById('loginPassword').value;
-  var email=document.getElementById('loginEmail').value.trim();
   if(pwd==='*Mile123*'){
     document.getElementById('loginOverlay').style.display='none';
     sessionStorage.setItem('dxpt_auth','1');
     sessionStorage.setItem('dxpt_admin','1');
-    sessionStorage.setItem('dxpt_user_email', email);
     document.body.classList.add('is-admin');
+    fetchReplitUser();
     return false;
   }
   document.getElementById('loginError').style.display='block';
@@ -1229,11 +1221,15 @@ function togglePasswordVisibility(){
   if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
   else{inp.type='password';btn.textContent='👁';}
 }
-if(sessionStorage.getItem('dxpt_auth')==='1' && sessionStorage.getItem('dxpt_user_email')){
+var _replitUsername = '';
+function fetchReplitUser() {
+  fetch('/api/me').then(function(r){ return r.json(); }).then(function(d){
+    _replitUsername = d.username || d.userId || '';
+  }).catch(function(){ _replitUsername = ''; });
+}
+if(sessionStorage.getItem('dxpt_auth')==='1'){
   document.getElementById('loginOverlay').style.display='none';
-} else {
-  sessionStorage.removeItem('dxpt_auth');
-  sessionStorage.removeItem('dxpt_admin');
+  fetchReplitUser();
 }
 if(sessionStorage.getItem('dxpt_admin')==='1'){
   document.body.classList.add('is-admin');
@@ -5520,7 +5516,7 @@ async function saveSignOff() {
   if (!r) return;
 
   var so = getSignOff(r);
-  var currentUserEmail = sessionStorage.getItem('dxpt_user_email') || '';
+  var currentUserEmail = _replitUsername || '';
   SIGN_OFF_TEAMS.forEach(function(t) {
     var statusEl = document.getElementById('so_status_' + t.key);
     var remarksEl = document.getElementById('so_remarks_' + t.key);

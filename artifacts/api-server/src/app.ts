@@ -29,6 +29,12 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.get("/api/me", (req, res) => {
+  const username = req.headers["x-replit-user-name"] as string || process.env["REPL_OWNER"] || "";
+  const userId = req.headers["x-replit-user-id"] as string || "";
+  res.json({ username, userId });
+});
+
 app.use("/api", router);
 
 export default app;
