@@ -727,6 +727,9 @@ body.is-admin .admin-col{display:table-cell}
 .so-team-fields select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
 .so-team-fields textarea{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'DM Sans',sans-serif;background:var(--surface1);color:var(--text1);flex:1;min-width:200px;min-height:36px;resize:vertical}
 .so-team-fields textarea:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
+.so-team-fields input[type="email"]{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'DM Sans',sans-serif;background:var(--surface1);color:var(--text1);min-width:200px;flex:1}
+.so-team-fields input[type="email"]:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
+.so-signedby-display{font-size:.68rem;color:#64748b;margin-top:2px;font-style:italic}
 .so-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--border)}
 .so-summary-chip{padding:4px 10px;border-radius:16px;font-size:.68rem;font-weight:600}
 .so-summary-chip.good{background:rgba(16,185,129,.12);color:#047857}
@@ -5466,7 +5469,8 @@ function openSignOff(idx) {
   SIGN_OFF_TEAMS.forEach(function(t) {
     var st = (so[t.key] && so[t.key].status) || 'Awaiting Sign Off';
     var cls = isSignOffGreen(st) ? 'good' : 'awaiting';
-    summaryHtml += '<span class="so-summary-chip ' + cls + '">' + t.icon + ' ' + t.label + ': ' + st + '</span>';
+    var byEmail = (so[t.key] && so[t.key].signedBy) ? ' (' + so[t.key].signedBy + ')' : '';
+    summaryHtml += '<span class="so-summary-chip ' + cls + '">' + t.icon + ' ' + t.label + ': ' + st + byEmail + '</span>';
   });
   summaryHtml += '</div>';
 
@@ -5474,16 +5478,19 @@ function openSignOff(idx) {
   SIGN_OFF_TEAMS.forEach(function(t) {
     var st = (so[t.key] && so[t.key].status) || 'Awaiting Sign Off';
     var rem = (so[t.key] && so[t.key].remarks) || '';
+    var signedBy = (so[t.key] && so[t.key].signedBy) || '';
+    var signedByDisplay = signedBy ? '<div class="so-signedby-display">Signed off by: ' + signedBy + '</div>' : '';
     teamsHtml += '<div class="so-team-row">' +
       '<div class="so-team-icon" style="background:' + t.bg + '">' + t.icon + '</div>' +
       '<div class="so-team-info">' +
-        '<div class="so-team-name">' + t.label + '</div>' +
+        '<div class="so-team-name">' + t.label + signedByDisplay + '</div>' +
         '<div class="so-team-fields">' +
           '<select id="so_status_' + t.key + '">' +
             '<option value="Awaiting Sign Off"' + (st === 'Awaiting Sign Off' ? ' selected' : '') + '>Awaiting Sign Off</option>' +
             '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>Good to Go</option>' +
             '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>N/A</option>' +
           '</select>' +
+          '<input type="email" id="so_email_' + t.key + '" placeholder="Signed off by (email)…" value="' + (signedBy || '') + '"/>' +
           '<textarea id="so_remarks_' + t.key + '" placeholder="Remarks (optional)…" rows="1">' + (rem || '') + '</textarea>' +
         '</div>' +
       '</div>' +
@@ -5504,9 +5511,11 @@ async function saveSignOff() {
   SIGN_OFF_TEAMS.forEach(function(t) {
     var statusEl = document.getElementById('so_status_' + t.key);
     var remarksEl = document.getElementById('so_remarks_' + t.key);
+    var emailEl = document.getElementById('so_email_' + t.key);
     so[t.key] = {
       status: statusEl ? statusEl.value : 'Awaiting Sign Off',
-      remarks: remarksEl ? remarksEl.value.trim() : ''
+      remarks: remarksEl ? remarksEl.value.trim() : '',
+      signedBy: emailEl ? emailEl.value.trim() : ''
     };
   });
 
