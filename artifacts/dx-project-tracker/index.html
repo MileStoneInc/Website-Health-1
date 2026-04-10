@@ -5494,11 +5494,12 @@ function openSignOff(idx) {
       '<div class="so-team-info">' +
         '<div class="so-team-name">' + t.label + signedByDisplay + '</div>' +
         '<div class="so-team-fields">' +
-          '<select id="so_status_' + t.key + '" data-prev="' + st + '">' +
+          '<select id="so_status_' + t.key + '">' +
             '<option value="Awaiting Sign Off"' + (st === 'Awaiting Sign Off' ? ' selected' : '') + '>Awaiting Sign Off</option>' +
             '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>Good to Go</option>' +
             '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>N/A</option>' +
           '</select>' +
+          '<input type="text" id="so_name_' + t.key + '" placeholder="Your name…" value="' + (signedBy || '') + '" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);min-width:140px;"/>' +
           '<textarea id="so_remarks_' + t.key + '" placeholder="Remarks (optional)…" rows="1">' + (rem || '') + '</textarea>' +
         '</div>' +
       '</div>' +
@@ -5515,23 +5516,14 @@ async function saveSignOff() {
   var r = allRows[signOffIdx];
   if (!r) return;
 
-  var so = getSignOff(r);
-  var currentUserEmail = _replitUsername || '';
+  var so = {};
   SIGN_OFF_TEAMS.forEach(function(t) {
     var statusEl = document.getElementById('so_status_' + t.key);
     var remarksEl = document.getElementById('so_remarks_' + t.key);
+    var nameEl = document.getElementById('so_name_' + t.key);
     var newStatus = statusEl ? statusEl.value : 'Awaiting Sign Off';
-    var prevStatus = statusEl ? (statusEl.getAttribute('data-prev') || 'Awaiting Sign Off') : 'Awaiting Sign Off';
     var newRemarks = remarksEl ? remarksEl.value.trim() : '';
-    var prevRemarks = (so[t.key] && so[t.key].remarks) || '';
-    var prevSignedBy = (so[t.key] && so[t.key].signedBy) || '';
-    var signedBy = prevSignedBy;
-    if (newStatus !== prevStatus || newRemarks !== prevRemarks) {
-      signedBy = currentUserEmail;
-    }
-    if (newStatus === 'Awaiting Sign Off') {
-      signedBy = '';
-    }
+    var signedBy = nameEl ? nameEl.value.trim() : '';
     so[t.key] = {
       status: newStatus,
       remarks: newRemarks,
