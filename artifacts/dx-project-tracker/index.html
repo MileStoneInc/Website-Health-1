@@ -1245,7 +1245,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
     Full Order Live
   </div>
   <button class="nav-btn active" id="nav1" onclick="showPage(1)">Dashboard</button>
-  <button class="nav-btn" id="nav2" onclick="showPage(2)">Site Live Request</button>
+  <button class="nav-btn" id="nav2" onclick="showPage(2)">Order Live</button>
   <button class="nav-btn" id="nav4" onclick="showPage(4)">🚀 Site Launch</button>
   <button class="nav-btn" id="nav5" onclick="showPage(5)" style="display:none">📋 Functional Report</button>
 </nav>
@@ -1263,7 +1263,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
   <div class="cards-grid">
     <div class="dashboard-card" onclick="showPage(2)">
       <div class="card-icon">📋</div>
-      <h3>Site Live Request</h3>
+      <h3>Order Live</h3>
       <p>View and manage all site live sign-off records. Filter by month and week, inspect project details, and track QA approvals.</p>
       <span class="card-badge badge-live">Live</span>
       <div class="card-arrow">→</div>
@@ -1282,11 +1282,11 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
 <div id="page2" class="page">
   <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
     <div>
-      <h1>Sign Off Sheet Dashboard</h1>
+      <h1>Order Live Dashboard</h1>
       <p>Site Live Sign Off · SharePoint Excel Data</p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="btn-add-site" onclick="openAddSiteModal()">+ Add New Site Live Request</button>
+      <button class="btn-add-site" onclick="openAddSiteModal()">+ Add New Order Live</button>
       <button class="btn-add-site" style="background:linear-gradient(135deg,#059669,#047857)" onclick="exportToExcel()">📥 Export to Excel</button>
     </div>
   </div>
@@ -1544,7 +1544,7 @@ function editSite(idx) {
   if (!r) return;
   openAddSiteModal();
   editingIdx = idx;
-  document.querySelector('.add-site-modal-header h2').textContent = 'Edit Site Live Request';
+  document.querySelector('.add-site-modal-header h2').textContent = 'Edit Order Live';
   document.querySelector('.btn-submit-site').textContent = 'Save Changes';
   var dateVal = '';
   if (r.siteLiveDate) {
@@ -5024,11 +5024,11 @@ function pushHealthEditsToIframe() {
 </script>
 
 
-<!-- Add New Site Live Request Modal -->
+<!-- Add New Order Live Modal -->
 <div class="add-site-overlay" id="addSiteOverlay" onclick="if(event.target===this)closeAddSiteModal()">
   <div class="add-site-modal">
     <div class="add-site-modal-header">
-      <h2>Add New Site Live Request</h2>
+      <h2>Add New Order Live</h2>
       <button class="add-site-modal-close" onclick="closeAddSiteModal()">&times;</button>
     </div>
     <div class="add-site-modal-body">
@@ -5080,7 +5080,7 @@ function pushHealthEditsToIframe() {
     </div>
     <div class="add-site-modal-footer">
       <button class="btn-cancel" onclick="closeAddSiteModal()">Cancel</button>
-      <button class="btn-submit-site" type="submit" form="addSiteForm">Add Site Live Request</button>
+      <button class="btn-submit-site" type="submit" form="addSiteForm">Add Order Live</button>
     </div>
   </div>
 </div>
@@ -5089,8 +5089,8 @@ function pushHealthEditsToIframe() {
 function openAddSiteModal() {
   editingIdx = -1;
   document.getElementById('addSiteForm').reset();
-  document.querySelector('.add-site-modal-header h2').textContent = 'Add New Site Live Request';
-  document.querySelector('.btn-submit-site').textContent = 'Add Site Live Request';
+  document.querySelector('.add-site-modal-header h2').textContent = 'Add New Order Live';
+  document.querySelector('.btn-submit-site').textContent = 'Add Order Live';
   document.getElementById('addSiteOverlay').classList.add('open');
 }
 function closeAddSiteModal() {
