@@ -97,4 +97,31 @@ router.delete("/sites/:id", requireAuth, async (req, res) => {
   }
 });
 
+router.post("/seed", requireAuth, async (req, res) => {
+  try {
+    const existing = await db.select().from(sitesTable);
+    if (existing.length > 0) {
+      return res.json({ message: "Database already has " + existing.length + " records. Skipping seed.", skipped: true });
+    }
+    const bulkData: Record<string, any[]> = req.body;
+    let total = 0;
+    for (const [month, rows] of Object.entries(bulkData)) {
+      for (const row of rows) {
+        const clean = { ...row };
+        delete clean._id;
+        await db.insert(sitesTable).values({
+          month,
+          wrikeId: row.wrikeId || "",
+          data: clean,
+        });
+        total++;
+      }
+    }
+    res.json({ message: "Seeded " + total + " records", total });
+  } catch (e: any) {
+    console.error("POST /seed error:", e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
 export default router;
