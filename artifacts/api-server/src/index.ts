@@ -2,8 +2,6 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { db } from "@workspace/db";
 import { sitesTable } from "@workspace/db/schema";
-import fs from "fs";
-import path from "path";
 
 const rawPort = process.env["PORT"];
 
@@ -19,6 +17,8 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
+import seedData from "./seed-data.json" with { type: "json" };
+
 async function autoSeed() {
   try {
     const existing = await db.select().from(sitesTable);
@@ -26,13 +26,7 @@ async function autoSeed() {
       logger.info({ count: existing.length }, "Database already seeded");
       return;
     }
-    const seedPath = path.resolve(import.meta.dirname, "seed-data.json");
-    if (!fs.existsSync(seedPath)) {
-      logger.warn("No seed-data.json found, skipping auto-seed");
-      return;
-    }
-    const raw = fs.readFileSync(seedPath, "utf8");
-    const bulkData: Record<string, any[]> = JSON.parse(raw);
+    const bulkData: Record<string, any[]> = seedData as any;
     let total = 0;
     for (const [month, rows] of Object.entries(bulkData)) {
       for (const row of rows) {
