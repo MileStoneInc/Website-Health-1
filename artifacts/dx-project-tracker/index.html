@@ -1328,8 +1328,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
             <th>Live Domain</th>
             <th>View Details</th>
             <th>QA Report</th>
-            <th>Sign Off Status</th>
-            <th style="min-width:260px">Sign-Off Status</th>
+            <th style="min-width:280px">Sign-Off Status</th>
             <th class="admin-col">Actions</th>
           </tr>
         </thead>
@@ -1367,8 +1366,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
               <th onclick="sortTable(5)">Live Domain<span class="sort-icon">↕</span></th>
               <th>View Details</th>
               <th>QA Report</th>
-              <th>Sign Off Status</th>
-              <th style="min-width:260px">Sign-Off Status</th>
+              <th style="min-width:280px">Sign-Off Status</th>
               <th class="admin-col">Actions</th>
             </tr>
           </thead>
@@ -1786,7 +1784,6 @@ function renderUpcoming() {
       '<td class="td-link">' + (r.liveDomain ? '<a href="' + r.liveDomain + '" target="_blank" title="' + r.liveDomain + '">' + r.liveDomain.replace(/^https?:\/\//, '').replace(/\/$/, '').substring(0, 30) + '</a>' : '—') + '</td>' +
       '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
       '<td><button class="btn-sm btn-qa" onclick="openPreProd(' + ri + ')">📊 QA Report</button></td>' +
-      '<td><button class="btn-signoff" onclick="openSignOff(' + ri + ')">' + signOffBadgeHtml(r) + '</button></td>' +
       '<td>' + renderInlineSignOff(ri) + '</td>' +
       '<td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(' + ri + ')">✏️ Edit</button><button class="btn-del" onclick="deleteSite(' + ri + ')">🗑 Delete</button></div></td>' +
       '</tr>';
@@ -1908,7 +1905,6 @@ function renderTable() {
       <td class="td-link">${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank" title="${r.liveDomain}">${r.liveDomain.replace(/^https?:\/\//,'').replace(/\/$/,'').substring(0,30)}${r.liveDomain.length>35?'…':''}</a>` : '—'}</td>
       <td><button class="btn-sm btn-view" onclick="openDetail(${ri})">View More</button></td>
       <td><button class="btn-sm btn-qa" onclick="openPreProd(${ri})">📊 QA Report</button></td>
-      <td><button class="btn-signoff" onclick="openSignOff(${ri})">${signOffBadgeHtml(r)}</button></td>
       <td>${renderInlineSignOff(ri)}</td>
       <td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(${ri})">✏️ Edit</button><button class="btn-del" onclick="deleteSite(${ri})">🗑 Delete</button></div></td>
     </tr>`;
@@ -5456,7 +5452,11 @@ var INLINE_SO_TEAMS = [
   { key: 'local',     label: 'Local' },
   { key: 'paid',      label: 'Paid' },
   { key: 'iso_seo',   label: 'SEO' },
-  { key: 'iso_analytics', label: 'Analytics' }
+  { key: 'iso_analytics', label: 'Analytics' },
+  { key: 'website_qa', label: 'Website QA' },
+  { key: 'design_qa',  label: 'Design QA' },
+  { key: 'content_qa', label: 'Content QA' },
+  { key: 'iso_it',     label: 'IT' }
 ];
 
 function getInlineSignOff(r) {
