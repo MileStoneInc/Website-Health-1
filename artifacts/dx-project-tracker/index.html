@@ -717,6 +717,15 @@ body.is-admin .admin-col{display:table-cell}
 .signoff-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;white-space:nowrap}
 .signoff-badge.so-awaiting{background:rgba(239,68,68,.12);color:#dc2626;border:1px solid rgba(239,68,68,.25)}
 .signoff-badge.so-complete{background:rgba(16,185,129,.12);color:#047857;border:1px solid rgba(16,185,129,.25)}
+.iso-wrap{display:flex;flex-direction:column;gap:5px;min-width:240px}
+.iso-row{display:flex;align-items:center;gap:5px;font-size:.7rem}
+.iso-label{font-weight:700;color:var(--text2);min-width:52px;white-space:nowrap;font-size:.68rem}
+.iso-sel{padding:3px 5px;border:1px solid var(--border);border-radius:6px;font-size:.67rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);cursor:pointer;max-width:120px}
+.iso-sel.iso-good{background:rgba(16,185,129,.12);color:#047857;border-color:rgba(16,185,129,.35)}
+.iso-sel.iso-na{background:rgba(107,114,128,.1);color:#6b7280;border-color:rgba(107,114,128,.25)}
+.iso-sel.iso-await{background:rgba(245,158,11,.1);color:#b45309;border-color:rgba(245,158,11,.3)}
+.iso-name{padding:3px 6px;border:1px solid var(--border);border-radius:6px;font-size:.67rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);width:90px;min-width:0}
+.iso-name::placeholder{color:var(--text3);font-size:.63rem}
 .so-team-row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
 .so-team-row:last-child{border-bottom:none}
 .so-team-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
@@ -1320,6 +1329,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
             <th>View Details</th>
             <th>QA Report</th>
             <th>Sign Off Status</th>
+            <th style="min-width:260px">Sign-Off Status</th>
             <th class="admin-col">Actions</th>
           </tr>
         </thead>
@@ -1358,6 +1368,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1'){
               <th>View Details</th>
               <th>QA Report</th>
               <th>Sign Off Status</th>
+              <th style="min-width:260px">Sign-Off Status</th>
               <th class="admin-col">Actions</th>
             </tr>
           </thead>
@@ -1776,6 +1787,7 @@ function renderUpcoming() {
       '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
       '<td><button class="btn-sm btn-qa" onclick="openPreProd(' + ri + ')">📊 QA Report</button></td>' +
       '<td><button class="btn-signoff" onclick="openSignOff(' + ri + ')">' + signOffBadgeHtml(r) + '</button></td>' +
+      '<td>' + renderInlineSignOff(ri) + '</td>' +
       '<td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(' + ri + ')">✏️ Edit</button><button class="btn-del" onclick="deleteSite(' + ri + ')">🗑 Delete</button></div></td>' +
       '</tr>';
   }).join('');
@@ -1897,6 +1909,7 @@ function renderTable() {
       <td><button class="btn-sm btn-view" onclick="openDetail(${ri})">View More</button></td>
       <td><button class="btn-sm btn-qa" onclick="openPreProd(${ri})">📊 QA Report</button></td>
       <td><button class="btn-signoff" onclick="openSignOff(${ri})">${signOffBadgeHtml(r)}</button></td>
+      <td>${renderInlineSignOff(ri)}</td>
       <td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(${ri})">✏️ Edit</button><button class="btn-del" onclick="deleteSite(${ri})">🗑 Delete</button></div></td>
     </tr>`;
   }).join('');
@@ -5438,6 +5451,84 @@ var SIGN_OFF_TEAMS = [
   { key: 'analytics', label: 'Analytics', icon: '📊', bg: 'rgba(59,130,246,.12)' },
   { key: 'it',        label: 'IT',        icon: '🖥️', bg: 'rgba(107,114,128,.12)' }
 ];
+
+var INLINE_SO_TEAMS = [
+  { key: 'local',     label: 'Local' },
+  { key: 'paid',      label: 'Paid' },
+  { key: 'iso_seo',   label: 'SEO' },
+  { key: 'iso_analytics', label: 'Analytics' }
+];
+
+function getInlineSignOff(r) {
+  return r.inlineSignOff || {};
+}
+
+function isoSelectClass(val) {
+  if (val === 'Good to Go') return 'iso-good';
+  if (val === 'N/A') return 'iso-na';
+  return 'iso-await';
+}
+
+function renderInlineSignOff(ri) {
+  var allRows = DB[activeMonth] || [];
+  var r = allRows[ri];
+  if (!r) return '';
+  var iso = getInlineSignOff(r);
+  var html = '<div class="iso-wrap">';
+  INLINE_SO_TEAMS.forEach(function(t) {
+    var st = (iso[t.key] && iso[t.key].status) || 'Awaiting Sign-Off';
+    var by = (iso[t.key] && iso[t.key].signedBy) || '';
+    html += '<div class="iso-row">' +
+      '<span class="iso-label">' + t.label + '</span>' +
+      '<select class="iso-sel ' + isoSelectClass(st) + '" onchange="updateInlineSO(' + ri + ',\'' + t.key + '\',this)" data-team="' + t.key + '">' +
+        '<option value="Awaiting Sign-Off"' + (st === 'Awaiting Sign-Off' ? ' selected' : '') + '>Awaiting Sign-Off</option>' +
+        '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>Good to Go</option>' +
+        '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>N/A</option>' +
+      '</select>' +
+      '<input class="iso-name" type="text" placeholder="Signed Off By" value="' + (by || '').replace(/"/g, '&quot;') + '" onchange="updateInlineSOName(' + ri + ',\'' + t.key + '\',this.value)"/>' +
+    '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+async function updateInlineSO(ri, teamKey, sel) {
+  var allRows = DB[activeMonth] || [];
+  var r = allRows[ri];
+  if (!r) return;
+  if (!r.inlineSignOff) r.inlineSignOff = {};
+  if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = {};
+  r.inlineSignOff[teamKey].status = sel.value;
+  sel.className = 'iso-sel ' + isoSelectClass(sel.value);
+  await persistInlineSO(r);
+}
+
+async function updateInlineSOName(ri, teamKey, val) {
+  var allRows = DB[activeMonth] || [];
+  var r = allRows[ri];
+  if (!r) return;
+  if (!r.inlineSignOff) r.inlineSignOff = {};
+  if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = { status: 'Awaiting Sign-Off' };
+  r.inlineSignOff[teamKey].signedBy = val.trim();
+  await persistInlineSO(r);
+}
+
+async function persistInlineSO(r) {
+  if (!r._id) return;
+  try {
+    var resp = await fetch('/api/sites/' + r._id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
+      body: JSON.stringify({ month: activeMonth, data: r })
+    });
+    if (!resp.ok) {
+      showToast('Failed to save sign-off status', 'error');
+    }
+  } catch(err) {
+    console.error('Failed to save inline sign-off:', err);
+    showToast('Failed to save sign-off status', 'error');
+  }
+}
 
 var signOffIdx = -1;
 
