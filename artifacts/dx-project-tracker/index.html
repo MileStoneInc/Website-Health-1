@@ -717,15 +717,27 @@ body.is-admin .admin-col{display:table-cell}
 .signoff-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;white-space:nowrap}
 .signoff-badge.so-awaiting{background:rgba(239,68,68,.12);color:#dc2626;border:1px solid rgba(239,68,68,.25)}
 .signoff-badge.so-complete{background:rgba(16,185,129,.12);color:#047857;border:1px solid rgba(16,185,129,.25)}
-.iso-wrap{display:flex;flex-direction:column;gap:5px;min-width:240px}
-.iso-row{display:flex;align-items:center;gap:5px;font-size:.7rem}
-.iso-label{font-weight:700;color:var(--text2);min-width:52px;white-space:nowrap;font-size:.68rem}
-.iso-sel{padding:3px 5px;border:1px solid var(--border);border-radius:6px;font-size:.67rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);cursor:pointer;max-width:120px}
-.iso-sel.iso-good{background:rgba(16,185,129,.12);color:#047857;border-color:rgba(16,185,129,.35)}
-.iso-sel.iso-na{background:rgba(107,114,128,.1);color:#6b7280;border-color:rgba(107,114,128,.25)}
-.iso-sel.iso-await{background:rgba(245,158,11,.1);color:#b45309;border-color:rgba(245,158,11,.3)}
-.iso-name{padding:3px 6px;border:1px solid var(--border);border-radius:6px;font-size:.67rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);width:90px;min-width:0}
-.iso-name::placeholder{color:var(--text3);font-size:.63rem}
+.iso-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;min-width:260px;padding:4px 0}
+.iso-card{display:flex;align-items:center;gap:4px;background:var(--surface1);border:1px solid var(--border);border-radius:8px;padding:4px 6px;transition:border-color .15s,box-shadow .15s}
+.iso-card:hover{border-color:rgba(2,132,199,.3);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.iso-card.iso-card-good{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.05)}
+.iso-card.iso-card-na{border-color:rgba(107,114,128,.3);background:rgba(107,114,128,.04)}
+.iso-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.iso-dot-await{background:#f59e0b}
+.iso-dot-good{background:#10b981}
+.iso-dot-na{background:#9ca3af}
+.iso-label{font-weight:600;color:var(--text2);font-size:.62rem;white-space:nowrap;min-width:0;flex-shrink:0;letter-spacing:.2px}
+.iso-sel{padding:1px 2px;border:none;border-radius:4px;font-size:.58rem;font-family:DM Sans,sans-serif;background:transparent;color:var(--text3);cursor:pointer;max-width:80px;appearance:none;-webkit-appearance:none;text-align:right;flex:1;min-width:0}
+.iso-sel:focus{outline:1px solid var(--accent);outline-offset:1px}
+.iso-sel.iso-good{color:#047857;font-weight:600}
+.iso-sel.iso-na{color:#6b7280;font-weight:600}
+.iso-sel.iso-await{color:#b45309}
+.iso-name{display:none;padding:3px 6px;border:1px solid var(--border);border-radius:6px;font-size:.62rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);width:100%;box-sizing:border-box;margin-top:2px}
+.iso-card:hover .iso-name,.iso-name:focus,.iso-name.iso-has-val{display:block}
+.iso-name::placeholder{color:var(--text3);font-size:.58rem}
+.iso-inner{display:flex;flex-direction:column;flex:1;min-width:0}
+.iso-top{display:flex;align-items:center;gap:3px}
+.iso-signed{font-size:.56rem;color:var(--accent);font-style:italic;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .so-team-row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
 .so-team-row:last-child{border-bottom:none}
 .so-team-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
@@ -5469,6 +5481,18 @@ function isoSelectClass(val) {
   return 'iso-await';
 }
 
+function isoDotClass(val) {
+  if (val === 'Good to Go') return 'iso-dot-good';
+  if (val === 'N/A') return 'iso-dot-na';
+  return 'iso-dot-await';
+}
+
+function isoCardClass(val) {
+  if (val === 'Good to Go') return 'iso-card-good';
+  if (val === 'N/A') return 'iso-card-na';
+  return '';
+}
+
 function renderInlineSignOff(ri) {
   var allRows = DB[activeMonth] || [];
   var r = allRows[ri];
@@ -5478,14 +5502,22 @@ function renderInlineSignOff(ri) {
   INLINE_SO_TEAMS.forEach(function(t) {
     var st = (iso[t.key] && iso[t.key].status) || 'Awaiting Sign-Off';
     var by = (iso[t.key] && iso[t.key].signedBy) || '';
-    html += '<div class="iso-row">' +
-      '<span class="iso-label">' + t.label + '</span>' +
-      '<select class="iso-sel ' + isoSelectClass(st) + '" onchange="updateInlineSO(' + ri + ',\'' + t.key + '\',this)" data-team="' + t.key + '">' +
-        '<option value="Awaiting Sign-Off"' + (st === 'Awaiting Sign-Off' ? ' selected' : '') + '>Awaiting Sign-Off</option>' +
-        '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>Good to Go</option>' +
-        '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>N/A</option>' +
-      '</select>' +
-      '<input class="iso-name" type="text" placeholder="Signed Off By" value="' + (by || '').replace(/"/g, '&quot;') + '" onchange="updateInlineSOName(' + ri + ',\'' + t.key + '\',this.value)"/>' +
+    var hasVal = by ? ' iso-has-val' : '';
+    var signedHtml = by ? '<div class="iso-signed">' + by + '</div>' : '';
+    html += '<div class="iso-card ' + isoCardClass(st) + '" data-ri="' + ri + '" data-team="' + t.key + '">' +
+      '<span class="iso-dot ' + isoDotClass(st) + '"></span>' +
+      '<div class="iso-inner">' +
+        '<div class="iso-top">' +
+          '<span class="iso-label">' + t.label + '</span>' +
+          '<select class="iso-sel ' + isoSelectClass(st) + '" onchange="updateInlineSO(' + ri + ',\'' + t.key + '\',this)">' +
+            '<option value="Awaiting Sign-Off"' + (st === 'Awaiting Sign-Off' ? ' selected' : '') + '>Awaiting</option>' +
+            '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>Good ✓</option>' +
+            '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>N/A</option>' +
+          '</select>' +
+        '</div>' +
+        signedHtml +
+        '<input class="iso-name' + hasVal + '" type="text" placeholder="Signed off by…" value="' + (by || '').replace(/"/g, '&quot;') + '" onchange="updateInlineSOName(' + ri + ',\'' + t.key + '\',this)" onfocus="this.classList.add(\'iso-has-val\')" onblur="if(!this.value)this.classList.remove(\'iso-has-val\')"/>' +
+      '</div>' +
     '</div>';
   });
   html += '</div>';
@@ -5500,16 +5532,34 @@ async function updateInlineSO(ri, teamKey, sel) {
   if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = {};
   r.inlineSignOff[teamKey].status = sel.value;
   sel.className = 'iso-sel ' + isoSelectClass(sel.value);
+  var card = sel.closest('.iso-card');
+  if (card) {
+    card.className = 'iso-card ' + isoCardClass(sel.value);
+    var dot = card.querySelector('.iso-dot');
+    if (dot) dot.className = 'iso-dot ' + isoDotClass(sel.value);
+  }
   await persistInlineSO(r);
 }
 
-async function updateInlineSOName(ri, teamKey, val) {
+async function updateInlineSOName(ri, teamKey, el) {
   var allRows = DB[activeMonth] || [];
   var r = allRows[ri];
   if (!r) return;
   if (!r.inlineSignOff) r.inlineSignOff = {};
   if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = { status: 'Awaiting Sign-Off' };
-  r.inlineSignOff[teamKey].signedBy = val.trim();
+  r.inlineSignOff[teamKey].signedBy = el.value.trim();
+  var card = el.closest('.iso-card');
+  var signedDiv = card ? card.querySelector('.iso-signed') : null;
+  if (el.value.trim()) {
+    if (!signedDiv) {
+      signedDiv = document.createElement('div');
+      signedDiv.className = 'iso-signed';
+      el.parentNode.insertBefore(signedDiv, el);
+    }
+    signedDiv.textContent = el.value.trim();
+  } else if (signedDiv) {
+    signedDiv.remove();
+  }
   await persistInlineSO(r);
 }
 
