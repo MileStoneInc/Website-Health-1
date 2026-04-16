@@ -3639,12 +3639,10 @@ function renderSidebar(filter) {
     const sc = Math.round(s.overall);
     const cls = sc >= 98 ? 'score-green' : sc >= 90 ? 'score-amber' : 'score-red';
     const bgCls = sc >= 98 ? 'bg-green' : sc >= 90 ? 'bg-amber' : 'bg-red';
-    const domainShort = (s.url||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').substring(0,28);
+    const domainShort = (s.url||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'');
     return `<div class=&quot;site-item&quot; id=&quot;item-${i}&quot; onclick=&quot;selectSite(${i})&quot;>
-      <div class=&quot;site-item-icon&quot;>${initials(s.projectName)}</div>
-      <div class=&quot;site-item-info&quot;>
-        <div class=&quot;site-item-name&quot;>${s.projectName}</div>
-        <div class=&quot;site-item-url&quot;>${domainShort}</div>
+      <div class=&quot;site-item-info&quot; style=&quot;flex:1;min-width:0&quot;>
+        <div class=&quot;site-item-name&quot; style=&quot;font-size:.82rem;word-break:break-all&quot;>${domainShort || 'No URL'}</div>
       </div>
       <div class=&quot;site-item-score ${cls} ${bgCls}&quot; style=&quot;padding:2px 7px;border-radius:6px;border:1px solid currentColor;opacity:.8&quot;>${sc}</div>
     </div>`;
