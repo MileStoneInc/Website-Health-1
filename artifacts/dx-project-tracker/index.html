@@ -3578,18 +3578,7 @@ function scoreClass(v, target=80) {
 //  SIDEBAR RENDER
 // ──────────────────────────────────────────────
 var activeMonthFilter = 'all';
-var MONTHS_LIST = (function() {
-  var seen = {};
-  var list = [];
-  SITES.forEach(function(s) {
-    var d = new Date(s.siteLiveDate);
-    var key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
-    var label = d.toLocaleString('en-US',{month:'short',year:'numeric'});
-    if (!seen[key]) { seen[key]=true; list.push({key:key,label:label}); }
-  });
-  list.sort(function(a,b){ return b.key.localeCompare(a.key); });
-  return list;
-})();
+var MONTHS_LIST = buildMonthsList();
 
 function buildMonthFilters() {
   var now = new Date();
@@ -4114,8 +4103,68 @@ function applyHealthEdits(edits) {
   if (activeSite !== null) renderDashboard(SITES[activeSite]);
 }
 
+function syncOrderLiveSites(orderLiveSites) {
+  if (!orderLiveSites || !orderLiveSites.length) return;
+  var existingIds = {};
+  var existingUrls = {};
+  SITES.forEach(function(s) {
+    if (s.wrikeId) existingIds[s.wrikeId] = true;
+    if (s.url) existingUrls[s.url.replace(/\/$/,'').toLowerCase()] = true;
+  });
+  var added = 0;
+  orderLiveSites.forEach(function(ol) {
+    if (existingIds[ol.wrikeId]) return;
+    var normUrl = (ol.url||'').replace(/\/$/,'').toLowerCase();
+    if (normUrl &amp;&amp; existingUrls[normUrl]) return;
+    SITES.push({
+      wrikeId: ol.wrikeId,
+      wrikeLink: null,
+      projectName: ol.projectName,
+      url: ol.url,
+      siteLiveDate: ol.siteLiveDate,
+      csm: ol.csm,
+      planType: ol.planType,
+      addOns: '',
+      plannedTTV: '', actualTTV: '',
+      overall: 0, seoScore: 0, seoLink: null,
+      availability: 0, indexability: 0, uniqueness: 0,
+      discoverability: 0, rankability: 0, experience: 0,
+      cdnAvailability: 0, cdnLink: null,
+      functional: 0, functionalLink: null,
+      siteFunctionality: 0, content: 0, uiux: 0, analytics: 0,
+      technical: 0, technicalLink: null,
+      accessibility: 0, accessibilityLink: null,
+      externalLibraries: 0, codeOptimization: 0, codeOptLink: null,
+      customCheckpoints: 0,
+      remark: ''
+    });
+    if (ol.wrikeId) existingIds[ol.wrikeId] = true;
+    if (normUrl) existingUrls[normUrl] = true;
+    added++;
+  });
+  if (added &gt; 0) {
+    MONTHS_LIST = buildMonthsList();
+    buildMonthFilters();
+  }
+}
+
+function buildMonthsList() {
+  var seen = {};
+  var list = [];
+  SITES.forEach(function(s) {
+    var d = new Date(s.siteLiveDate);
+    if (isNaN(d.getTime())) return;
+    var key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+    var label = d.toLocaleString('en-US',{month:'short',year:'numeric'});
+    if (!seen[key]) { seen[key]=true; list.push({key:key,label:label}); }
+  });
+  list.sort(function(a,b){ return b.key.localeCompare(a.key); });
+  return list;
+}
+
 window.addEventListener(&quot;message&quot;, function(e) {
   if (e.data &amp;&amp; e.data.type === &quot;healthEdits&quot;) {
+    if (e.data.orderLiveSites) syncOrderLiveSites(e.data.orderLiveSites);
     applyHealthEdits(e.data.edits);
   }
 });
@@ -5060,11 +5109,33 @@ function saveHealthEdit(wrikeId, data) {
   });
 }
 
+function collectOrderLiveSites() {
+  var sites = [];
+  var seen = {};
+  Object.keys(DB).forEach(function(month) {
+    (DB[month]||[]).forEach(function(r) {
+      if (!r.wrikeId || seen[r.wrikeId]) return;
+      seen[r.wrikeId] = true;
+      sites.push({
+        wrikeId: r.wrikeId,
+        projectName: r.propertyName || r.brandName || '',
+        url: r.liveDomain || '',
+        siteLiveDate: r.siteLiveDate || '',
+        csm: r.csm || '',
+        planType: r.planType || '',
+        testLink: r.testLink || ''
+      });
+    });
+  });
+  return sites;
+}
+
 function pushHealthEditsToIframe() {
   var iframe = document.getElementById("healthFrame");
   if (!iframe || !iframe.contentWindow) return;
   try {
-    iframe.contentWindow.postMessage({ type: "healthEdits", edits: HEALTH_EDITS }, "*");
+    var orderLiveSites = collectOrderLiveSites();
+    iframe.contentWindow.postMessage({ type: "healthEdits", edits: HEALTH_EDITS, orderLiveSites: orderLiveSites }, "*");
   } catch(e) { console.warn("postMessage to iframe failed:", e); }
 }
 </script>
