@@ -1545,7 +1545,7 @@ function renderSplashStats() {
 /* ══════════════════════════════════════════
    STATE
 ══════════════════════════════════════════ */
-let activeMonth = 'Mar 2026';
+let activeMonth = (function(){ var d=new Date(); var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return m[d.getMonth()]+' '+d.getFullYear(); })();
 let activeWeek  = 'all';
 let sortCol     = -1;
 let sortDir     = 1;
@@ -3592,9 +3592,14 @@ var MONTHS_LIST = (function() {
 })();
 
 function buildMonthFilters() {
-  var html = '<button class=&quot;month-filter-btn active&quot; onclick=&quot;setMonthFilter(\'all\',this)&quot;>All</button>';
+  var now = new Date();
+  var curKey = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  var hasCur = MONTHS_LIST.some(function(m){ return m.key === curKey; });
+  if (hasCur) activeMonthFilter = curKey;
+  var html = '<button class=&quot;month-filter-btn' + (activeMonthFilter==='all'?' active':'') + '&quot; onclick=&quot;setMonthFilter(\'all\',this)&quot;>All</button>';
   MONTHS_LIST.forEach(function(m) {
-    html += '<button class=&quot;month-filter-btn&quot; onclick=&quot;setMonthFilter(\''+m.key+'\',this)&quot;>'+m.label+'</button>';
+    var cls = m.key === activeMonthFilter ? ' active' : '';
+    html += '<button class=&quot;month-filter-btn' + cls + '&quot; onclick=&quot;setMonthFilter(\''+m.key+'\',this)&quot;>'+m.label+'</button>';
   });
   document.getElementById('monthFilters').innerHTML = html;
 }
