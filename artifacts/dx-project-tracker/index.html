@@ -3577,6 +3577,19 @@ function scoreClass(v, target=80) {
 // ──────────────────────────────────────────────
 //  SIDEBAR RENDER
 // ──────────────────────────────────────────────
+function buildMonthsList() {
+  var seen = {};
+  var list = [];
+  SITES.forEach(function(s) {
+    var d = new Date(s.siteLiveDate);
+    if (isNaN(d.getTime())) return;
+    var key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+    var label = d.toLocaleString('en-US',{month:'short',year:'numeric'});
+    if (!seen[key]) { seen[key]=true; list.push({key:key,label:label}); }
+  });
+  list.sort(function(a,b){ return b.key.localeCompare(a.key); });
+  return list;
+}
 var activeMonthFilter = 'all';
 var MONTHS_LIST = buildMonthsList();
 
@@ -3645,7 +3658,7 @@ function filterSidebar(q) { renderSidebar(q); }
 // ──────────────────────────────────────────────
 //  MAIN DASHBOARD RENDER
 // ──────────────────────────────────────────────
-let activeSite = null;
+var activeSite = null;
 
 function selectSite(idx) {
   activeSite = idx;
@@ -3659,16 +3672,17 @@ function selectSite(idx) {
 }
 
 function renderDashboard(s) {
-  const seoP = Math.round(s.seoScore * 100);
-  const overall = s.overall;
-  const planned = parseFloat(s.plannedTTV);
-  const actual  = parseFloat(s.actualTTV);
+  if (!s) { document.getElementById('dashboard').innerHTML = '<div style=&quot;padding:40px;text-align:center;color:#64748b;font-family:DM Sans,sans-serif;&quot;><h3>No report data available</h3><p>Health report data has not been added for this website yet.</p></div>'; return; }
+  const seoP = Math.round((s.seoScore || 0) * 100);
+  const overall = s.overall || 0;
+  const planned = parseFloat(s.plannedTTV) || 0;
+  const actual  = parseFloat(s.actualTTV) || 0;
   const ttvDelta = actual - planned;
   const ttvMax   = Math.max(planned, actual, 1) * 1.15;
-  const ttvStatus = ttvDelta <= 0 ? 'On Time / Early' : `+${ttvDelta.toFixed(1)} Weeks Delayed`;
-  const ttvCls = ttvDelta <= 0 ? 'status-pass' : ttvDelta < 5 ? 'status-warn' : 'status-fail';
-  const ttvBg  = ttvDelta <= 0 ? '#f0fdf4' : ttvDelta < 5 ? '#fffbeb' : '#fef2f2';
-  const ttvTx  = ttvDelta <= 0 ? '#166534' : ttvDelta < 5 ? '#92400e' : '#991b1b';
+  const ttvStatus = (!s.plannedTTV &amp;&amp; !s.actualTTV) ? 'Not Available' : ttvDelta &lt;= 0 ? 'On Time / Early' : `+${ttvDelta.toFixed(1)} Weeks Delayed`;
+  const ttvCls = (!s.plannedTTV &amp;&amp; !s.actualTTV) ? 'status-warn' : ttvDelta &lt;= 0 ? 'status-pass' : ttvDelta &lt; 5 ? 'status-warn' : 'status-fail';
+  const ttvBg  = (!s.plannedTTV &amp;&amp; !s.actualTTV) ? '#f8fafc' : ttvDelta &lt;= 0 ? '#f0fdf4' : ttvDelta &lt; 5 ? '#fffbeb' : '#fef2f2';
+  const ttvTx  = (!s.plannedTTV &amp;&amp; !s.actualTTV) ? '#64748b' : ttvDelta &lt;= 0 ? '#166534' : ttvDelta &lt; 5 ? '#92400e' : '#991b1b';
 
   const seoMetrics = [
     { label:'Availability',    val:s.availability,    target:80 },
@@ -4099,7 +4113,7 @@ function applyHealthEdits(edits) {
     if (e.adaReportFile !== undefined) s.adaReportFile = e.adaReportFile;
     if (e.adaReportName !== undefined) s.adaReportName = e.adaReportName;
   });
-  renderSiteList();
+  renderSidebar(document.getElementById('sidebarSearch')?.value || '');
   if (activeSite !== null) renderDashboard(SITES[activeSite]);
 }
 
