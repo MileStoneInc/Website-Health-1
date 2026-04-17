@@ -3781,7 +3781,7 @@ function renderDashboard(s) {
       <div class=&quot;health-card-label&quot;>Technical Health</div>
       <div class=&quot;health-card-target&quot;>Target no critical errors</div>
       <div class=&quot;health-card-measured&quot;>Measured at site launch</div>
-      ${s.technicalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openTechnicalReport(activeSite);return false;&quot;>🔧 Technical Report ↗</a>` : ''}
+      ${(s.technicalLink || s.technicalImg) ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openTechnicalReport(activeSite);return false;&quot;>🔧 Technical Report ↗</a>` : ''}
       ${s.accessibilityLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openAdaReport(activeSite);return false;&quot;>♿ ADA Report ↗</a>` : ''}
       ${s.codeOptLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openSonarReport(activeSite);return false;&quot;>⚙️ Code Optimization ↗</a>` : ''}
     </div>
@@ -3898,7 +3898,7 @@ function _renderPdfIntoContainer(b64,container){try{var iframe=document.createEl
 function _openPdfModal(modalId,titleId,subId,dlId,cntId,title,label,b64){var modal=document.getElementById(modalId);document.getElementById(titleId).textContent=title;document.getElementById(subId).textContent=label;var dl=document.getElementById(dlId);var cnt=document.getElementById(cntId);if(!b64){cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;&apos;&gt;No report PDF available.&lt;/div&gt;&quot;;dl.style.display=&quot;none&quot;;modal.style.display=&quot;flex&quot;;return;}dl.href=b64;dl.download=(label||&quot;report&quot;).replace(/[^a-z0-9\-]/gi,&quot;_&quot;)+&quot;.pdf&quot;;dl.style.display=&quot;&quot;;modal.style.display=&quot;flex&quot;;cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;padding:40px;text-align:center;&apos;&gt;Rendering PDF&hellip;&lt;/div&gt;&quot;;_ensurePdfJs(function(){_renderPdfIntoContainer(b64,cnt);});}
 
 function openCdnReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openCdnReportByName){parent.openCdnReportByName(n);}else{_openPdfModal(&quot;cdnModal&quot;,&quot;cdnModalTitle&quot;,&quot;cdnModalSub&quot;,&quot;cdnDlLink&quot;,&quot;cdnPdfContainer&quot;,n+&quot; &#8212; CDN Report&quot;,CDN_LABELS[n]||&quot;&quot;,CDN_PDFS[n]||null);}}
-function openTechnicalReport(idx){var s=SITES[idx];if(!s)return;var n=s.projectName||&quot;&quot;;var u=s.technicalLink||&quot;&quot;;if(!u)return;if(parent&amp;&amp;parent.openTechnicalReportByName){parent.openTechnicalReportByName(n,u);}else{window.open(u,&quot;_blank&quot;,&quot;noopener&quot;);}}
+function openTechnicalReport(idx){var s=SITES[idx];if(!s)return;var n=s.projectName||&quot;&quot;;var u=(s.technicalLink&amp;&amp;s.technicalLink!==true)?s.technicalLink:&quot;&quot;;var img=s.technicalImg||null;var nm=s.technicalImgName||null;if(!u&amp;&amp;!img)return;if(parent&amp;&amp;parent.openTechnicalReportByName){parent.openTechnicalReportByName(n,u,img,nm);}else if(img){window.open(img,&quot;_blank&quot;,&quot;noopener&quot;);}else{window.open(u,&quot;_blank&quot;,&quot;noopener&quot;);}}
 function closeCdnModal(){document.getElementById(&quot;cdnModal&quot;).style.display=&quot;none&quot;;}
 function openAdaReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openAdaReportByName){parent.openAdaReportByName(n);}else{_openPdfModal(&quot;adaModal&quot;,&quot;adaModalTitle&quot;,&quot;adaModalSub&quot;,&quot;adaDlLink&quot;,&quot;adaPdfContainer&quot;,n+&quot; &#8212; Accessibility Report&quot;,ADA_LABELS[n]||&quot;&quot;,ADA_PDFS[n]||null);}}
 function closeAdaModal(){document.getElementById(&quot;adaModal&quot;).style.display=&quot;none&quot;;}
@@ -3932,6 +3932,7 @@ document.getElementById(&quot;sonarModal&quot;).addEventListener(&quot;click&quo
 
 var healthEditIdx = -1;
 var _sonarBase64 = null;
+var _techBase64 = null; var _techName = null;
 var _heFuncB64 = null; var _heFuncName = null;
 var _heCdnB64 = null; var _heCdnName = null;
 var _heAdaB64 = null; var _heAdaName = null;
@@ -3952,6 +3953,32 @@ function clearSonarUpload() {
   document.getElementById(&quot;he_sonarFile&quot;).value = &quot;&quot;;
   document.getElementById(&quot;he_sonarPreview&quot;).style.display = &quot;none&quot;;
   document.getElementById(&quot;he_sonarImg&quot;).src = &quot;&quot;;
+}
+
+function handleTechUpload(input) {
+  if (!input.files || !input.files[0]) return;
+  var f = input.files[0];
+  _techName = f.name;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    _techBase64 = e.target.result;
+    var isImg = /^data:image\//.test(_techBase64);
+    var prevImg = document.getElementById(&quot;he_techImg&quot;);
+    var prevName = document.getElementById(&quot;he_techFileName&quot;);
+    prevImg.style.display = isImg ? &quot;block&quot; : &quot;none&quot;;
+    if (isImg) prevImg.src = _techBase64;
+    prevName.textContent = f.name;
+    document.getElementById(&quot;he_techPreview&quot;).style.display = &quot;block&quot;;
+  };
+  reader.readAsDataURL(f);
+}
+
+function clearTechUpload() {
+  _techBase64 = null; _techName = null;
+  document.getElementById(&quot;he_techFile&quot;).value = &quot;&quot;;
+  document.getElementById(&quot;he_techPreview&quot;).style.display = &quot;none&quot;;
+  document.getElementById(&quot;he_techImg&quot;).src = &quot;&quot;;
+  document.getElementById(&quot;he_techFileName&quot;).textContent = &quot;&quot;;
 }
 
 function heFileUpload(inputEl, type) {
@@ -4004,6 +4031,20 @@ function openHealthEdit(idx) {
   _heFuncB64 = s.funcReportFile || null; _heFuncName = s.funcReportName || null;
   _heCdnB64 = s.cdnReportFile || null; _heCdnName = s.cdnReportName || null;
   _heAdaB64 = s.adaReportFile || null; _heAdaName = s.adaReportName || null;
+  _techBase64 = s.technicalImg || null; _techName = s.technicalImgName || null;
+  document.getElementById(&quot;he_techFile&quot;).value = &quot;&quot;;
+  if (_techBase64) {
+    var isImg = /^data:image\//.test(_techBase64);
+    var prevImg = document.getElementById(&quot;he_techImg&quot;);
+    prevImg.style.display = isImg ? &quot;block&quot; : &quot;none&quot;;
+    if (isImg) prevImg.src = _techBase64;
+    document.getElementById(&quot;he_techFileName&quot;).textContent = _techName || &quot;Uploaded&quot;;
+    document.getElementById(&quot;he_techPreview&quot;).style.display = &quot;block&quot;;
+  } else {
+    document.getElementById(&quot;he_techPreview&quot;).style.display = &quot;none&quot;;
+    document.getElementById(&quot;he_techImg&quot;).src = &quot;&quot;;
+    document.getElementById(&quot;he_techFileName&quot;).textContent = &quot;&quot;;
+  }
   document.getElementById(&quot;he_funcFile&quot;).value = &quot;&quot;;
   document.getElementById(&quot;he_cdnFile&quot;).value = &quot;&quot;;
   document.getElementById(&quot;he_adaFile&quot;).value = &quot;&quot;;
@@ -4051,6 +4092,9 @@ function saveHealthEdit() {
   if (_heAdaB64) { s.accessibilityLink = s.accessibilityLink || true; }
   s.remark = document.getElementById(&quot;he_remark&quot;).value.trim() || null;
   s.sonarImg = _sonarBase64 || null;
+  s.technicalImg = _techBase64 || null;
+  s.technicalImgName = _techName || null;
+  if (_techBase64 &amp;&amp; !s.technicalLink) s.technicalLink = true;
   s.overall = computeOverallScore(s);
   closeHealthEdit();
   renderDashboard(s);
@@ -4065,6 +4109,7 @@ function saveHealthEdit() {
       cdnAvailability: s.cdnAvailability, cdnLink: s.cdnLink,
       remark: s.remark, overall: s.overall,
       sonarImg: s.sonarImg,
+      technicalImg: s.technicalImg || null, technicalImgName: s.technicalImgName || null,
       funcReportFile: s.funcReportFile || null, funcReportName: s.funcReportName || null,
       cdnReportFile: s.cdnReportFile || null, cdnReportName: s.cdnReportName || null,
       adaReportFile: s.adaReportFile || null, adaReportName: s.adaReportName || null,
@@ -4103,6 +4148,8 @@ function applyHealthEdits(edits) {
     if (e.remark !== undefined) s.remark = e.remark;
     if (e.overall != null) s.overall = e.overall;
     if (e.sonarImg !== undefined) s.sonarImg = e.sonarImg;
+    if (e.technicalImg !== undefined) s.technicalImg = e.technicalImg;
+    if (e.technicalImgName !== undefined) s.technicalImgName = e.technicalImgName;
     if (e.accessibility != null) s.accessibility = e.accessibility;
     if (e.accessibilityLink !== undefined) s.accessibilityLink = e.accessibilityLink;
     if (e.funcReportFile !== undefined) s.funcReportFile = e.funcReportFile;
@@ -4236,6 +4283,15 @@ window.addEventListener(&quot;message&quot;, function(e) {
         <input id=&quot;he_adaFile&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; onchange=&quot;heFileUpload(this,&apos;ada&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
       </div>
       <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Other</div>
+      <div>
+        <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Upload Technical Report (Image or PDF)</label>
+        <div id=&quot;he_techPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;font-size:.75rem;color:#92400e;align-items:center;gap:8px;flex-direction:column;&quot;>
+          <img id=&quot;he_techImg&quot; style=&quot;display:none;max-width:100%;max-height:140px;border-radius:6px;border:1px solid #fcd34d;&quot;/>
+          <div style=&quot;display:flex;align-items:center;gap:6px;width:100%;&quot;><span>&#128203;</span><span id=&quot;he_techFileName&quot; style=&quot;flex:1;&quot;></span><button onclick=&quot;clearTechUpload()&quot; type=&quot;button&quot; style=&quot;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
+        </div>
+        <input id=&quot;he_techFile&quot; type=&quot;file&quot; accept=&quot;image/*,.pdf&quot; onchange=&quot;handleTechUpload(this)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <div style=&quot;font-size:.65rem;color:#64748b;margin-top:3px;&quot;>If uploaded, this file is shown in the Technical Report popup instead of the URL.</div>
+      </div>
       <div>
         <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SonarQube Report Image</label>
         <div id=&quot;he_sonarPreview&quot; style=&quot;display:none;margin-bottom:6px;position:relative;&quot;>
@@ -5158,19 +5214,76 @@ function _findUploadedReport(name, type) {
   return null;
 }
 
-function openTechnicalReportByName(name, url) {
+function _findTechImg(name) {
+  try {
+    var months = (typeof DB !== "undefined") ? DB : null;
+    if (!months) return null;
+    for (var k in months) {
+      var arr = months[k] || [];
+      for (var i=0;i<arr.length;i++) {
+        var rec = arr[i];
+        var e = rec && rec.healthEdits;
+        if (e && e.technicalImg) {
+          var pname = (rec.projectName||"").toLowerCase();
+          if (pname && pname.indexOf(String(name||"").toLowerCase()) >= 0) {
+            return { img: e.technicalImg, name: e.technicalImgName || null };
+          }
+          if (String(name||"").toLowerCase().indexOf(pname) >= 0 && pname) {
+            return { img: e.technicalImg, name: e.technicalImgName || null };
+          }
+        }
+      }
+    }
+  } catch(_) {}
+  return null;
+}
+function openTechnicalReportByName(name, url, uploadedImg, uploadedName) {
   var modal = document.getElementById("techModalOuter");
   document.getElementById("techModalOuterTitle").textContent = name + " — Technical Report";
-  document.getElementById("techModalOuterSub").textContent = url || "";
   var open = document.getElementById("techOpenLinkOuter");
   var cnt = document.getElementById("techContainerOuter");
-  if (!url) {
-    cnt.innerHTML = "<div style='color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;'>No technical report link available for this site.</div>";
-    open.style.display = "none";
-  } else {
-    open.href = url;
+  var img = uploadedImg || null;
+  var imgName = uploadedName || null;
+  if (!img) {
+    var found = _findTechImg(name);
+    if (found) { img = found.img; imgName = found.name; }
+  }
+  if (img) {
+    var isImage = /^data:image\//.test(img);
+    var isPdf = /^data:application\/pdf/.test(img);
+    document.getElementById("techModalOuterSub").textContent = imgName || "Uploaded file";
+    open.href = img;
+    open.setAttribute("download", (imgName || "technical_report"));
+    open.removeAttribute("target");
+    open.textContent = "↓ Download";
     open.style.display = "";
+    if (isImage) {
+      cnt.style.background = "#0d1117";
+      cnt.style.overflow = "auto";
+      cnt.innerHTML = "<div style='display:flex;align-items:flex-start;justify-content:center;padding:24px;min-height:100%;'><img src='" + img + "' style='max-width:100%;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.5);' alt='Technical Report'/></div>";
+    } else if (isPdf) {
+      cnt.style.background = "#fff";
+      cnt.style.overflow = "hidden";
+      cnt.innerHTML = "<iframe src='" + img + "' style='width:100%;height:100%;border:none;display:block;'></iframe>";
+    } else {
+      cnt.style.background = "#fff";
+      cnt.style.overflow = "auto";
+      cnt.innerHTML = "<div style='padding:40px;text-align:center;'><a href='" + img + "' download style='color:#3b82f6;'>Download uploaded file</a></div>";
+    }
+  } else if (url) {
+    document.getElementById("techModalOuterSub").textContent = url;
+    open.href = url;
+    open.removeAttribute("download");
+    open.setAttribute("target", "_blank");
+    open.textContent = "↗ Open in new tab";
+    open.style.display = "";
+    cnt.style.background = "#fff";
+    cnt.style.overflow = "hidden";
     cnt.innerHTML = "<iframe src='" + url.replace(/'/g,"%27") + "' style='width:100%;height:100%;border:none;display:block;' allowfullscreen referrerpolicy='no-referrer'></iframe>";
+  } else {
+    document.getElementById("techModalOuterSub").textContent = "";
+    cnt.innerHTML = "<div style='color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;'>No technical report available for this site.</div>";
+    open.style.display = "none";
   }
   modal.style.display = "flex";
 }
@@ -5594,6 +5707,11 @@ function addWebsiteFromIframe(site, callback) {
   if (site.functionalLink) record.healthEdits.functionalLink = site.functionalLink;
   if (site.cdnLink && site.cdnLink !== true) record.healthEdits.cdnLink = site.cdnLink;
   if (site.sonarImg) record.healthEdits.sonarImg = site.sonarImg;
+  if (site.technicalImg) {
+    record.healthEdits.technicalImg = site.technicalImg;
+    record.healthEdits.technicalImgName = site.technicalImgName || null;
+    record.healthEdits.technicalLink = site.technicalLink || true;
+  }
   if (site.remark) record.healthEdits.remark = site.remark;
   if (site.funcReportFile) {
     record.healthEdits.funcReportFile = site.funcReportFile;
