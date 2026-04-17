@@ -4496,11 +4496,13 @@ function submitAddWebsite(e) {
   if (parent &amp;&amp; parent.addWebsiteFromIframe) {
     parent.addWebsiteFromIframe(site, function(ok) {
       if (ok) {
-        SITES.push(site);
-        MONTHS_LIST = (function() { var m = {}; SITES.forEach(function(s) { var d = new Date(s.siteLiveDate); if (isNaN(d)) return; m[d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0')] = 1; }); return Object.keys(m).sort().reverse(); })();
-        buildMonthButtons();
-        renderSidebar();
-        selectSite(SITES.length - 1);
+        try {
+          SITES.push(site);
+          if (typeof buildMonthsList === 'function') { MONTHS_LIST = buildMonthsList(); }
+          if (typeof buildMonthFilters === 'function') { buildMonthFilters(); }
+          renderSidebar();
+          selectSite(SITES.length - 1);
+        } catch(err) { console.error('post-add render failed:', err); }
       } else {
         alert(&quot;Failed to save website. Please try again.&quot;);
       }
