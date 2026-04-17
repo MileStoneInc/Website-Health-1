@@ -4585,7 +4585,7 @@ const FUNC_LABELS={
 let _p5SiteIdx=-1;
 function p5Esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function p5Badge(v){
-  const u=(v||'').trim().toUpperCase();
+  const u=String(v==null?'':v).trim().toUpperCase();
   if(!u||u==='-')return '<span style="color:var(--text3)">&#8212;</span>';
   if(u==='PASS')return '<span class="p5-stat-pass">PASS</span>';
   if(u==='FAIL')return '<span class="p5-stat-fail">FAIL</span>';
@@ -4593,15 +4593,15 @@ function p5Badge(v){
   if(u.length<=20)return '<span class="p5-stat-other">'+p5Esc(v)+'</span>';
   return '<span style="color:var(--text2);font-size:.75rem;">'+p5Esc(v)+'</span>';
 }
-function p5IsStatus(h){const l=(h||'').toLowerCase();return l.includes('status')||l.includes('pre-live')||l.includes('post-live')||l.includes('testlink');}
+function p5IsStatus(h){const l=String(h==null?'':h).toLowerCase();return l.includes('status')||l.includes('pre-live')||l.includes('post-live')||l.includes('testlink');}
 function p5IsSection(row,hdrs){
-  const noI=hdrs.findIndex(h=>(h||'').toLowerCase().trim()==='no'||h==='#');
-  if(noI>=0&&(row[noI]||'').trim())return false;
-  var hasStatus=row.some(function(v){var u=(v||'').trim().toUpperCase();return u==='PASS'||u==='FAIL'||u==='NA'||u==='N/A';});
+  const noI=hdrs.findIndex(h=>String(h==null?'':h).toLowerCase().trim()==='no'||h==='#');
+  if(noI>=0&&String(row[noI]==null?'':row[noI]).trim())return false;
+  var hasStatus=row.some(function(v){var u=String(v==null?'':v).trim().toUpperCase();return u==='PASS'||u==='FAIL'||u==='NA'||u==='N/A';});
   if(hasStatus)return false;
-  var filled=row.filter(function(v){return(v||'').trim();});
+  var filled=row.filter(function(v){return String(v==null?'':v).trim();});
   if(filled.length===0)return false;
-  if(filled.length===1&&filled[0].trim().length>1)return true;
+  if(filled.length===1&&String(filled[0]).trim().length>1)return true;
   return false;
 }
 function p5BuildSidebar(){
@@ -4727,37 +4727,47 @@ function _renderUploadedExcel(b64, fileName, displayName){
       var sheets = wb.SheetNames;
       if(!sheets.length){if(area) area.innerHTML='<div class="p5-no-data">Excel file has no sheets.</div>';return;}
       var sheetData = {};
+      var rowCounts = {};
       sheets.forEach(function(sn){
-        sheetData[sn] = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:''});
+        var rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:''});
+        var nonEmptyRows = rows.filter(function(r){return r.some(function(c){return String(c||'').trim();});});
+        sheetData[sn] = nonEmptyRows;
+        rowCounts[sn] = nonEmptyRows.length;
       });
-      var ICONS={'Functional - QA':'⚙️','Design':'🎨','Analytics':'📊','PRE SEO QA':'🔍','POST SEO QA':'🚀','Content QA':'📝','IT QA':'🖥️'};
+      var defaultIdx = sheets.findIndex(function(sn){return rowCounts[sn] > 1;});
+      if(defaultIdx < 0) defaultIdx = 0;
+      var ICONS={'Functional - QA':'⚙️','Design':'🎨','Analytics':'📊','PRE SEO QA':'🔍','POST SEO QA':'🚀','Content QA':'📝','IT QA':'🖥️','Dashboard':'📊'};
       sheets.forEach(function(sn,i){
         var rows = sheetData[sn] || [];
         var fail=0,pass=0;
         rows.forEach(function(r){r.forEach(function(c){var u=String(c||'').trim().toUpperCase();if(u==='FAIL')fail++;else if(u==='PASS')pass++;});});
         var btn=document.createElement('button');
-        btn.className='p5-tab'+(i===0?' p5-tab-active':'');
-        btn.innerHTML=(ICONS[sn]||'📄')+' '+p5Esc(sn)
+        btn.className='p5-tab'+(i===defaultIdx?' p5-tab-active':'');
+        var emptyMark = rowCounts[sn]===0 ? ' <span style="opacity:.6;font-size:.7em">(empty)</span>' : '';
+        btn.innerHTML=(ICONS[sn]||'📄')+' '+p5Esc(sn)+emptyMark
           +(fail?'<span class="p5-badge-fail">'+fail+'</span>':'')
           +(pass&&!fail?'<span class="p5-badge-pass">'+pass+'</span>':'');
         btn.addEventListener('click',function(){
           document.querySelectorAll('.p5-tab').forEach(function(t){t.classList.remove('p5-tab-active');});
           btn.classList.add('p5-tab-active');
-          _renderUploadedSheet(sheetData[sn]);
+          _renderUploadedSheet(sheetData[sn], sn);
         });
         if(tabBar) tabBar.appendChild(btn);
       });
-      _renderUploadedSheet(sheetData[sheets[0]]);
+      _renderUploadedSheet(sheetData[sheets[defaultIdx]], sheets[defaultIdx]);
     } catch(ex){
       console.error('Excel parse error:', ex);
       if(area) area.innerHTML='<div class="p5-no-data">Could not parse the uploaded Excel file: '+p5Esc(ex.message||String(ex))+'</div>';
     }
   });
 }
-function _renderUploadedSheet(rows){
+function _renderUploadedSheet(rows, sheetName){
   var area=document.getElementById('p5TableArea');
   if(!area) return;
-  if(!rows||!rows.length){area.innerHTML='<div class="p5-no-data">No data in this sheet.</div>';return;}
+  if(!rows||!rows.length){
+    area.innerHTML='<div class="p5-no-data"><b>'+p5Esc(sheetName||'This sheet')+'</b> has no tabular data to display.<br><br>It likely contains charts, images, or pivot summaries that cannot be rendered as a table here. Open the original Excel file to view its visual content, and switch to another tab above to see the checklist data.</div>';
+    return;
+  }
   var hdr = rows[0]||[];
   var data = rows.slice(1);
   var statusIdx = {};
