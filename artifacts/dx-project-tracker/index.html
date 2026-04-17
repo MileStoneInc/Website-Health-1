@@ -3774,7 +3774,7 @@ function renderDashboard(s) {
       <div class=&quot;health-card-label&quot;>Functional Health</div>
       <div class=&quot;health-card-target&quot;>Target 100%</div>
       <div class=&quot;health-card-measured&quot;>Measured at site launch</div>
-      ${s.functionalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport('${s.projectName}')}catch(e){console.error('FuncReport err:',e);}return false;&quot;>📋 Functional Report ↗</a>` : ''}
+      ${s.functionalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport(${JSON.stringify(s.projectName)},${JSON.stringify(s.url||'')})}catch(e){console.error('FuncReport err:',e);}return false;&quot;>📋 Functional Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
       <div class=&quot;health-card-value ${s.technical===1?'score-green':'score-red'}&quot;>${s.technical===1?'100%':'Critical'}</div>
@@ -4538,7 +4538,8 @@ const FUNC_SITES=[
   {name:'Hotel Nikko SF – Chinese',url:'https://www.hotelnikkosf.com/cn'},
   {name:'Grand Velas Riviera Maya',url:'https://rivieramaya.grandvelas.com/'},
   {name:'Holiday Inn Express Waik\u012Bk\u012B',url:'https://www.hiexwaikiki.com/'},
-  {name:'Bien VenU Event Center',url:'https://www.bienvenuevents.com/'}
+  {name:'Bien VenU Event Center',url:'https://www.bienvenuevents.com/'},
+  {name:'Georgetown University Hotel and Conference Center',url:'https://www.thehoyahotel.com/'}
 ];
 const FUNC_MAP={
   'Mitsubishi Santaclara':'mitsubishi_santaclara',
@@ -4558,7 +4559,8 @@ const FUNC_MAP={
   'Kaana Belize Resort':'kaana',
   'Chula Vista Resort':'chula_vista',
   'Hotel Nikko SF – Japanese':'nikko_ja',
-  'Hotel Nikko SF – Chinese':'nikko_cn'
+  'Hotel Nikko SF – Chinese':'nikko_cn',
+  'Georgetown University Hotel and Conference Center':'georgetown_hoya'
 }
 const FUNC_LABELS={
   mitsubishi_santaclara:'392218 AMDIM – Mitsubishi Santaclara – All Teams QA',
@@ -4577,7 +4579,8 @@ const FUNC_LABELS={
   kaana:'4328377188 – Kaana Resort (AI Translation) – All Teams QA',
   chula_vista:'394482 – Chula Vista Resort – All Teams QA',
   nikko_ja:'4343951071 – Hotel Nikko SF (Japanese) – All Teams QA',
-  nikko_cn:'4343951071 – Hotel Nikko SF (Chinese) – All Teams QA'
+  nikko_cn:'4343951071 – Hotel Nikko SF (Chinese) – All Teams QA',
+  georgetown_hoya:'394382 Crestline Hotels & Resorts (Parent) – Georgetown University Hotel and Conference Center – All Teams Common QA Checklist with Dashboard'
 }
 let _p5SiteIdx=-1;
 function p5Esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -4675,7 +4678,8 @@ function p5Render(key,sn){
   }).join('');
   area.innerHTML='<table class="p5-tbl"><thead><tr>'+thead+'</tr></thead><tbody>'+tbody+'</tbody></table>';
 }
-function openFunctionalReport(siteIdxOrName){
+function _normUrl(u){return String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'').trim();}
+function openFunctionalReport(siteIdxOrName, siteUrl){
   const p5=document.getElementById('page5');
   const n5=document.getElementById('nav5');
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -4684,13 +4688,34 @@ function openFunctionalReport(siteIdxOrName){
   if(n5){n5.style.display='';n5.classList.add('active');}
   p5BuildSidebar();
   let idx=-1;
-  if(typeof siteIdxOrName==='string'){
+  if(siteUrl){
+    const target=_normUrl(siteUrl);
+    if(target){
+      const found=FUNC_SITES.findIndex(s=>_normUrl(s.url)===target);
+      if(found>=0)idx=found;
+    }
+  }
+  if(idx<0 && typeof siteIdxOrName==='string'){
     const found=FUNC_SITES.findIndex(s=>s.name===siteIdxOrName);
     if(found>=0)idx=found;
-  } else if(typeof siteIdxOrName==='number'){
+  } else if(idx<0 && typeof siteIdxOrName==='number'){
     idx=siteIdxOrName;
   }
-  if(idx<0)idx=0;
+  if(idx<0){
+    _p5SiteIdx=-1;
+    document.querySelectorAll('.p5-site-btn').forEach(b=>b.classList.remove('p5-active'));
+    const titleEl=document.getElementById('p5SiteTitle');
+    const labelEl=document.getElementById('p5FileLabel');
+    const tabBar=document.getElementById('p5TabBar');
+    const area=document.getElementById('p5TableArea');
+    const displayName = (typeof siteIdxOrName==='string' && siteIdxOrName) ? siteIdxOrName : (siteUrl||'this site');
+    if(titleEl) titleEl.textContent = displayName + ' – Functional Report';
+    if(labelEl) labelEl.textContent = '';
+    if(tabBar) tabBar.innerHTML = '';
+    if(area) area.innerHTML = '<div class="p5-no-data">No functional report available for <b>'+p5Esc(displayName)+'</b>'+(siteUrl?' ('+p5Esc(siteUrl)+')':'')+'.<br><br>Add this site to the functional reports list to enable its checklist.</div>';
+    window.scrollTo(0,0);
+    return;
+  }
   p5Select(idx);
   window.scrollTo(0,0);
 }
