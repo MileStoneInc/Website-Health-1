@@ -3774,7 +3774,7 @@ function renderDashboard(s) {
       <div class=&quot;health-card-label&quot;>Functional Health</div>
       <div class=&quot;health-card-target&quot;>Target 100%</div>
       <div class=&quot;health-card-measured&quot;>Measured at site launch</div>
-      ${s.functionalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport(${JSON.stringify(s.projectName)},${JSON.stringify(s.url||'')})}catch(e){console.error('FuncReport err:',e);}return false;&quot;>📋 Functional Report ↗</a>` : ''}
+      ${s.functionalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport('${(s.projectName||'').replace(/\\/g,'\\\\').replace(/'/g,&quot;\\'&quot;)}','${(s.url||'').replace(/\\/g,'\\\\').replace(/'/g,&quot;\\'&quot;)}')}catch(e){console.error('FuncReport err:',e);}return false;&quot;>📋 Functional Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
       <div class=&quot;health-card-value ${s.technical===1?'score-green':'score-red'}&quot;>${s.technical===1?'100%':'Critical'}</div>
@@ -4679,6 +4679,100 @@ function p5Render(key,sn){
   area.innerHTML='<table class="p5-tbl"><thead><tr>'+thead+'</tr></thead><tbody>'+tbody+'</tbody></table>';
 }
 function _normUrl(u){return String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'').trim();}
+function _findUploadedFuncReport(name, url){
+  var targetUrl = _normUrl(url);
+  var targetName = (name||'').toLowerCase().trim();
+  var match = null;
+  Object.keys(DB||{}).forEach(function(month){
+    (DB[month]||[]).forEach(function(r){
+      if(match) return;
+      var recUrl = _normUrl(r.liveDomain || (r.healthEdits && r.healthEdits.url) || '');
+      var recName = ((r.propertyName||'') + ' ' + (r.brandName||'')).toLowerCase();
+      var fileB64 = (r.healthEdits && r.healthEdits.funcReportFile) || r.funcReportFile;
+      var fileName = (r.healthEdits && r.healthEdits.funcReportName) || r.funcReportName;
+      if(!fileB64) return;
+      if((targetUrl && recUrl === targetUrl) || (targetName && recName.indexOf(targetName) >= 0)){
+        match = { file: fileB64, fileName: fileName, recordName: r.propertyName || r.brandName || name };
+      }
+    });
+  });
+  return match;
+}
+function _ensureXLSX(cb){
+  if(window.XLSX){cb();return;}
+  var script = document.createElement('script');
+  script.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  script.onload = function(){cb();};
+  script.onerror = function(){cb(new Error('Failed to load XLSX library'));};
+  document.head.appendChild(script);
+}
+function _renderUploadedExcel(b64, fileName, displayName){
+  var titleEl=document.getElementById('p5SiteTitle');
+  var labelEl=document.getElementById('p5FileLabel');
+  var tabBar=document.getElementById('p5TabBar');
+  var area=document.getElementById('p5TableArea');
+  if(titleEl) titleEl.textContent = displayName + ' – Functional Report';
+  if(labelEl) labelEl.textContent = fileName || 'Uploaded Excel';
+  if(area) area.innerHTML = '<div class="p5-no-data">Loading Excel data…</div>';
+  if(tabBar) tabBar.innerHTML = '';
+  _ensureXLSX(function(err){
+    if(err){if(area) area.innerHTML='<div class="p5-no-data">Could not load Excel parser. Check your internet connection.</div>';return;}
+    try {
+      var commaIdx = b64.indexOf(',');
+      var raw = commaIdx >= 0 ? b64.substring(commaIdx+1) : b64;
+      var binary = atob(raw);
+      var bytes = new Uint8Array(binary.length);
+      for(var i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+      var wb = XLSX.read(bytes, {type:'array'});
+      var sheets = wb.SheetNames;
+      if(!sheets.length){if(area) area.innerHTML='<div class="p5-no-data">Excel file has no sheets.</div>';return;}
+      var sheetData = {};
+      sheets.forEach(function(sn){
+        sheetData[sn] = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:''});
+      });
+      var ICONS={'Functional - QA':'⚙️','Design':'🎨','Analytics':'📊','PRE SEO QA':'🔍','POST SEO QA':'🚀','Content QA':'📝','IT QA':'🖥️'};
+      sheets.forEach(function(sn,i){
+        var rows = sheetData[sn] || [];
+        var fail=0,pass=0;
+        rows.forEach(function(r){r.forEach(function(c){var u=String(c||'').trim().toUpperCase();if(u==='FAIL')fail++;else if(u==='PASS')pass++;});});
+        var btn=document.createElement('button');
+        btn.className='p5-tab'+(i===0?' p5-tab-active':'');
+        btn.innerHTML=(ICONS[sn]||'📄')+' '+p5Esc(sn)
+          +(fail?'<span class="p5-badge-fail">'+fail+'</span>':'')
+          +(pass&&!fail?'<span class="p5-badge-pass">'+pass+'</span>':'');
+        btn.addEventListener('click',function(){
+          document.querySelectorAll('.p5-tab').forEach(function(t){t.classList.remove('p5-tab-active');});
+          btn.classList.add('p5-tab-active');
+          _renderUploadedSheet(sheetData[sn]);
+        });
+        if(tabBar) tabBar.appendChild(btn);
+      });
+      _renderUploadedSheet(sheetData[sheets[0]]);
+    } catch(ex){
+      console.error('Excel parse error:', ex);
+      if(area) area.innerHTML='<div class="p5-no-data">Could not parse the uploaded Excel file: '+p5Esc(ex.message||String(ex))+'</div>';
+    }
+  });
+}
+function _renderUploadedSheet(rows){
+  var area=document.getElementById('p5TableArea');
+  if(!area) return;
+  if(!rows||!rows.length){area.innerHTML='<div class="p5-no-data">No data in this sheet.</div>';return;}
+  var hdr = rows[0]||[];
+  var data = rows.slice(1);
+  var statusIdx = {};
+  hdr.forEach(function(h,i){var s=String(h||'').toLowerCase();if(/status/.test(s))statusIdx[i]=true;});
+  var thead = hdr.map(function(h){return '<th>'+p5Esc(h)+'</th>';}).join('');
+  var tbody = data.map(function(row){
+    while(row.length<hdr.length)row.push('');
+    var nonEmpty = row.filter(function(v){return String(v||'').trim();}).length;
+    if(nonEmpty===1 && String(row[0]||'').trim().length>1 && !row.some(function(v){var u=String(v||'').toUpperCase();return u==='PASS'||u==='FAIL'||u==='NA'||u==='N/A';})){
+      return '<tr class="p5-sec-row"><td colspan="'+hdr.length+'">'+p5Esc(String(row[0]).trim())+'</td></tr>';
+    }
+    return '<tr>'+row.map(function(v,i){return '<td>'+(statusIdx[i]?p5Badge(v):p5Esc(v))+'</td>';}).join('')+'</tr>';
+  }).join('');
+  area.innerHTML='<table class="p5-tbl"><thead><tr>'+thead+'</tr></thead><tbody>'+tbody+'</tbody></table>';
+}
 function openFunctionalReport(siteIdxOrName, siteUrl){
   const p5=document.getElementById('page5');
   const n5=document.getElementById('nav5');
@@ -4687,6 +4781,15 @@ function openFunctionalReport(siteIdxOrName, siteUrl){
   if(p5)p5.classList.add('active');
   if(n5){n5.style.display='';n5.classList.add('active');}
   p5BuildSidebar();
+  var uploaded = _findUploadedFuncReport(typeof siteIdxOrName==='string'?siteIdxOrName:null, siteUrl);
+  if(uploaded){
+    _p5SiteIdx=-1;
+    document.querySelectorAll('.p5-site-btn').forEach(function(b){b.classList.remove('p5-active');});
+    var displayName = (typeof siteIdxOrName==='string' && siteIdxOrName) ? siteIdxOrName : (uploaded.recordName || siteUrl || 'Site');
+    _renderUploadedExcel(uploaded.file, uploaded.fileName, displayName);
+    window.scrollTo(0,0);
+    return;
+  }
   let idx=-1;
   if(siteUrl){
     const target=_normUrl(siteUrl);
