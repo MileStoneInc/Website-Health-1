@@ -4565,6 +4565,7 @@ function submitAddWebsite(e) {
           <div id="p5SiteTitle" style="font-family:Open Sans,sans-serif;font-weight:700;font-size:.95rem;color:var(--text);">Functional Report</div>
           <div id="p5FileLabel" style="font-size:.72rem;color:var(--text3);margin-top:1px;"></div>
         </div>
+        <a id="p5SharePointLink" href="#" target="_blank" rel="noopener" style="display:none;margin-left:auto;align-items:center;gap:6px;padding:7px 14px;background:#0e4d6e;color:#fff;border-radius:8px;font-size:.75rem;font-weight:600;text-decoration:none;font-family:DM Sans,sans-serif;white-space:nowrap;">📎 Open in SharePoint ↗</a>
       </div>
       <div id="p5TabBar" style="display:flex;flex-wrap:nowrap;overflow-x:auto;background:var(--surface);border-bottom:2px solid var(--border);flex-shrink:0;padding:0 8px;scrollbar-width:none;min-height:44px;align-items:flex-end;"></div>
       <div id="p5TableArea" style="flex:1;overflow:auto;padding:0;">
@@ -4710,6 +4711,33 @@ function p5Select(idx){
   const key=FUNC_MAP[s.name];
   document.getElementById('p5SiteTitle').textContent=s.name+' – Functional Report';
   document.getElementById('p5FileLabel').textContent=key?FUNC_LABELS[key]:'';
+  (function(){
+    var spLink=document.getElementById('p5SharePointLink');
+    if(!spLink) return;
+    var sharePointUrl='';
+    try{
+      var siteUrl=(s.url||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').toLowerCase();
+      var siteName=(s.name||'').toLowerCase();
+      Object.keys(DB||{}).some(function(month){
+        return (DB[month]||[]).some(function(r){
+          var rUrl=(r.liveDomain||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').toLowerCase();
+          var rName=(r.propertyName||r.brandName||'').toLowerCase();
+          if((siteUrl&&rUrl===siteUrl)||(siteName&&rName===siteName)){
+            sharePointUrl=r.qaChecklistUrl||(r.healthEdits&&r.healthEdits.functionalLink&&typeof r.healthEdits.functionalLink==='string'?r.healthEdits.functionalLink:'')||'';
+            return !!sharePointUrl;
+          }
+          return false;
+        });
+      });
+    }catch(e){console.warn('SharePoint lookup failed:',e);}
+    if(sharePointUrl){
+      spLink.href=sharePointUrl;
+      spLink.style.display='inline-flex';
+    }else{
+      spLink.style.display='none';
+      spLink.removeAttribute('href');
+    }
+  })();
   const tabBar=document.getElementById('p5TabBar');
   tabBar.innerHTML='';
   if(!key||!FUNC_XL[key]){
