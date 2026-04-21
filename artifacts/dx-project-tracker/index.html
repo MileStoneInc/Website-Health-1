@@ -3744,11 +3744,12 @@ function renderDashboard(s) {
         <svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#93c5fd&quot; stroke-width=&quot;2&quot;><path d=&quot;M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6&quot;/><polyline points=&quot;15 3 21 3 21 9&quot;/><line x1=&quot;10&quot; y1=&quot;14&quot; x2=&quot;21&quot; y2=&quot;3&quot;/></svg>
       </div>
       <div class=&quot;site-banner-meta&quot;>
+        <span class=&quot;site-banner-chip&quot;>🔗 Live URL: <strong>${s.url ? `<a href=&quot;${s.url}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;color:inherit;text-decoration:underline;&quot;>${s.url.replace(/^https?:\\/\\/(www\\.)?/,'').replace(/\\/$/,'')}</a>` : '—'}</strong></span>
+        <span class=&quot;site-banner-chip&quot;># Wrike ID: <strong>${s.wrikeId ? `<a href=&quot;${s.wrikeLink || ('https://www.wrike.com/open.htm?id=' + encodeURIComponent(s.wrikeId))}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;color:inherit;text-decoration:underline;&quot;>${s.wrikeId}</a>` : '—'}</strong></span>
+        <span class=&quot;site-banner-chip&quot;>📍 Location ID: <strong>${s.locationId || '—'}</strong></span>
         <span class=&quot;site-banner-chip&quot;>📅 Site Live Date: <strong>${s.siteLiveDate ? fmtDateLocal(s.siteLiveDate) : '—'}</strong></span>
-        <span class=&quot;site-banner-chip&quot;># Outlet ID: <strong>${s.wrikeId}</strong></span>
-        <span class=&quot;site-banner-chip&quot;>📍 Location ID: <strong>${s.wrikeId}</strong></span>
-        <span class=&quot;site-banner-chip&quot;>🏨 MARSHA: <strong>${s.planType}</strong></span>
-        <span class=&quot;site-banner-chip&quot;>🌐 Language: <strong>English</strong></span>
+        <span class=&quot;site-banner-chip&quot;>📋 Actual Plan Type: <strong>${s.actualPlanType || '—'}</strong></span>
+        <span class=&quot;site-banner-chip&quot;>👤 CSM: <strong>${s.csm || '—'}</strong></span>
         <button class=&quot;admin-only&quot; onclick=&quot;openHealthEdit(activeSite)&quot; style=&quot;display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:5px 12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:6px;color:#fff;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;backdrop-filter:blur(2px);transition:background .2s;&quot; onmouseover=&quot;this.style.background=&apos;rgba(255,255,255,.28)&apos;&quot; onmouseout=&quot;this.style.background=&apos;rgba(255,255,255,.15)&apos;&quot;>✏️ Edit Health Data</button>
       </div>
     </div>
@@ -4192,12 +4193,14 @@ function syncOrderLiveSites(orderLiveSites) {
     if (normUrl &amp;&amp; existingUrls[normUrl]) return;
     SITES.push({
       wrikeId: ol.wrikeId,
-      wrikeLink: null,
+      wrikeLink: ol.wrikeLink || null,
       projectName: ol.projectName,
       url: ol.url,
       siteLiveDate: ol.siteLiveDate,
       csm: ol.csm,
       planType: ol.planType,
+      actualPlanType: ol.actualPlanType || '',
+      locationId: ol.locationId || '',
       addOns: '',
       plannedTTV: '', actualTTV: '',
       overall: 0, seoScore: 0, seoLink: null,
@@ -5493,11 +5496,14 @@ function collectOrderLiveSites() {
       seen[r.wrikeId] = true;
       sites.push({
         wrikeId: r.wrikeId,
+        wrikeLink: r.wrikeLink || '',
         projectName: r.propertyName || r.brandName || '',
         url: r.liveDomain || '',
         siteLiveDate: r.siteLiveDate || '',
         csm: r.csm || '',
         planType: r.planType || '',
+        actualPlanType: r.actualPlanType || '',
+        locationId: r.locationId || '',
         testLink: r.testLink || ''
       });
     });
