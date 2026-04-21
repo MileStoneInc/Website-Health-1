@@ -1494,11 +1494,13 @@ let DB = {};
 var CL = {};
 var HEALTH_EDITS = {};
 
-async function loadDB() {
+async function loadDB(opts) {
+  opts = opts || {};
   try {
-    var resp = await fetch("/api/sites");
+    var resp = await fetch("/api/sites", { cache: "no-store" });
     if (!resp.ok) throw new Error("API error " + resp.status);
     DB = await resp.json();
+    HEALTH_EDITS = {};
     Object.keys(DB).forEach(function(month) {
       (DB[month]||[]).forEach(function(r) {
         if (r.clData && r.wrikeId) {
@@ -1512,12 +1514,24 @@ async function loadDB() {
   } catch(e) {
     console.error("Failed to load sites from API:", e);
   }
-  renderSplashStats();
-  buildMonthButtons();
-  renderPage2();
-  var hf = document.getElementById("healthFrame");
-  if (hf) {
-    hf.addEventListener("load", function() { pushHealthEditsToIframe(); });
+  if (!opts.silent) {
+    renderSplashStats();
+    buildMonthButtons();
+    renderPage2();
+  }
+  pushHealthEditsToIframe();
+  if (!window._healthFrameLoadHooked) {
+    var hf = document.getElementById("healthFrame");
+    if (hf) {
+      hf.addEventListener("load", function() { pushHealthEditsToIframe(); });
+      window._healthFrameLoadHooked = true;
+    }
+  }
+  if (!window._dbPollTimer) {
+    window._dbPollTimer = setInterval(function() {
+      if (document.hidden) return;
+      loadDB({ silent: true }).catch(function(){});
+    }, 15000);
   }
 }
 
@@ -4497,11 +4511,22 @@ function submitAddWebsite(e) {
     parent.addWebsiteFromIframe(site, function(ok) {
       if (ok) {
         try {
-          SITES.push(site);
+          var dupIdx = -1;
+          for (var i = 0; i &lt; SITES.length; i++) {
+            if (SITES[i].wrikeId &amp;&amp; site.wrikeId &amp;&amp; SITES[i].wrikeId === site.wrikeId) { dupIdx = i; break; }
+          }
+          if (dupIdx === -1) SITES.push(site);
+          var newIdx = dupIdx === -1 ? SITES.length - 1 : dupIdx;
           if (typeof buildMonthsList === 'function') { MONTHS_LIST = buildMonthsList(); }
+          var d = new Date(site.siteLiveDate);
+          if (!isNaN(d.getTime())) {
+            activeMonthFilter = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+          }
+          var search = document.getElementById('sidebarSearch');
+          if (search) search.value = '';
           if (typeof buildMonthFilters === 'function') { buildMonthFilters(); }
           renderSidebar();
-          selectSite(SITES.length - 1);
+          selectSite(newIdx);
         } catch(err) { console.error('post-add render failed:', err); }
       } else {
         alert(&quot;Failed to save website. Please try again.&quot;);
@@ -5414,6 +5439,7 @@ function saveHealthEdit(wrikeId, data) {
   }).then(function(resp) {
     if (!resp.ok) throw new Error("Save failed " + resp.status);
     showToast("Health data saved", "success");
+    return loadDB({ silent: true });
   }).catch(function(err) {
     console.error("saveHealthEdit error:", err);
     showToast("Failed to save health data", "error");
