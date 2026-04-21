@@ -3744,7 +3744,7 @@ function renderDashboard(s) {
         <svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;#93c5fd&quot; stroke-width=&quot;2&quot;><path d=&quot;M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6&quot;/><polyline points=&quot;15 3 21 3 21 9&quot;/><line x1=&quot;10&quot; y1=&quot;14&quot; x2=&quot;21&quot; y2=&quot;3&quot;/></svg>
       </div>
       <div class=&quot;site-banner-meta&quot;>
-        <span class=&quot;site-banner-chip&quot;>🔗 Live URL: <strong>${s.url ? `<a href=&quot;${s.url}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;color:inherit;text-decoration:underline;&quot;>${s.url.replace(/^https?:\\/\\/(www\\.)?/,'').replace(/\\/$/,'')}</a>` : '—'}</strong></span>
+        <span class=&quot;site-banner-chip&quot;>🔗 Live URL: <strong>${s.url ? `<a href=&quot;${s.url}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;color:inherit;text-decoration:underline;&quot;>${s.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')}</a>` : '—'}</strong></span>
         <span class=&quot;site-banner-chip&quot;># Wrike ID: <strong>${s.wrikeId ? `<a href=&quot;${s.wrikeLink || ('https://www.wrike.com/open.htm?id=' + encodeURIComponent(s.wrikeId))}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;color:inherit;text-decoration:underline;&quot;>${s.wrikeId}</a>` : '—'}</strong></span>
         <span class=&quot;site-banner-chip&quot;>📍 Location ID: <strong>${s.locationId || '—'}</strong></span>
         <span class=&quot;site-banner-chip&quot;>📅 Site Live Date: <strong>${s.siteLiveDate ? fmtDateLocal(s.siteLiveDate) : '—'}</strong></span>
