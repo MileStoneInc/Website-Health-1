@@ -4999,11 +4999,21 @@ function renderPreProd(r) {
   document.getElementById('ppDomain').innerHTML =
     (domain ? '<a href="' + domain + '" target="_blank">' + domain + '</a><span class="ext-icon">↗</span>' : '<span>No domain</span>');
 
+  var wrikeHtml = '—';
+  if (r.wrikeId) {
+    var wrikeUrl = r.wrikeLink || ('https://www.wrike.com/open.htm?id=' + encodeURIComponent(r.wrikeId));
+    wrikeHtml = '<a href="' + wrikeUrl + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">' + r.wrikeId + '</a>';
+  }
+  var liveUrlHtml = domain
+    ? '<a href="' + domain + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">' + shortDomain + '</a>'
+    : '—';
   document.getElementById('ppMeta').innerHTML =
-    '<span class="pp-meta-item"><span class="pp-meta-icon">#</span> Outlet ID: <strong>' + (r.mainCustId || '—') + '</strong></span>' +
+    '<span class="pp-meta-item"><span class="pp-meta-icon">🔗</span> Live URL: <strong>' + liveUrlHtml + '</strong></span>' +
+    '<span class="pp-meta-item"><span class="pp-meta-icon">#</span> Wrike ID: <strong>' + wrikeHtml + '</strong></span>' +
     '<span class="pp-meta-item"><span class="pp-meta-icon">📍</span> Location ID: <strong>' + (r.locationId || '—') + '</strong></span>' +
-    '<span class="pp-meta-item"><span class="pp-meta-icon">🏨</span> MARSHA: <strong>' + (r.actualPlanType || '—') + '</strong></span>' +
-    '<span class="pp-meta-item"><span class="pp-meta-icon">🌐</span> Language: <strong>English</strong></span>';
+    '<span class="pp-meta-item"><span class="pp-meta-icon">📅</span> Site Live Date: <strong>' + (r.siteLiveDate || '—') + '</strong></span>' +
+    '<span class="pp-meta-item"><span class="pp-meta-icon">📋</span> Actual Plan Type: <strong>' + (r.actualPlanType || '—') + '</strong></span>' +
+    '<span class="pp-meta-item"><span class="pp-meta-icon">👤</span> CSM: <strong>' + (r.csm || '—') + '</strong></span>';
 
   var seoHealth = r.seoHealth != null ? r.seoHealth : null;
   var cdnHealth = r.cdnHealth != null ? r.cdnHealth : null;
