@@ -1354,12 +1354,12 @@ if(sessionStorage.getItem('dxpt_admin')==='1' && sessionStorage.getItem('dxpt_em
             <th>Site Live Date</th>
             <th>Week</th>
             <th>Main Cust ID</th>
+            <th>Sales Order</th>
+            <th style="min-width:200px">Purchased Services / Features</th>
             <th>Wrike ID</th>
             <th>Location ID</th>
             <th>Test Link</th>
             <th>Live Domain</th>
-            <th>Sales Order</th>
-            <th style="min-width:200px">Purchased Services / Features</th>
             <th>View Details</th>
             <th>QA Report</th>
             <th style="min-width:280px">Sign-Off Status</th>
@@ -1394,12 +1394,12 @@ if(sessionStorage.getItem('dxpt_admin')==='1' && sessionStorage.getItem('dxpt_em
             <tr>
               <th onclick="sortTable(0)">Site Live Date<span class="sort-icon">↕</span></th>
               <th onclick="sortTable(1)">Main Cust ID<span class="sort-icon">↕</span></th>
-              <th onclick="sortTable(2)">Wrike ID<span class="sort-icon">↕</span></th>
-              <th onclick="sortTable(3)">Location ID<span class="sort-icon">↕</span></th>
-              <th onclick="sortTable(4)">Test Link<span class="sort-icon">↕</span></th>
-              <th onclick="sortTable(5)">Live Domain<span class="sort-icon">↕</span></th>
               <th>Sales Order</th>
               <th style="min-width:200px">Purchased Services / Features</th>
+              <th onclick="sortTable(4)">Wrike ID<span class="sort-icon">↕</span></th>
+              <th onclick="sortTable(5)">Location ID<span class="sort-icon">↕</span></th>
+              <th onclick="sortTable(6)">Test Link<span class="sort-icon">↕</span></th>
+              <th onclick="sortTable(7)">Live Domain<span class="sort-icon">↕</span></th>
               <th>View Details</th>
               <th>QA Report</th>
               <th style="min-width:280px">Sign-Off Status</th>
@@ -1861,12 +1861,12 @@ function renderUpcoming() {
       '<td>' + (fmtDate(r.siteLiveDate) || '—') + '</td>' +
       '<td style="font-size:.72rem;white-space:nowrap;">' + (r.siteLiveWeek || '—') + '</td>' +
       '<td>' + (r.mainCustId || '—') + '</td>' +
+      '<td>' + salesOrderCellHtml(r) + '</td>' +
+      '<td style="font-size:.72rem;line-height:1.35;max-width:240px;white-space:normal;">' + (r.purchasedServices || r.features || '—') + '</td>' +
       '<td style="font-family:monospace;font-size:.75rem">' + (r.wrikeId || '—') + '</td>' +
       '<td>' + (r.locationId || '—') + '</td>' +
       '<td class="td-link">' + (r.testLink ? '<a href="' + r.testLink + '" target="_blank" title="' + r.testLink + '">🔗 Test</a>' : '—') + '</td>' +
       '<td class="td-link">' + (r.liveDomain ? '<a href="' + r.liveDomain + '" target="_blank" title="' + r.liveDomain + '">' + r.liveDomain.replace(/^https?:\/\//, '').replace(/\/$/, '').substring(0, 30) + '</a>' : '—') + '</td>' +
-      '<td>' + salesOrderCellHtml(r) + '</td>' +
-      '<td style="font-size:.72rem;line-height:1.35;max-width:240px;white-space:normal;">' + (r.purchasedServices || r.features || '—') + '</td>' +
       '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
       '<td><button class="btn-sm btn-qa" onclick="openPreProd(' + ri + ')">📊 QA Report</button></td>' +
       '<td><span style="cursor:pointer" onclick="openSignOff(' + ri + ')" title="Click to view & update sign-off status">' + signOffBadgeHtml(r) + '</span></td>' +
@@ -1964,7 +1964,8 @@ function getFiltered() {
     .some(v => (v||'').toLowerCase().includes(q))
   );
   if (sortCol >= 0) {
-    const keys = ['siteLiveDate','mainCustId','wrikeId','locationId','testLink','liveDomain'];
+    const keys = ['siteLiveDate','mainCustId',null,null,'wrikeId','locationId','testLink','liveDomain'];
+    if (!keys[sortCol]) return rows;
     rows = [...rows].sort((a,b) => {
       const va = (a[keys[sortCol]]||'').toLowerCase();
       const vb = (b[keys[sortCol]]||'').toLowerCase();
@@ -1997,12 +1998,12 @@ function renderTable() {
     return `<tr>
       <td>${fmtDate(r.siteLiveDate)||'—'}</td>
       <td>${r.mainCustId||'—'}</td>
+      <td>${salesOrderCellHtml(r)}</td>
+      <td style="font-size:.72rem;line-height:1.35;max-width:240px;white-space:normal;">${r.purchasedServices || r.features || '—'}</td>
       <td style="font-family:monospace;font-size:.75rem">${r.wrikeId||'—'}</td>
       <td>${r.locationId||'—'}</td>
       <td class="td-link">${r.testLink ? `<a href="${r.testLink}" target="_blank" title="${r.testLink}">🔗 Test</a>` : '—'}</td>
       <td class="td-link">${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank" title="${r.liveDomain}">${r.liveDomain.replace(/^https?:\/\//,'').replace(/\/$/,'').substring(0,30)}${r.liveDomain.length>35?'…':''}</a>` : '—'}</td>
-      <td>${salesOrderCellHtml(r)}</td>
-      <td style="font-size:.72rem;line-height:1.35;max-width:240px;white-space:normal;">${r.purchasedServices || r.features || '—'}</td>
       <td><button class="btn-sm btn-view" onclick="openDetail(${ri})">View More</button></td>
       <td><button class="btn-sm btn-qa" onclick="openPreProd(${ri})">📊 QA Report</button></td>
       <td><span style="cursor:pointer" onclick="openSignOff(${ri})" title="Click to view & update sign-off status">${signOffBadgeHtml(r)}</span></td>
