@@ -1358,6 +1358,8 @@ if(sessionStorage.getItem('dxpt_admin')==='1' && sessionStorage.getItem('dxpt_em
             <th>Location ID</th>
             <th>Test Link</th>
             <th>Live Domain</th>
+            <th>Sales Order</th>
+            <th style="min-width:200px">Purchased Services / Features</th>
             <th>View Details</th>
             <th>QA Report</th>
             <th style="min-width:280px">Sign-Off Status</th>
@@ -1396,6 +1398,8 @@ if(sessionStorage.getItem('dxpt_admin')==='1' && sessionStorage.getItem('dxpt_em
               <th onclick="sortTable(3)">Location ID<span class="sort-icon">↕</span></th>
               <th onclick="sortTable(4)">Test Link<span class="sort-icon">↕</span></th>
               <th onclick="sortTable(5)">Live Domain<span class="sort-icon">↕</span></th>
+              <th>Sales Order</th>
+              <th style="min-width:200px">Purchased Services / Features</th>
               <th>View Details</th>
               <th>QA Report</th>
               <th style="min-width:280px">Sign-Off Status</th>
@@ -1633,6 +1637,39 @@ function editSite(idx) {
     document.getElementById('ns_experience').value = r.seoCategories.Experience != null ? r.seoCategories.Experience : '';
   }
   document.getElementById('ns_funcHealthReport').value = r.qaChecklistUrl || '';
+  document.getElementById('ns_purchasedServices').value = r.purchasedServices || '';
+  document.getElementById('ns_salesOrderUrl').value = r.salesOrderUrl || '';
+  _nsSalesOrderB64 = r.salesOrderFile || '';
+  _nsSalesOrderName = r.salesOrderFileName || '';
+  var prev = document.getElementById('ns_salesOrderPreview');
+  if (_nsSalesOrderB64) {
+    document.getElementById('ns_salesOrderFileName').textContent = _nsSalesOrderName || 'Uploaded';
+    prev.style.display = 'flex';
+  } else {
+    prev.style.display = 'none';
+  }
+  document.getElementById('ns_salesOrderFile').value = '';
+}
+
+var _nsSalesOrderB64 = '';
+var _nsSalesOrderName = '';
+function nsHandleSalesOrderFile(input) {
+  if (!input.files || !input.files[0]) return;
+  var f = input.files[0];
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    _nsSalesOrderB64 = e.target.result;
+    _nsSalesOrderName = f.name;
+    document.getElementById('ns_salesOrderFileName').textContent = f.name;
+    document.getElementById('ns_salesOrderPreview').style.display = 'flex';
+  };
+  reader.readAsDataURL(f);
+}
+function nsClearSalesOrderFile() {
+  _nsSalesOrderB64 = '';
+  _nsSalesOrderName = '';
+  document.getElementById('ns_salesOrderFile').value = '';
+  document.getElementById('ns_salesOrderPreview').style.display = 'none';
 }
 
 function deleteSite(idx) {
@@ -1828,12 +1865,27 @@ function renderUpcoming() {
       '<td>' + (r.locationId || '—') + '</td>' +
       '<td class="td-link">' + (r.testLink ? '<a href="' + r.testLink + '" target="_blank" title="' + r.testLink + '">🔗 Test</a>' : '—') + '</td>' +
       '<td class="td-link">' + (r.liveDomain ? '<a href="' + r.liveDomain + '" target="_blank" title="' + r.liveDomain + '">' + r.liveDomain.replace(/^https?:\/\//, '').replace(/\/$/, '').substring(0, 30) + '</a>' : '—') + '</td>' +
+      '<td>' + salesOrderCellHtml(r) + '</td>' +
+      '<td style="font-size:.72rem;line-height:1.35;max-width:240px;white-space:normal;">' + (r.purchasedServices || r.features || '—') + '</td>' +
       '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
       '<td><button class="btn-sm btn-qa" onclick="openPreProd(' + ri + ')">📊 QA Report</button></td>' +
       '<td><span style="cursor:pointer" onclick="openSignOff(' + ri + ')" title="Click to view & update sign-off status">' + signOffBadgeHtml(r) + '</span></td>' +
       '<td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(' + ri + ')">✏️ Edit</button><button class="btn-del" onclick="deleteSite(' + ri + ')">🗑 Delete</button></div></td>' +
       '</tr>';
   }).join('');
+}
+
+function salesOrderCellHtml(r) {
+  var url = r.salesOrderUrl || '';
+  var file = r.salesOrderFile || '';
+  var name = r.salesOrderFileName || 'Sales Order';
+  if (url) {
+    return '<a href="' + url + '" target="_blank" rel="noopener" class="td-link" style="color:#0e4d6e;font-weight:600;font-size:.72rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><span>📎</span><span>View</span></a>';
+  }
+  if (file) {
+    return '<a href="' + file + '" download="' + name.replace(/"/g,'&quot;') + '" class="td-link" style="color:#0e4d6e;font-weight:600;font-size:.72rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="' + name.replace(/"/g,'&quot;') + '"><span>📎</span><span>Download</span></a>';
+  }
+  return '—';
 }
 
 function parseWeekStart(w) {
@@ -1949,6 +2001,8 @@ function renderTable() {
       <td>${r.locationId||'—'}</td>
       <td class="td-link">${r.testLink ? `<a href="${r.testLink}" target="_blank" title="${r.testLink}">🔗 Test</a>` : '—'}</td>
       <td class="td-link">${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank" title="${r.liveDomain}">${r.liveDomain.replace(/^https?:\/\//,'').replace(/\/$/,'').substring(0,30)}${r.liveDomain.length>35?'…':''}</a>` : '—'}</td>
+      <td>${salesOrderCellHtml(r)}</td>
+      <td style="font-size:.72rem;line-height:1.35;max-width:240px;white-space:normal;">${r.purchasedServices || r.features || '—'}</td>
       <td><button class="btn-sm btn-view" onclick="openDetail(${ri})">View More</button></td>
       <td><button class="btn-sm btn-qa" onclick="openPreProd(${ri})">📊 QA Report</button></td>
       <td><span style="cursor:pointer" onclick="openSignOff(${ri})" title="Click to view & update sign-off status">${signOffBadgeHtml(r)}</span></td>
@@ -5545,6 +5599,16 @@ function pushHealthEditsToIframe() {
 
         <div class="form-section-title">Configuration</div>
         <div class="form-group full-width"><label>Add-ons / Features</label><input type="text" id="ns_features" placeholder="e.g. ADA + Blog + Content Studio"></div>
+        <div class="form-group full-width"><label>Purchased Services / Features</label><input type="text" id="ns_purchasedServices" placeholder="e.g. SEO + ADA + Content Studio + Reviews"></div>
+        <div class="form-group full-width"><label>Sales Order URL</label><input type="url" id="ns_salesOrderUrl" placeholder="https://..."></div>
+        <div class="form-group full-width">
+          <label>Sales Order Attachment</label>
+          <div id="ns_salesOrderPreview" style="display:none;margin-bottom:6px;padding:8px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:.75rem;color:#166534;align-items:center;gap:6px;">
+            <span>📎</span> <span id="ns_salesOrderFileName"></span>
+            <button type="button" onclick="nsClearSalesOrderFile()" style="margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;">✕</button>
+          </div>
+          <input type="file" id="ns_salesOrderFile" accept=".pdf,.xlsx,.xls,.csv,.doc,.docx,image/*" style="font-size:.8rem;" onchange="nsHandleSalesOrderFile(this)">
+        </div>
         <div class="form-group"><label>Website Type</label><select id="ns_websiteType"><option value="">Select...</option><option>Revamp</option><option>New</option><option>Milestone Revamp</option><option>Redesign</option></select></div>
         <div class="form-group"><label>Server</label><input type="text" id="ns_server" placeholder="e.g. POD 21"></div>
         <div class="form-group"><label>Actual Plan Type</label><input type="text" id="ns_actualPlanType" placeholder="e.g. Web Push"></div>
@@ -5587,6 +5651,10 @@ function pushHealthEditsToIframe() {
 function openAddSiteModal() {
   editingIdx = -1;
   document.getElementById('addSiteForm').reset();
+  _nsSalesOrderB64 = '';
+  _nsSalesOrderName = '';
+  var soPrev = document.getElementById('ns_salesOrderPreview');
+  if (soPrev) soPrev.style.display = 'none';
   document.querySelector('.add-site-modal-header h2').textContent = 'Add New Order Live';
   document.querySelector('.btn-submit-site').textContent = 'Add Order Live';
   document.getElementById('addSiteOverlay').classList.add('open');
@@ -5627,6 +5695,10 @@ function submitNewSite(e) {
     liveDomain: v('ns_liveDomain'),
     server: v('ns_server'),
     features: v('ns_features'),
+    purchasedServices: v('ns_purchasedServices'),
+    salesOrderUrl: v('ns_salesOrderUrl'),
+    salesOrderFile: _nsSalesOrderB64 || '',
+    salesOrderFileName: _nsSalesOrderName || '',
     websiteType: v('ns_websiteType'),
     brandName: brandName,
     actualPlanType: v('ns_actualPlanType'),
