@@ -1286,7 +1286,8 @@ if(sessionStorage.getItem('dxpt_admin')==='1' && sessionStorage.getItem('dxpt_em
     Full Order Live
   </div>
   <button class="nav-btn active" id="nav1" onclick="showPage(1)">Dashboard</button>
-  <button class="nav-btn" id="nav2" onclick="showPage(2)">Order Live</button>
+  <button class="nav-btn" id="nav2" onclick="showOrderLive()">Order Live</button>
+  <button class="nav-btn" id="nav6" onclick="showWebsiteLaunched()">🌐 Website Launched</button>
   <button class="nav-btn" id="nav4" onclick="showPage(4)">🚀 Website Health</button>
   <button class="nav-btn" id="nav5" onclick="showPage(5)" style="display:none">📋 Functional Report</button>
 </nav>
@@ -1323,8 +1324,8 @@ if(sessionStorage.getItem('dxpt_admin')==='1' && sessionStorage.getItem('dxpt_em
 <div id="page2" class="page">
   <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
     <div>
-      <h1>Order Live Dashboard</h1>
-      <p>Site Live Sign Off · SharePoint Excel Data</p>
+      <h1 id="page2Title">Order Live Dashboard</h1>
+      <p id="page2Sub">Site Live Sign Off · SharePoint Excel Data</p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn-add-site admin-only" onclick="openAddSiteModal()">+ Add New Order Live</button>
@@ -1567,6 +1568,33 @@ let activeMonth = (function(){ var d=new Date(); var m=['Jan','Feb','Mar','Apr',
 let activeWeek  = 'all';
 let sortCol     = -1;
 let sortDir     = 1;
+let launchedFilter = false;
+const LAUNCHED_CUTOFF = new Date(2026, 5, 27, 23, 59, 59);
+function passesLaunchedFilter(r) {
+  if (!launchedFilter) return true;
+  var d = parseDateVal(r.siteLiveDate);
+  return d && !isNaN(d) && d <= LAUNCHED_CUTOFF;
+}
+function showOrderLive() {
+  launchedFilter = false;
+  document.getElementById('page2Title').textContent = 'Order Live Dashboard';
+  document.getElementById('page2Sub').textContent = 'Site Live Sign Off · SharePoint Excel Data';
+  showPage(2);
+  setTimeout(function() {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    var nv = document.getElementById('nav2'); if (nv) nv.classList.add('active');
+  }, 0);
+}
+function showWebsiteLaunched() {
+  launchedFilter = true;
+  document.getElementById('page2Title').textContent = 'Website Launched';
+  document.getElementById('page2Sub').textContent = 'Sites with launch date on or before June 27, 2026';
+  showPage(2);
+  setTimeout(function() {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    var nv = document.getElementById('nav6'); if (nv) nv.classList.add('active');
+  }, 0);
+}
 let activeRowForReport = null;
 let editingIdx = -1;
 
@@ -1763,7 +1791,8 @@ function buildMonthButtons() {
   var allMonths = ['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
   var dbKeys = Object.keys(DB);
   allMonths.forEach(function(m) {
-    var hasData = dbKeys.indexOf(m) !== -1 && DB[m] && DB[m].length > 0;
+    var monthRows = (dbKeys.indexOf(m) !== -1 && DB[m]) ? DB[m] : [];
+    var hasData = monthRows.filter(passesLaunchedFilter).length > 0;
     var btn = document.createElement('button');
     btn.className = 'month-btn' + (m === activeMonth ? ' active' : '');
     btn.textContent = m;
@@ -1786,6 +1815,15 @@ function selectMonth(month, btn) {
 }
 
 function renderPage2() {
+  if (launchedFilter) {
+    var monthRows = (DB[activeMonth] || []).filter(passesLaunchedFilter);
+    if (!monthRows.length) {
+      var allMonths = ['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026'];
+      var firstWithData = allMonths.find(function(m) { return (DB[m] || []).filter(passesLaunchedFilter).length > 0; });
+      if (firstWithData) { activeMonth = firstWithData; activeWeek = 'all'; }
+    }
+  }
+  buildMonthButtons();
   renderUpcoming();
   renderSidebar();
   renderTable();
@@ -1800,7 +1838,7 @@ function isCurrentMonth(month) {
 
 function renderUpcoming() {
   var section = document.getElementById('upcomingSection');
-  if (!isCurrentMonth(activeMonth) || activeWeek !== 'all') {
+  if (launchedFilter || !isCurrentMonth(activeMonth) || activeWeek !== 'all') {
     section.style.display = 'none';
     return;
   }
@@ -1860,7 +1898,7 @@ function parseWeekStart(w) {
 }
 
 function renderSidebar() {
-  const rows  = DB[activeMonth] || [];
+  const rows  = (DB[activeMonth] || []).filter(passesLaunchedFilter);
   const weeks = [...new Set(rows.map(r => r.siteLiveWeek))];
   weeks.sort(function(a,b){ return parseWeekStart(b) - parseWeekStart(a); });
   const list  = document.getElementById('weekList');
@@ -1914,7 +1952,7 @@ function getUpcomingWeeks() {
 }
 
 function getFiltered() {
-  let rows = DB[activeMonth] || [];
+  let rows = (DB[activeMonth] || []).filter(passesLaunchedFilter);
   if (activeWeek === 'upcoming') {
     var range = getUpcomingWeeks();
     rows = rows.filter(function(r) {
