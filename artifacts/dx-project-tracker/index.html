@@ -3717,9 +3717,10 @@ function scoreClass(v, target=80) {
 function buildMonthsList() {
   var seen = {};
   var list = [];
+  var APR_2026_START = new Date(2026, 3, 1);
   SITES.forEach(function(s) {
     var d = new Date(s.siteLiveDate);
-    if (isNaN(d.getTime())) return;
+    if (isNaN(d.getTime()) || d < APR_2026_START) return;
     var key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
     var label = d.toLocaleString('en-US',{month:'short',year:'numeric'});
     if (!seen[key]) { seen[key]=true; list.push({key:key,label:label}); }
@@ -3763,14 +3764,16 @@ function renderSidebar(filter) {
     var tb = isNaN(db.getTime()) ? 0 : db.getTime();
     return tb - ta;
   });
+  var APR_2026_START = new Date(2026, 3, 1);
   list.innerHTML = indices.map(function(i) {
     var s = SITES[i];
     if (!(s.url || '').trim()) return '';
+    var siteDate = new Date(s.siteLiveDate);
+    if (isNaN(siteDate.getTime()) || siteDate < APR_2026_START) return '';
     const match = !q || s.projectName.toLowerCase().includes(q) || (s.url||'').toLowerCase().includes(q);
     if (!match) return '';
     if (activeMonthFilter !== 'all') {
-      var d = new Date(s.siteLiveDate);
-      var key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+      var key = siteDate.getFullYear() + '-' + String(siteDate.getMonth()+1).padStart(2,'0');
       if (key !== activeMonthFilter) return '';
     }
     count++;
@@ -4362,9 +4365,10 @@ function syncOrderLiveSites(orderLiveSites) {
 function buildMonthsList() {
   var seen = {};
   var list = [];
+  var APR_2026_START = new Date(2026, 3, 1);
   SITES.forEach(function(s) {
     var d = new Date(s.siteLiveDate);
-    if (isNaN(d.getTime())) return;
+    if (isNaN(d.getTime()) || d < APR_2026_START) return;
     var key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
     var label = d.toLocaleString('en-US',{month:'short',year:'numeric'});
     if (!seen[key]) { seen[key]=true; list.push({key:key,label:label}); }
