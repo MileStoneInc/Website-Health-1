@@ -4047,10 +4047,10 @@ function _renderPdfIntoContainer(b64,container){try{var iframe=document.createEl
 
 function _openPdfModal(modalId,titleId,subId,dlId,cntId,title,label,b64){var modal=document.getElementById(modalId);document.getElementById(titleId).textContent=title;document.getElementById(subId).textContent=label;var dl=document.getElementById(dlId);var cnt=document.getElementById(cntId);if(!b64){cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;font-size:.88rem;padding:60px 20px;text-align:center;&apos;&gt;No report PDF available.&lt;/div&gt;&quot;;dl.style.display=&quot;none&quot;;modal.style.display=&quot;flex&quot;;return;}dl.href=b64;dl.download=(label||&quot;report&quot;).replace(/[^a-z0-9\-]/gi,&quot;_&quot;)+&quot;.pdf&quot;;dl.style.display=&quot;&quot;;modal.style.display=&quot;flex&quot;;cnt.innerHTML=&quot;&lt;div style=&apos;color:#64748b;padding:40px;text-align:center;&apos;&gt;Rendering PDF&hellip;&lt;/div&gt;&quot;;_ensurePdfJs(function(){_renderPdfIntoContainer(b64,cnt);});}
 
-function openCdnReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openCdnReportByName){parent.openCdnReportByName(n);}else{_openPdfModal(&quot;cdnModal&quot;,&quot;cdnModalTitle&quot;,&quot;cdnModalSub&quot;,&quot;cdnDlLink&quot;,&quot;cdnPdfContainer&quot;,n+&quot; &#8212; CDN Report&quot;,CDN_LABELS[n]||&quot;&quot;,CDN_PDFS[n]||null);}}
+function openCdnReport(idx){var s=SITES[idx];var n=s?s.projectName:&quot;&quot;;var wid=s?(s.wrikeId||null):null;var f=s?(s.cdnReportFile||null):null;if(parent&amp;&amp;parent.openCdnReportByName){parent.openCdnReportByName(n,wid,f);}else{_openPdfModal(&quot;cdnModal&quot;,&quot;cdnModalTitle&quot;,&quot;cdnModalSub&quot;,&quot;cdnDlLink&quot;,&quot;cdnPdfContainer&quot;,n+&quot; &#8212; CDN Report&quot;,CDN_LABELS[n]||&quot;&quot;,f||CDN_PDFS[n]||null);}}
 function openTechnicalReport(idx){var s=SITES[idx];if(!s)return;var n=s.projectName||&quot;&quot;;var u=(s.technicalLink&amp;&amp;s.technicalLink!==true)?s.technicalLink:&quot;&quot;;var img=s.technicalImg||null;var nm=s.technicalImgName||null;if(!u&amp;&amp;!img)return;if(parent&amp;&amp;parent.openTechnicalReportByName){parent.openTechnicalReportByName(n,u,img,nm);}else if(img){window.open(img,&quot;_blank&quot;,&quot;noopener&quot;);}else{window.open(u,&quot;_blank&quot;,&quot;noopener&quot;);}}
 function closeCdnModal(){document.getElementById(&quot;cdnModal&quot;).style.display=&quot;none&quot;;}
-function openAdaReport(idx){var n=SITES[idx]?SITES[idx].projectName:&quot;&quot;;if(parent&amp;&amp;parent.openAdaReportByName){parent.openAdaReportByName(n);}else{_openPdfModal(&quot;adaModal&quot;,&quot;adaModalTitle&quot;,&quot;adaModalSub&quot;,&quot;adaDlLink&quot;,&quot;adaPdfContainer&quot;,n+&quot; &#8212; Accessibility Report&quot;,ADA_LABELS[n]||&quot;&quot;,ADA_PDFS[n]||null);}}
+function openAdaReport(idx){var s=SITES[idx];var n=s?s.projectName:&quot;&quot;;var wid=s?(s.wrikeId||null):null;var f=s?(s.adaReportFile||null):null;if(parent&amp;&amp;parent.openAdaReportByName){parent.openAdaReportByName(n,wid,f);}else{_openPdfModal(&quot;adaModal&quot;,&quot;adaModalTitle&quot;,&quot;adaModalSub&quot;,&quot;adaDlLink&quot;,&quot;adaPdfContainer&quot;,n+&quot; &#8212; Accessibility Report&quot;,ADA_LABELS[n]||&quot;&quot;,f||ADA_PDFS[n]||null);}}
 function closeAdaModal(){document.getElementById(&quot;adaModal&quot;).style.display=&quot;none&quot;;}
 document.addEventListener(&quot;keydown&quot;,function(e){if(e.key===&quot;Escape&quot;){closeCdnModal();closeAdaModal();}});
 document.getElementById(&quot;cdnModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeCdnModal();});
@@ -5502,12 +5502,14 @@ document.addEventListener("DOMContentLoaded", function(){
   if (m) m.addEventListener("click", function(e){ if(e.target===this) closeTechModalOuter(); });
 });
 
-function openCdnReportByName(name) {
+function openCdnReportByName(name, wrikeId, directFile) {
   var modal = document.getElementById("cdnModalOuter");
   document.getElementById("cdnModalOuterTitle").textContent = name + " — CDN Report";
   var label = (typeof CDN_LABELS !== "undefined" && CDN_LABELS[name]) || "";
   document.getElementById("cdnModalOuterSub").textContent = label;
-  var b64 = (typeof CDN_PDFS !== "undefined" && CDN_PDFS[name]) || null;
+  var b64 = directFile || null;
+  if (!b64 && wrikeId && HEALTH_EDITS[wrikeId] && HEALTH_EDITS[wrikeId].cdnReportFile) b64 = HEALTH_EDITS[wrikeId].cdnReportFile;
+  if (!b64) b64 = (typeof CDN_PDFS !== "undefined" && CDN_PDFS[name]) || null;
   if (!b64) b64 = _findUploadedReport(name, 'cdn');
   var dl = document.getElementById("cdnDlLinkOuter");
   var cnt = document.getElementById("cdnPdfContainerOuter");
@@ -5523,12 +5525,14 @@ function openCdnReportByName(name) {
   modal.style.display = "flex";
 }
 
-function openAdaReportByName(name) {
+function openAdaReportByName(name, wrikeId, directFile) {
   var modal = document.getElementById("adaModalOuter");
   document.getElementById("adaModalOuterTitle").textContent = name + " — Accessibility Report";
   var label = (typeof ADA_LABELS !== "undefined" && ADA_LABELS[name]) || "";
   document.getElementById("adaModalOuterSub").textContent = label;
-  var b64 = (typeof ADA_PDFS !== "undefined" && ADA_PDFS[name]) || null;
+  var b64 = directFile || null;
+  if (!b64 && wrikeId && HEALTH_EDITS[wrikeId] && HEALTH_EDITS[wrikeId].adaReportFile) b64 = HEALTH_EDITS[wrikeId].adaReportFile;
+  if (!b64) b64 = (typeof ADA_PDFS !== "undefined" && ADA_PDFS[name]) || null;
   if (!b64) b64 = _findUploadedReport(name, 'ada');
   var dl = document.getElementById("adaDlLinkOuter");
   var cnt = document.getElementById("adaPdfContainerOuter");
