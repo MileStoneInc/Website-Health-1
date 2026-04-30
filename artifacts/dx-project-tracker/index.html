@@ -1570,15 +1570,24 @@ let sortCol     = -1;
 let sortDir     = 1;
 let launchedFilter = false;
 const LAUNCHED_CUTOFF = new Date(2026, 5, 27, 23, 59, 59);
+function getCurrentWeekStart() {
+  var today = new Date();
+  today.setHours(0,0,0,0);
+  var dow = today.getDay();
+  var ws = new Date(today);
+  ws.setDate(today.getDate() - ((dow + 6) % 7));
+  return ws;
+}
 function passesLaunchedFilter(r) {
-  if (!launchedFilter) return true;
   var d = parseDateVal(r.siteLiveDate);
-  return d && !isNaN(d) && d <= LAUNCHED_CUTOFF;
+  if (!d || isNaN(d)) return !launchedFilter;
+  if (launchedFilter) return d <= LAUNCHED_CUTOFF;
+  return d >= getCurrentWeekStart();
 }
 function showOrderLive() {
   launchedFilter = false;
   document.getElementById('page2Title').textContent = 'Order Live Dashboard';
-  document.getElementById('page2Sub').textContent = 'Site Live Sign Off · SharePoint Excel Data';
+  document.getElementById('page2Sub').textContent = 'Site Live Sign Off · This week onward';
   showPage(2);
   setTimeout(function() {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1815,13 +1824,13 @@ function selectMonth(month, btn) {
 }
 
 function renderPage2() {
-  if (launchedFilter) {
-    var monthRows = (DB[activeMonth] || []).filter(passesLaunchedFilter);
-    if (!monthRows.length) {
-      var allMonths = ['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026'];
-      var firstWithData = allMonths.find(function(m) { return (DB[m] || []).filter(passesLaunchedFilter).length > 0; });
-      if (firstWithData) { activeMonth = firstWithData; activeWeek = 'all'; }
-    }
+  var monthRows = (DB[activeMonth] || []).filter(passesLaunchedFilter);
+  if (!monthRows.length) {
+    var allMonths = launchedFilter
+      ? ['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026']
+      : ['Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
+    var firstWithData = allMonths.find(function(m) { return (DB[m] || []).filter(passesLaunchedFilter).length > 0; });
+    if (firstWithData) { activeMonth = firstWithData; activeWeek = 'all'; }
   }
   buildMonthButtons();
   renderUpcoming();
