@@ -3107,6 +3107,9 @@ body {
   .score-circle-text { font-size: 1.2rem; }
   .seo-bar-label-text { width: 80px; font-size: .75rem; }
 }
+.admin-only{display:none!important}
+body.is-admin .admin-only{display:block!important}
+body.is-admin button.admin-only{display:inline-flex!important}
 </style>
 </head>
 <body>
@@ -3742,6 +3745,7 @@ function renderSidebar(filter) {
   });
   list.innerHTML = indices.map(function(i) {
     var s = SITES[i];
+    if (!(s.url || '').trim()) return '';
     const match = !q || s.projectName.toLowerCase().includes(q) || (s.url||'').toLowerCase().includes(q);
     if (!match) return '';
     if (activeMonthFilter !== 'all') {
@@ -3990,10 +3994,21 @@ function toggleSidebar() {
 }
 
 buildMonthFilters();
+
+// Apply admin status from parent window
+try {
+  if (window.parent && window.parent.sessionStorage &&
+      window.parent.sessionStorage.getItem('dxpt_admin') === '1' &&
+      window.parent.sessionStorage.getItem('dxpt_email') === 'mansi.t@milestoneinternet.com') {
+    document.body.classList.add('is-admin');
+  }
+} catch(e) {}
+
 renderSidebar();
 
-// Auto-select first site
-selectSite(0);
+// Auto-select first site (skipping any without URL)
+var firstWithUrl = SITES.findIndex(function(s){ return (s.url||'').trim(); });
+selectSite(firstWithUrl >= 0 ? firstWithUrl : 0);
 </script>
 
 <div id=&quot;cdnModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;&quot;><div style=&quot;background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:980px;height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;&quot;><div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;&quot;><div><div id=&quot;cdnModalTitle&quot; style=&quot;font-family:DM Sans,sans-serif;font-weight:700;font-size:.95rem;color:#f1f5f9;&quot;></div><div id=&quot;cdnModalSub&quot; style=&quot;font-size:.7rem;color:#64748b;margin-top:2px;&quot;></div></div><div style=&quot;display:flex;gap:8px;align-items:center;&quot;><a id=&quot;cdnDlLink&quot; href=&quot;#&quot; download style=&quot;font-family:DM Sans,sans-serif;font-size:.73rem;font-weight:600;background:rgba(56,189,248,.12);color:#38bdf8;border:1px solid rgba(56,189,248,.25);border-radius:7px;padding:6px 12px;text-decoration:none;display:none;&quot;>&#8595; Download</a><button onclick=&quot;closeCdnModal()&quot; style=&quot;background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;&quot;>&#10005;</button></div></div><div id=&quot;cdnPdfContainer&quot; style=&quot;flex:1;overflow:auto;background:#0d1117;display:flex;flex-direction:column;align-items:center;padding:20px;gap:14px;&quot;></div></div></div>
