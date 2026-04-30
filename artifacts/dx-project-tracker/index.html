@@ -658,6 +658,14 @@ tr:hover td{background:rgba(2,132,199,.04)}
   box-shadow:0 2px 8px rgba(8,145,178,.25);transition:all .2s;
 }
 .btn-add-site:hover{background:linear-gradient(135deg,#0e7490,#155e75);box-shadow:0 4px 16px rgba(8,145,178,.35);transform:translateY(-1px)}
+.btn-launched-toggle{
+  background:#fff;color:#0e4d6e;border:1px solid #cbd5e1;border-radius:8px;
+  padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap;
+}
+.btn-launched-toggle:hover{background:#f0f9ff;border-color:#0e4d6e}
+.btn-launched-toggle.active{background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;border-color:#0e4d6e}
+.btn-launched-toggle.active:hover{filter:brightness(1.08)}
 
 .add-site-overlay{
   display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);
@@ -1319,7 +1327,6 @@ if(sessionStorage.getItem('dxpt_admin')==='1' && sessionStorage.getItem('dxpt_em
   </div>
   <button class="nav-btn active" id="nav1" onclick="showPage(1)">Dashboard</button>
   <button class="nav-btn" id="nav2" onclick="showOrderLive()">Order Live</button>
-  <button class="nav-btn" id="nav6" onclick="showWebsiteLaunched()">🌐 Website Launched</button>
   <button class="nav-btn" id="nav4" onclick="showPage(4)">🚀 Website Health</button>
   <button class="nav-btn" id="nav5" onclick="showPage(5)" style="display:none">📋 Functional Report</button>
 </nav>
@@ -1419,6 +1426,7 @@ if(sessionStorage.getItem('dxpt_admin')==='1' && sessionStorage.getItem('dxpt_em
       <div class="table-toolbar">
         <div class="table-section-label">📋 All Sites — Full List</div>
         <input class="search-box" id="searchBox" placeholder="Search domain, brand, CSM, Wrike ID…" oninput="renderTable()"/>
+        <button class="btn-launched-toggle" id="launchedToggleBtn" onclick="toggleLaunchedFromToolbar()" title="Toggle between upcoming Order Live and already-launched websites">🌐 Website Launched</button>
         <span class="row-count" id="rowCount"></span>
       </div>
       <div class="table-wrap">
@@ -1633,8 +1641,15 @@ function showWebsiteLaunched() {
   showPage(2);
   setTimeout(function() {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    var nv = document.getElementById('nav6'); if (nv) nv.classList.add('active');
+    var nv2 = document.getElementById('nav2'); if (nv2) nv2.classList.add('active');
   }, 0);
+}
+function toggleLaunchedFromToolbar() {
+  if (launchedFilter) {
+    showOrderLive();
+  } else {
+    showWebsiteLaunched();
+  }
 }
 let activeRowForReport = null;
 let editingIdx = -1;
@@ -1829,8 +1844,13 @@ function buildMonthButtons() {
   var label = bar.querySelector('label');
   bar.innerHTML = '';
   if (label) bar.appendChild(label);
-  var allMonths = ['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
+  var allMonths = launchedFilter
+    ? ['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026']
+    : ['Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
   var dbKeys = Object.keys(DB);
+  // Reflect launched-filter state on the toolbar toggle button
+  var ltBtn = document.getElementById('launchedToggleBtn');
+  if (ltBtn) ltBtn.classList.toggle('active', launchedFilter);
   allMonths.forEach(function(m) {
     var monthRows = (dbKeys.indexOf(m) !== -1 && DB[m]) ? DB[m] : [];
     var hasData = monthRows.filter(passesLaunchedFilter).length > 0;
