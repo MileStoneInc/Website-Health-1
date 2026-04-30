@@ -5407,8 +5407,10 @@ function _findUploadedReport(name, type) {
       }
       if (rec) break;
     }
-    var pName = rec ? (rec.propertyName || rec.brandName || '') : '';
-    if (pName === name || (rec && rec.liveDomain && rec.liveDomain.indexOf(name) !== -1)) {
+    if (!rec || !name) continue;
+    var pName = rec.propertyName || '';
+    var bName = rec.brandName || '';
+    if (pName === name || bName === name) {
       if (type === 'cdn' && e.cdnReportFile) return e.cdnReportFile;
       if (type === 'ada' && e.adaReportFile) return e.adaReportFile;
       if (type === 'func' && e.funcReportFile) return e.funcReportFile;
