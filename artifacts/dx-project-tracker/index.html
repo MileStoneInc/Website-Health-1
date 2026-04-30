@@ -719,8 +719,18 @@ body.is-admin button.admin-only{display:inline-flex!important}
 .btn-signoff:hover{background:rgba(0,0,0,.05)}
 .signoff-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;white-space:nowrap}
 .signoff-trigger:hover .signoff-badge{filter:brightness(.95)}
-.signoff-expand-row td{padding:0!important}
+.signoff-expand-row td{padding:0!important;background:#f8fafc!important}
 @keyframes soSlideDown { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+.signoff-expand-content{max-width:1080px;margin:0 auto;padding:18px 22px;animation:soSlideDown .25s ease;}
+.so-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;}
+.so-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;transition:box-shadow .15s,transform .15s}
+.so-card:hover{box-shadow:0 2px 8px rgba(14,77,110,.08);transform:translateY(-1px)}
+.so-card-head{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.so-card-icon{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem}
+.so-card-label{font-size:.78rem;font-weight:700;color:#0f172a;letter-spacing:-.2px}
+.so-card-input{width:100%;padding:5px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:.72rem;font-family:'DM Sans',sans-serif;background:#fafbfc;color:#0f172a;box-sizing:border-box}
+.so-card-input:focus{outline:none;border-color:#0e4d6e;background:#fff}
+.so-card select.so-card-input{cursor:pointer;font-weight:600}
 .signoff-badge.so-awaiting{background:rgba(239,68,68,.12);color:#dc2626;border:1px solid rgba(239,68,68,.25)}
 .signoff-badge.so-complete{background:rgba(16,185,129,.12);color:#047857;border:1px solid rgba(16,185,129,.25)}
 .iso-wrap{display:flex;flex-direction:column;gap:3px;min-width:220px;padding:2px 0}
@@ -6137,36 +6147,42 @@ function signOffBadgeHtml(r) {
 
 function buildSignOffFormHtml(r, idPrefix) {
   var so = getSignOff(r);
-  var summaryHtml = '<div class="so-summary" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">';
+  var total = SIGN_OFF_TEAMS.length;
+  var done = 0;
   SIGN_OFF_TEAMS.forEach(function(t) {
-    var st = (so[t.key] && so[t.key].status) || 'Awaiting Sign Off';
-    var cls = isSignOffGreen(st) ? 'good' : 'awaiting';
-    var byEmail = (so[t.key] && so[t.key].signedBy) ? ' (' + so[t.key].signedBy + ')' : '';
-    summaryHtml += '<span class="so-summary-chip ' + cls + '">' + t.icon + ' ' + t.label + ': ' + st + byEmail + '</span>';
+    if (so[t.key] && isSignOffGreen(so[t.key].status)) done++;
   });
-  summaryHtml += '</div>';
+  var pct = Math.round((done / total) * 100);
 
-  var teamsHtml = '<div style="display:grid;grid-template-columns:1fr;gap:10px;">';
+  var summaryHtml =
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;">' +
+      '<div style="font-size:.78rem;font-weight:700;color:#0e4d6e;min-width:120px;">' + done + ' of ' + total + ' signed off</div>' +
+      '<div style="flex:1;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;">' +
+        '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#10b981,#059669);transition:width .3s;"></div>' +
+      '</div>' +
+      '<div style="font-size:.72rem;color:#64748b;font-weight:600;">' + pct + '%</div>' +
+    '</div>';
+
+  var teamsHtml = '<div class="so-grid">';
   SIGN_OFF_TEAMS.forEach(function(t) {
     var st = (so[t.key] && so[t.key].status) || 'Awaiting Sign Off';
     var rem = (so[t.key] && so[t.key].remarks) || '';
     var signedBy = (so[t.key] && so[t.key].signedBy) || '';
-    var signedByDisplay = signedBy ? '<div class="so-signedby-display">Signed off by: ' + signedBy + '</div>' : '';
-    teamsHtml += '<div class="so-team-row">' +
-      '<div class="so-team-icon" style="background:' + t.bg + '">' + t.icon + '</div>' +
-      '<div class="so-team-info">' +
-        '<div class="so-team-name">' + t.label + signedByDisplay + '</div>' +
-        '<div class="so-team-fields">' +
-          '<select id="' + idPrefix + '_status_' + t.key + '">' +
-            '<option value="Awaiting Sign Off"' + (st === 'Awaiting Sign Off' ? ' selected' : '') + '>Awaiting Sign Off</option>' +
-            '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>Good to Go</option>' +
-            '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>N/A</option>' +
-          '</select>' +
-          '<input type="text" id="' + idPrefix + '_name_' + t.key + '" placeholder="Your name…" value="' + signedBy.replace(/"/g,'&quot;') + '" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);min-width:140px;"/>' +
-          '<textarea id="' + idPrefix + '_remarks_' + t.key + '" placeholder="Remarks (optional)…" rows="1">' + (rem || '') + '</textarea>' +
+    var statusColor = st === 'Good to Go' ? '#10b981' : (st === 'N/A' ? '#94a3b8' : '#ef4444');
+    teamsHtml +=
+      '<div class="so-card" style="border-left:3px solid ' + statusColor + ';">' +
+        '<div class="so-card-head">' +
+          '<span class="so-card-icon" style="background:' + t.bg + '">' + t.icon + '</span>' +
+          '<span class="so-card-label">' + t.label + '</span>' +
         '</div>' +
-      '</div>' +
-    '</div>';
+        '<select class="so-card-input" id="' + idPrefix + '_status_' + t.key + '" onchange="this.parentElement.style.borderLeftColor=this.value===\'Good to Go\'?\'#10b981\':(this.value===\'N/A\'?\'#94a3b8\':\'#ef4444\')">' +
+          '<option value="Awaiting Sign Off"' + (st === 'Awaiting Sign Off' ? ' selected' : '') + '>⏳ Awaiting</option>' +
+          '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>✅ Good to Go</option>' +
+          '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>— N/A</option>' +
+        '</select>' +
+        '<input type="text" class="so-card-input" id="' + idPrefix + '_name_' + t.key + '" placeholder="Your name…" value="' + signedBy.replace(/"/g,'&quot;') + '"/>' +
+        '<input type="text" class="so-card-input" id="' + idPrefix + '_remarks_' + t.key + '" placeholder="Remarks (optional)" value="' + rem.replace(/"/g,'&quot;') + '"/>' +
+      '</div>';
   });
   teamsHtml += '</div>';
   return summaryHtml + teamsHtml;
@@ -6200,10 +6216,10 @@ function toggleSignOffExpand(idx, source, triggerEl) {
   var idPrefix = (source === 'upcoming' ? 'so_u_' : 'so_m_') + idx;
   var name = r.propertyName || r.brandName || r.liveDomain || 'Site';
   td.innerHTML =
-    '<div class="signoff-expand-content" style="padding:18px 24px;animation:soSlideDown .25s ease;">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">' +
-        '<div style="font-weight:700;color:#0e4d6e;font-size:.95rem;">📋 Sign Off — ' + name + '</div>' +
-        '<button class="btn-secondary" type="button" onclick="toggleSignOffExpand(' + idx + ',\'' + source + '\',document.querySelector(\'#' + (source === 'upcoming' ? 'soExpandU_' : 'soExpandM_') + idx + '\').previousElementSibling.querySelector(\'.signoff-trigger\'))" style="padding:4px 12px;font-size:.75rem;">✕ Close</button>' +
+    '<div class="signoff-expand-content">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
+        '<div style="font-weight:700;color:#0e4d6e;font-size:.9rem;display:flex;align-items:center;gap:8px;">📋 <span>Sign Off — ' + name + '</span></div>' +
+        '<button class="btn-secondary" type="button" onclick="document.getElementById(\'' + rowId + '\').previousElementSibling.querySelector(\'.signoff-trigger\').click()" style="padding:4px 12px;font-size:.75rem;">✕ Close</button>' +
       '</div>' +
       buildSignOffFormHtml(r, idPrefix) +
       '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0;">' +
