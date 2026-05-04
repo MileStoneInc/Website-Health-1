@@ -2014,8 +2014,27 @@ function getUpcomingWeeks() {
   return { start: weekStart, end: nextWeekEnd };
 }
 
+function getPriorMonthKey(monthKey) {
+  var parts = (monthKey||'').split(' ');
+  if (parts.length !== 2) return null;
+  var mIdx = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(parts[0]);
+  if (mIdx < 0) return null;
+  var year = parseInt(parts[1], 10);
+  if (mIdx === 0) { mIdx = 11; year -= 1; } else { mIdx -= 1; }
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mIdx] + ' ' + year;
+}
+
 function getFiltered() {
   let rows = (DB[activeMonth] || []).filter(passesLaunchedFilter);
+  var prior = getPriorMonthKey(activeMonth);
+  if (prior && DB[prior]) {
+    var spillover = DB[prior].filter(function(r) {
+      var d = parseDateVal(r.siteLiveDate);
+      if (!d || isNaN(d)) return false;
+      return d >= ORDER_LIVE_START && passesLaunchedFilter(r);
+    });
+    rows = rows.concat(spillover);
+  }
   if (activeWeek === 'upcoming') {
     var range = getUpcomingWeeks();
     rows = rows.filter(function(r) {
