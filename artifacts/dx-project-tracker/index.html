@@ -1273,7 +1273,7 @@ function handleLogin(e){
     document.getElementById('loginOverlay').style.display='none';
     sessionStorage.setItem('dxpt_auth','1');
     sessionStorage.setItem('dxpt_email', email);
-    if(email==='mansi.t@milestoneinternet.com'){
+    if((email||'').toLowerCase()==='mansi.t@milestoneinternet.com'){
       sessionStorage.setItem('dxpt_admin','1');
       document.body.classList.add('is-admin');
     } else {
@@ -1309,7 +1309,8 @@ if(sessionStorage.getItem('dxpt_auth')==='1'){
   document.getElementById('loginOverlay').style.display='none';
   fetchReplitUser();
 }
-if(sessionStorage.getItem('dxpt_admin')==='1' && sessionStorage.getItem('dxpt_email')==='mansi.t@milestoneinternet.com'){
+if((sessionStorage.getItem('dxpt_email')||'').toLowerCase()==='mansi.t@milestoneinternet.com'){
+  sessionStorage.setItem('dxpt_admin','1');
   document.body.classList.add('is-admin');
 } else {
   sessionStorage.removeItem('dxpt_admin');
