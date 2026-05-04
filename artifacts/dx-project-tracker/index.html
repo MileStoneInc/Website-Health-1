@@ -3936,7 +3936,7 @@ function renderDashboard(s) {
       <div class=&quot;health-card-label&quot;>Functional Health</div>
       <div class=&quot;health-card-target&quot;>Target 100%</div>
       <div class=&quot;health-card-measured&quot;>Measured at site launch</div>
-      ${s.functionalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{parent.openFunctionalReport('${(s.projectName||'').replace(/\\/g,'\\\\').replace(/'/g,&quot;\\'&quot;)}','${(s.url||'').replace(/\\/g,'\\\\').replace(/'/g,&quot;\\'&quot;)}')}catch(e){console.error('FuncReport err:',e);}return false;&quot;>📋 Functional Report ↗</a>` : ''}
+      ${s.functionalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{openFunctionalReportFromHealth(activeSite)}catch(e){console.error('FuncReport err:',e);}return false;&quot;>📋 Functional Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
       <div class=&quot;health-card-value ${s.technical===1?'score-green':'score-red'}&quot;>${s.technical===1?'100%':'Critical'}</div>
@@ -4074,6 +4074,7 @@ function openCdnReport(idx){var s=SITES[idx];var n=s?s.projectName:&quot;&quot;;
 function openTechnicalReport(idx){var s=SITES[idx];if(!s)return;var n=s.projectName||&quot;&quot;;var u=(s.technicalLink&amp;&amp;s.technicalLink!==true)?s.technicalLink:&quot;&quot;;var img=s.technicalImg||null;var nm=s.technicalImgName||null;if(!u&amp;&amp;!img)return;if(parent&amp;&amp;parent.openTechnicalReportByName){parent.openTechnicalReportByName(n,u,img,nm);}else if(img){window.open(img,&quot;_blank&quot;,&quot;noopener&quot;);}else{window.open(u,&quot;_blank&quot;,&quot;noopener&quot;);}}
 function closeCdnModal(){document.getElementById(&quot;cdnModal&quot;).style.display=&quot;none&quot;;}
 function openAdaReport(idx){var s=SITES[idx];var n=s?s.projectName:&quot;&quot;;var wid=s?(s.wrikeId||null):null;var f=s?(s.adaReportFile||null):null;if(parent&amp;&amp;parent.openAdaReportByName){parent.openAdaReportByName(n,wid,f);}else{_openPdfModal(&quot;adaModal&quot;,&quot;adaModalTitle&quot;,&quot;adaModalSub&quot;,&quot;adaDlLink&quot;,&quot;adaPdfContainer&quot;,n+&quot; &#8212; Accessibility Report&quot;,ADA_LABELS[n]||&quot;&quot;,f||ADA_PDFS[n]||null);}}
+function openFunctionalReportFromHealth(idx){var s=SITES[idx];if(!s)return;var n=s.projectName||&quot;&quot;;var u=s.url||&quot;&quot;;var wid=s.wrikeId||null;var f=s.funcReportFile||null;var fn=s.funcReportName||null;if(parent&amp;&amp;parent.openFunctionalReport){parent.openFunctionalReport(n,u,wid,f,fn);}}
 function closeAdaModal(){document.getElementById(&quot;adaModal&quot;).style.display=&quot;none&quot;;}
 document.addEventListener(&quot;keydown&quot;,function(e){if(e.key===&quot;Escape&quot;){closeCdnModal();closeAdaModal();}});
 document.getElementById(&quot;cdnModal&quot;).addEventListener(&quot;click&quot;,function(e){if(e.target===this)closeCdnModal();});
@@ -4953,10 +4954,25 @@ function p5Render(key,sn){
   area.innerHTML='<table class="p5-tbl"><thead><tr>'+thead+'</tr></thead><tbody>'+tbody+'</tbody></table>';
 }
 function _normUrl(u){return String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'').trim();}
-function _findUploadedFuncReport(name, url){
+function _findUploadedFuncReport(name, url, wrikeId){
   var targetUrl = _normUrl(url);
   var targetName = (name||'').toLowerCase().trim();
+  var targetWid = wrikeId ? String(wrikeId) : '';
   var match = null;
+  // Prefer an exact wrikeId match — unambiguous.
+  if (targetWid) {
+    Object.keys(DB||{}).forEach(function(month){
+      (DB[month]||[]).forEach(function(r){
+        if (match) return;
+        if (String(r.wrikeId||'') !== targetWid) return;
+        var fileB64 = (r.healthEdits && r.healthEdits.funcReportFile) || r.funcReportFile;
+        var fileName = (r.healthEdits && r.healthEdits.funcReportName) || r.funcReportName;
+        if (!fileB64) return;
+        match = { file: fileB64, fileName: fileName, recordName: r.propertyName || r.brandName || name };
+      });
+    });
+    if (match) return match;
+  }
   Object.keys(DB||{}).forEach(function(month){
     (DB[month]||[]).forEach(function(r){
       if(match) return;
@@ -4966,6 +4982,12 @@ function _findUploadedFuncReport(name, url){
       var fileName = (r.healthEdits && r.healthEdits.funcReportName) || r.funcReportName;
       if(!fileB64) return;
       if((targetUrl && recUrl === targetUrl) || (targetName && recName.indexOf(targetName) >= 0)){
+        console.warn(
+          '[_findUploadedFuncReport] Legacy name/url-based fallback was ' +
+          'used for functional report "' + (name||'') + '" (matched ' +
+          'wrikeId=' + (r.wrikeId||'?') + '). The caller should pass ' +
+          'wrikeId explicitly.'
+        );
         match = { file: fileB64, fileName: fileName, recordName: r.propertyName || r.brandName || name };
       }
     });
@@ -5057,7 +5079,7 @@ function _renderUploadedSheet(rows, sheetName){
   }).join('');
   area.innerHTML='<table class="p5-tbl"><thead><tr>'+thead+'</tr></thead><tbody>'+tbody+'</tbody></table>';
 }
-function openFunctionalReport(siteIdxOrName, siteUrl){
+function openFunctionalReport(siteIdxOrName, siteUrl, wrikeId, directFile, directFileName){
   const p5=document.getElementById('page5');
   const n5=document.getElementById('nav5');
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -5065,7 +5087,17 @@ function openFunctionalReport(siteIdxOrName, siteUrl){
   if(p5)p5.classList.add('active');
   if(n5){n5.style.display='';n5.classList.add('active');}
   p5BuildSidebar();
-  var uploaded = _findUploadedFuncReport(typeof siteIdxOrName==='string'?siteIdxOrName:null, siteUrl);
+  // 1. Caller-supplied uploaded file wins (unambiguous, no lookup needed).
+  if(directFile){
+    _p5SiteIdx=-1;
+    document.querySelectorAll('.p5-site-btn').forEach(function(b){b.classList.remove('p5-active');});
+    var directDisplayName = (typeof siteIdxOrName==='string' && siteIdxOrName) ? siteIdxOrName : (siteUrl || 'Site');
+    _renderUploadedExcel(directFile, directFileName || null, directDisplayName);
+    window.scrollTo(0,0);
+    return;
+  }
+  // 2. Look up uploaded file via wrikeId (preferred) or name/url (legacy).
+  var uploaded = _findUploadedFuncReport(typeof siteIdxOrName==='string'?siteIdxOrName:null, siteUrl, wrikeId);
   if(uploaded){
     _p5SiteIdx=-1;
     document.querySelectorAll('.p5-site-btn').forEach(function(b){b.classList.remove('p5-active');});
@@ -5268,13 +5300,34 @@ function computeOverall(seo, cdn, func, tech) {
   return Math.round(sum / vals.length * 10) / 10;
 }
 
-function openFunctionalReportByName(name) {
-  var allRows = DB[_ppMonth || activeMonth] || [];
-  for (var i = 0; i < allRows.length; i++) {
-    if (allRows[i].propertyName === name) {
-      openFunctionalReport(i);
-      return;
+function openFunctionalReportByName(name, wrikeId, directFile, directFileName) {
+  // 1. Caller-supplied uploaded file: render directly, no lookup.
+  if (directFile) {
+    openFunctionalReport(name || null, null, wrikeId || null, directFile, directFileName || null);
+    return;
+  }
+  // 2. wrikeId path: resolve the row to recover its propertyName/url and let
+  //    openFunctionalReport handle FUNC_SITES lookup by string, never by DB
+  //    index (DB ordering is not guaranteed to align with FUNC_SITES).
+  if (wrikeId) {
+    var months = Object.keys(DB || {});
+    for (var m = 0; m < months.length; m++) {
+      var arr = DB[months[m]] || [];
+      for (var i = 0; i < arr.length; i++) {
+        if (String(arr[i].wrikeId) === String(wrikeId)) {
+          var row = arr[i];
+          var resolvedName = row.propertyName || name || null;
+          var resolvedUrl = row.liveDomain || (row.healthEdits && row.healthEdits.url) || null;
+          openFunctionalReport(resolvedName, resolvedUrl, wrikeId);
+          return;
+        }
+      }
     }
+  }
+  // 3. Legacy name-only path. Hand the name string to openFunctionalReport so
+  //    it can do its own FUNC_SITES name lookup; do NOT pass a DB index.
+  if (name) {
+    openFunctionalReport(name);
   }
 }
 
@@ -5414,6 +5467,13 @@ async function _renderPdfOuter(b64, container) {
   });
 }
 
+// LEGACY FALLBACK: Name-based lookup into HEALTH_EDITS. Kept only as a safety
+// net for callers that fail to pass a wrikeId. Every modern call site of
+// openCdnReportByName / openAdaReportByName / openFunctionalReportByName
+// passes wrikeId (and directFile when available), so this should never
+// actually return a hit. The console.warn below makes it visible if anything
+// still relies on it so we can track down the bad caller and eventually
+// delete this function.
 function _findUploadedReport(name, type) {
   if (typeof HEALTH_EDITS === 'undefined') return null;
   var keys = Object.keys(HEALTH_EDITS);
@@ -5435,9 +5495,19 @@ function _findUploadedReport(name, type) {
     var pName = rec.propertyName || '';
     var bName = rec.brandName || '';
     if (pName === name || bName === name) {
-      if (type === 'cdn' && e.cdnReportFile) return e.cdnReportFile;
-      if (type === 'ada' && e.adaReportFile) return e.adaReportFile;
-      if (type === 'func' && e.funcReportFile) return e.funcReportFile;
+      var hit = null;
+      if (type === 'cdn' && e.cdnReportFile) hit = e.cdnReportFile;
+      else if (type === 'ada' && e.adaReportFile) hit = e.adaReportFile;
+      else if (type === 'func' && e.funcReportFile) hit = e.funcReportFile;
+      if (hit) {
+        console.warn(
+          '[_findUploadedReport] Legacy name-based fallback was used for ' +
+          type + ' report "' + name + '" (matched wrikeId=' + keys[i] +
+          '). The caller should pass wrikeId explicitly so this fallback ' +
+          'can be removed.'
+        );
+        return hit;
+      }
     }
   }
   return null;
