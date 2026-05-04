@@ -2902,6 +2902,7 @@ body {
 .score-green { color: var(--green-600); }
 .score-amber { color: var(--amber-600); }
 .score-red   { color: var(--red-600); }
+.score-gray  { color: #64748b; }
 .bg-green { background: var(--green-50); border-color: #bbf7d0; }
 .bg-amber { background: var(--amber-50); border-color: #fde68a; }
 .bg-red   { background: var(--red-50);   border-color: #fecaca; }
@@ -3950,14 +3951,14 @@ function renderDashboard(s) {
       ${s.cdnLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;openCdnReport(activeSite);return false;&quot;>📁 CDN Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
-      <div class=&quot;health-card-value ${s.functional===1?'score-green':'score-red'}&quot;>${s.functional===1?'100%':'Partial'}</div>
+      <div class=&quot;health-card-value ${s.functional==='na'?'score-gray':(s.functional===1?'score-green':'score-red')}&quot;>${s.functional==='na'?'N/A':(s.functional===1?'100%':'Partial')}</div>
       <div class=&quot;health-card-label&quot;>Functional Health</div>
       <div class=&quot;health-card-target&quot;>Target 100%</div>
       <div class=&quot;health-card-measured&quot;>Measured at site launch</div>
       ${s.functionalLink ? `<a class=&quot;health-card-link&quot; href=&quot;#&quot; onclick=&quot;try{openFunctionalReportFromHealth(activeSite)}catch(e){console.error('FuncReport err:',e);}return false;&quot;>📋 Functional Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
-      <div class=&quot;health-card-value ${s.technical===1?'score-green':'score-red'}&quot;>${s.technical===1?'100%':'Critical'}</div>
+      <div class=&quot;health-card-value ${s.technical==='na'?'score-gray':(s.technical===1?'score-green':'score-red')}&quot;>${s.technical==='na'?'N/A':(s.technical===1?'100%':'Critical')}</div>
       <div class=&quot;health-card-label&quot;>Technical Health</div>
       <div class=&quot;health-card-target&quot;>Target no critical errors</div>
       <div class=&quot;health-card-measured&quot;>Measured at site launch</div>
@@ -4204,9 +4205,9 @@ function openHealthEdit(idx) {
   document.getElementById(&quot;he_discoverability&quot;).value = s.discoverability != null ? s.discoverability : &quot;&quot;;
   document.getElementById(&quot;he_rankability&quot;).value = s.rankability != null ? s.rankability : &quot;&quot;;
   document.getElementById(&quot;he_experience&quot;).value = s.experience != null ? s.experience : &quot;&quot;;
-  document.getElementById(&quot;he_functional&quot;).value = s.functional != null ? String(s.functional) : &quot;1&quot;;
+  document.getElementById(&quot;he_functional&quot;).value = s.functional === &quot;na&quot; ? &quot;na&quot; : (s.functional != null ? String(s.functional) : &quot;1&quot;);
   document.getElementById(&quot;he_functionalLink&quot;).value = (s.functionalLink &amp;&amp; s.functionalLink !== true &amp;&amp; s.functionalLink !== &quot;true&quot;) ? s.functionalLink : &quot;&quot;;
-  document.getElementById(&quot;he_technical&quot;).value = s.technical != null ? String(s.technical) : &quot;1&quot;;
+  document.getElementById(&quot;he_technical&quot;).value = s.technical === &quot;na&quot; ? &quot;na&quot; : (s.technical != null ? String(s.technical) : &quot;1&quot;);
   document.getElementById(&quot;he_technicalLink&quot;).value = (s.technicalLink &amp;&amp; s.technicalLink !== true &amp;&amp; s.technicalLink !== &quot;true&quot;) ? s.technicalLink : &quot;&quot;;
   document.getElementById(&quot;he_cdnAvailability&quot;).value = s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) : &quot;&quot;;
   document.getElementById(&quot;he_cdnLink&quot;).value = (s.cdnLink &amp;&amp; s.cdnLink !== true &amp;&amp; s.cdnLink !== &quot;true&quot;) ? s.cdnLink : &quot;&quot;;
@@ -4263,10 +4264,12 @@ function saveHealthEdit() {
   s.discoverability = clampNum(document.getElementById(&quot;he_discoverability&quot;).value, 0, 100, null);
   s.rankability = clampNum(document.getElementById(&quot;he_rankability&quot;).value, 0, 100, null);
   s.experience = clampNum(document.getElementById(&quot;he_experience&quot;).value, 0, 100, null);
-  s.functional = parseInt(document.getElementById(&quot;he_functional&quot;).value) === 1 ? 1 : 0;
+  var fnVal = document.getElementById(&quot;he_functional&quot;).value;
+  s.functional = fnVal === &quot;na&quot; ? &quot;na&quot; : (parseInt(fnVal) === 1 ? 1 : 0);
   var fLink = document.getElementById(&quot;he_functionalLink&quot;).value.trim();
   if (fLink === &quot;true&quot;) fLink = &quot;&quot;;
-  s.technical = parseInt(document.getElementById(&quot;he_technical&quot;).value) === 1 ? 1 : 0;
+  var tcVal = document.getElementById(&quot;he_technical&quot;).value;
+  s.technical = tcVal === &quot;na&quot; ? &quot;na&quot; : (parseInt(tcVal) === 1 ? 1 : 0);
   var tLink = document.getElementById(&quot;he_technicalLink&quot;).value.trim();
   if (tLink === &quot;true&quot;) tLink = &quot;&quot;;
   s.technicalLink = tLink || null;
@@ -4311,11 +4314,13 @@ function saveHealthEdit() {
 }
 
 function computeOverallScore(s) {
-  var seo = s.seoScore != null ? s.seoScore * 100 : 0;
-  var cdn = s.cdnAvailability != null ? s.cdnAvailability * 100 : 0;
-  var func = s.functional === 1 ? 100 : 0;
-  var tech = s.technical === 1 ? 100 : 0;
-  return (seo + cdn + func + tech) / 4;
+  var parts = [];
+  if (s.seoScore != null) parts.push(s.seoScore * 100);
+  if (s.cdnAvailability != null) parts.push(s.cdnAvailability * 100);
+  if (s.functional !== &quot;na&quot; &amp;&amp; s.functional != null) parts.push(s.functional === 1 ? 100 : 0);
+  if (s.technical !== &quot;na&quot; &amp;&amp; s.technical != null) parts.push(s.technical === 1 ? 100 : 0);
+  if (!parts.length) return 0;
+  return parts.reduce(function(a,b){return a+b;},0) / parts.length;
 }
 
 function applyHealthEdits(edits) {
@@ -4450,11 +4455,11 @@ window.addEventListener(&quot;message&quot;, function(e) {
       </div>
       <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Health Status</div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Health</label><select id=&quot;he_functional&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Partial (Fail)</option></select></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Health</label><select id=&quot;he_functional&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Partial (Fail)</option><option value=&quot;na&quot;>N/A</option></select></div>
         <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report URL</label><input id=&quot;he_functionalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Health</label><select id=&quot;he_technical&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Critical (Fail)</option></select></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Health</label><select id=&quot;he_technical&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Critical (Fail)</option><option value=&quot;na&quot;>N/A</option></select></div>
         <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Report URL</label><input id=&quot;he_technicalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
       <div style=&quot;display:flex;gap:12px;&quot;>
