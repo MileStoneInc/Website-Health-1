@@ -1655,6 +1655,10 @@ function toggleLaunchedFromToolbar() {
 }
 let activeRowForReport = null;
 let editingIdx = -1;
+let _viewRows = [];
+function _rowAt(idx) {
+  return _viewRows[idx] != null ? _viewRows[idx] : (DB[activeMonth]||[])[idx];
+}
 
 /* ══════════════════════════════════════════
    UTILITIES
@@ -1685,7 +1689,7 @@ function parseDateVal(val) {
    ADMIN: EDIT / DELETE
 ══════════════════════════════════════════ */
 function editSite(idx) {
-  var r = (DB[activeMonth]||[])[idx];
+  var r = _rowAt(idx);
   if (!r) return;
   openAddSiteModal();
   editingIdx = idx;
@@ -1728,7 +1732,7 @@ function editSite(idx) {
 }
 
 function deleteSite(idx) {
-  var r = (DB[activeMonth]||[])[idx];
+  var r = _rowAt(idx);
   if (!r) return;
   var name = r.propertyName || r.brandName || 'this site';
   if (!confirm('Delete "' + name + '" from ' + activeMonth + '?\n\nThis action cannot be undone.')) return;
@@ -2025,16 +2029,16 @@ function getPriorMonthKey(monthKey) {
 }
 
 function getFiltered() {
-  let rows = (DB[activeMonth] || []).filter(passesLaunchedFilter);
+  var combined = (DB[activeMonth] || []).slice();
   var prior = getPriorMonthKey(activeMonth);
   if (prior && DB[prior]) {
-    var spillover = DB[prior].filter(function(r) {
+    DB[prior].forEach(function(r) {
       var d = parseDateVal(r.siteLiveDate);
-      if (!d || isNaN(d)) return false;
-      return d >= ORDER_LIVE_START && passesLaunchedFilter(r);
+      if (d && !isNaN(d) && d >= ORDER_LIVE_START) combined.push(r);
     });
-    rows = rows.concat(spillover);
   }
+  _viewRows = combined;
+  let rows = combined.filter(passesLaunchedFilter);
   if (activeWeek === 'upcoming') {
     var range = getUpcomingWeeks();
     rows = rows.filter(function(r) {
@@ -2075,7 +2079,7 @@ function renderTable() {
   }
   empty.style.display = 'none';
 
-  const allRows = DB[activeMonth] || [];
+  const allRows = _viewRows.length ? _viewRows : (DB[activeMonth] || []);
   const isAdmin = document.body.classList.contains('is-admin');
   tbody.innerHTML = rows.map((r, vi) => {
     const ri = allRows.indexOf(r);
@@ -2102,7 +2106,7 @@ function renderTable() {
    MODAL: PROJECT DETAIL
 ══════════════════════════════════════════ */
 function openDetail(idx) {
-  const r = (DB[activeMonth]||[])[idx];
+  const r = _rowAt(idx);
   if (!r) return;
   document.getElementById('detailTitle').textContent = r.propertyName + ' — Project Details';
   document.getElementById('detailBody').innerHTML = `
@@ -2161,7 +2165,7 @@ function normDomain(url) {
 }
 
 function openQAReport(idx) {
-  const r = (DB[activeMonth]||[])[idx];
+  const r = _rowAt(idx);
   if (!r) return;
 
   // Store context for any back-navigation from modal
@@ -2219,7 +2223,7 @@ function showToast(msg, type='success') {
 }
 
 function openQA(idx) {
-  const r = (DB[activeMonth]||[])[idx];
+  const r = _rowAt(idx);
   if (!r) return;
   activeRowForReport = { month: activeMonth, idx };
 
@@ -5176,7 +5180,7 @@ var _ppSiteIdx = -1;
 var _ppMonth = '';
 
 function openPreProd(idx) {
-  var r = (DB[activeMonth]||[])[idx];
+  var r = _rowAt(idx);
   if (!r) return;
   _ppSiteIdx = idx;
   _ppMonth = activeMonth;
@@ -5904,7 +5908,7 @@ function submitNewSite(e) {
   var existingId = null;
 
   if (isEdit) {
-    var existingRecord = (DB[activeMonth]||[])[editingIdx];
+    var existingRecord = _rowAt(editingIdx);
     if (existingRecord) {
       record.qaData = existingRecord.qaData;
       record.qaPass = existingRecord.qaPass;
@@ -6415,7 +6419,7 @@ function toggleSignOffExpand(idx, source, triggerEl) {
     return;
   }
   closeSignOffPopover();
-  var r = (DB[activeMonth] || [])[idx];
+  var r = _rowAt(idx);
   if (!r) return;
   var idPrefix = (source === 'upcoming' ? 'so_u_' : 'so_m_') + idx;
   var pop = document.createElement('div');
@@ -6439,7 +6443,7 @@ function toggleSignOffExpand(idx, source, triggerEl) {
 }
 
 async function saveSignOffPopover(idx, idPrefix) {
-  var r = (DB[activeMonth] || [])[idx];
+  var r = _rowAt(idx);
   if (!r) return;
   var so = {};
   SIGN_OFF_TEAMS.forEach(function(t) {
@@ -6477,7 +6481,7 @@ async function saveSignOffPopover(idx, idPrefix) {
 
 function openSignOff(idx) {
   signOffIdx = idx;
-  var r = (DB[activeMonth] || [])[idx];
+  var r = _rowAt(idx);
   if (!r) return;
   var so = getSignOff(r);
   var name = r.propertyName || r.liveDomain || 'Site';
