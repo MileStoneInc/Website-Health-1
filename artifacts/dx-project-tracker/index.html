@@ -1610,6 +1610,7 @@ let sortCol     = -1;
 let sortDir     = 1;
 let launchedFilter = false;
 const LAUNCHED_CUTOFF = new Date(2026, 5, 27, 23, 59, 59);
+const ORDER_LIVE_START = new Date(2026, 3, 27);
 function getCurrentWeekStart() {
   var today = new Date();
   today.setHours(0,0,0,0);
@@ -1622,7 +1623,7 @@ function passesLaunchedFilter(r) {
   var d = parseDateVal(r.siteLiveDate);
   if (!d || isNaN(d)) return !launchedFilter;
   if (launchedFilter) return d <= LAUNCHED_CUTOFF;
-  return d >= getCurrentWeekStart();
+  return d >= ORDER_LIVE_START;
 }
 function showOrderLive() {
   launchedFilter = false;
