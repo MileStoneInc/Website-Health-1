@@ -3876,7 +3876,7 @@ function renderDashboard(s) {
         <span class=&quot;site-banner-chip&quot;>📅 Site Live Date: <strong>${s.siteLiveDate ? fmtDateLocal(s.siteLiveDate) : '—'}</strong></span>
         <span class=&quot;site-banner-chip&quot;>📋 Actual Plan Type: <strong>${s.actualPlanType || '—'}</strong></span>
         <span class=&quot;site-banner-chip&quot;>👤 CSM: <strong>${s.csm || '—'}</strong></span>
-        <button class=&quot;admin-only&quot; onclick=&quot;openHealthEdit(activeSite)&quot; style=&quot;display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:5px 12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:6px;color:#fff;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;backdrop-filter:blur(2px);transition:background .2s;&quot; onmouseover=&quot;this.style.background=&apos;rgba(255,255,255,.28)&apos;&quot; onmouseout=&quot;this.style.background=&apos;rgba(255,255,255,.15)&apos;&quot;>✏️ Edit Health Data</button>
+        <button onclick=&quot;openHealthEdit(activeSite)&quot; style=&quot;display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:5px 12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:6px;color:#fff;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;backdrop-filter:blur(2px);transition:background .2s;&quot; onmouseover=&quot;this.style.background=&apos;rgba(255,255,255,.28)&apos;&quot; onmouseout=&quot;this.style.background=&apos;rgba(255,255,255,.15)&apos;&quot;>✏️ Edit Health Data</button>
       </div>
     </div>
     <div class=&quot;overall-score-wrap&quot;>
