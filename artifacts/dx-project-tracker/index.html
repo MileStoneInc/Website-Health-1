@@ -5840,6 +5840,11 @@ function submitNewSite(e) {
       record.qaPass = existingRecord.qaPass;
       record.qaTotal = existingRecord.qaTotal;
       record.qaChecklistNote = existingRecord.qaChecklistNote;
+      if (existingRecord.signOff) record.signOff = existingRecord.signOff;
+      if (existingRecord.inlineSignOff) record.inlineSignOff = existingRecord.inlineSignOff;
+      if (existingRecord.healthEdits) record.healthEdits = existingRecord.healthEdits;
+      if (existingRecord.qaUploadedReports) record.qaUploadedReports = existingRecord.qaUploadedReports;
+      if (existingRecord.uploadedReports) record.uploadedReports = existingRecord.uploadedReports;
       existingId = existingRecord._id;
     }
     editingIdx = -1;
