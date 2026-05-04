@@ -2028,6 +2028,16 @@ function getPriorMonthKey(monthKey) {
   return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mIdx] + ' ' + year;
 }
 
+function isUpcomingRow(r) {
+  if (!isCurrentMonth(activeMonth)) return false;
+  var range = getUpcomingWeeks();
+  var ws = parseWeekStart(r.siteLiveWeek);
+  if (!ws || ws < range.start || ws > range.end) return false;
+  var ld = parseDateVal(r.siteLiveDate);
+  var today = new Date(); today.setHours(0,0,0,0);
+  return ld && ld >= today;
+}
+
 function getFiltered() {
   var combined = (DB[activeMonth] || []).slice();
   var prior = getPriorMonthKey(activeMonth);
@@ -2038,7 +2048,12 @@ function getFiltered() {
     });
   }
   _viewRows = combined;
-  let rows = combined.filter(passesLaunchedFilter);
+  var hideUpcomingInMain = !launchedFilter && isCurrentMonth(activeMonth) && activeWeek === 'all';
+  let rows = combined.filter(function(r) {
+    if (!passesLaunchedFilter(r)) return false;
+    if (hideUpcomingInMain && isUpcomingRow(r)) return false;
+    return true;
+  });
   if (activeWeek === 'upcoming') {
     var range = getUpcomingWeeks();
     rows = rows.filter(function(r) {
