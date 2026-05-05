@@ -3852,7 +3852,8 @@ function selectSite(idx) {
 
 function renderDashboard(s) {
   if (!s) { document.getElementById('dashboard').innerHTML = '<div style=&quot;padding:40px;text-align:center;color:#64748b;font-family:DM Sans,sans-serif;&quot;><h3>No report data available</h3><p>Health report data has not been added for this website yet.</p></div>'; return; }
-  const seoP = Math.round((s.seoScore || 0) * 100);
+  const seoIsNA = s.seoScore === &quot;na&quot;;
+  const seoP = seoIsNA ? null : Math.round((s.seoScore || 0) * 100);
   const overall = s.overall || 0;
   const planned = parseFloat(s.plannedTTV) || 0;
   const actual  = parseFloat(s.actualTTV) || 0;
@@ -3937,7 +3938,7 @@ function renderDashboard(s) {
   <!-- 4 HEALTH CARDS -->
   <div class=&quot;health-cards-row fade-up fade-up-1&quot;>
     <div class=&quot;health-card&quot;>
-      <div class=&quot;health-card-value ${scoreClass(seoP,80)}&quot;>${(s.seoScore * 100).toFixed(1)}%</div>
+      <div class=&quot;health-card-value ${seoIsNA ? 'score-gray' : scoreClass(seoP,80)}&quot;>${seoIsNA ? 'N/A' : (s.seoScore * 100).toFixed(1) + '%'}</div>
       <div class=&quot;health-card-label&quot;>SEO Health</div>
       <div class=&quot;health-card-target&quot;>Target 80%</div>
       <div class=&quot;health-card-measured&quot;>Measured 7 days after site launch</div>
@@ -4197,7 +4198,11 @@ function openHealthEdit(idx) {
   var s = SITES[idx];
   if (!s) return;
   document.getElementById(&quot;heTitle&quot;).textContent = &quot;Edit Health Data — &quot; + s.projectName;
-  document.getElementById(&quot;he_seoScore&quot;).value = s.seoScore != null ? Math.round(s.seoScore * 100) : &quot;&quot;;
+  var _seoIsNA = s.seoScore === &quot;na&quot;;
+  document.getElementById(&quot;he_seoNA&quot;).checked = _seoIsNA;
+  document.getElementById(&quot;he_seoScore&quot;).value = _seoIsNA ? &quot;&quot; : (s.seoScore != null ? Math.round(s.seoScore * 100) : &quot;&quot;);
+  document.getElementById(&quot;he_seoScore&quot;).disabled = _seoIsNA;
+  document.getElementById(&quot;he_seoScore&quot;).style.background = _seoIsNA ? &quot;#f1f5f9&quot; : &quot;&quot;;
   document.getElementById(&quot;he_seoLink&quot;).value = s.seoLink || &quot;&quot;;
   document.getElementById(&quot;he_availability&quot;).value = s.availability != null ? s.availability : &quot;&quot;;
   document.getElementById(&quot;he_indexability&quot;).value = s.indexability != null ? s.indexability : &quot;&quot;;
@@ -4260,7 +4265,11 @@ function clampNum(v, lo, hi, fallback) { var n = parseFloat(v); return isNaN(n) 
 function saveHealthEdit() {
   if (healthEditIdx &lt; 0) return;
   var s = SITES[healthEditIdx];
-  s.seoScore = clampNum(document.getElementById(&quot;he_seoScore&quot;).value, 0, 100, 0) / 100;
+  if (document.getElementById(&quot;he_seoNA&quot;).checked) {
+    s.seoScore = &quot;na&quot;;
+  } else {
+    s.seoScore = clampNum(document.getElementById(&quot;he_seoScore&quot;).value, 0, 100, 0) / 100;
+  }
   s.seoLink = document.getElementById(&quot;he_seoLink&quot;).value.trim() || null;
   s.availability = clampNum(document.getElementById(&quot;he_availability&quot;).value, 0, 100, null);
   s.indexability = clampNum(document.getElementById(&quot;he_indexability&quot;).value, 0, 100, null);
@@ -4323,7 +4332,7 @@ function saveHealthEdit() {
 
 function computeOverallScore(s) {
   var parts = [];
-  if (s.seoScore != null) parts.push(s.seoScore * 100);
+  if (s.seoScore !== &quot;na&quot; &amp;&amp; s.seoScore != null) parts.push(s.seoScore * 100);
   if (s.cdnAvailability !== &quot;na&quot; &amp;&amp; s.cdnAvailability != null) parts.push(s.cdnAvailability * 100);
   if (s.functional !== &quot;na&quot; &amp;&amp; s.functional != null) parts.push(s.functional === 1 ? 100 : 0);
   if (s.technical !== &quot;na&quot; &amp;&amp; s.technical != null) parts.push(s.technical === 1 ? 100 : 0);
@@ -4334,6 +4343,14 @@ function computeOverallScore(s) {
 function heCdnNAChange() {
   var na = document.getElementById(&quot;he_cdnNA&quot;).checked;
   var input = document.getElementById(&quot;he_cdnAvailability&quot;);
+  input.disabled = na;
+  input.style.background = na ? &quot;#f1f5f9&quot; : &quot;&quot;;
+  if (na) input.value = &quot;&quot;;
+}
+
+function heSeoNAChange() {
+  var na = document.getElementById(&quot;he_seoNA&quot;).checked;
+  var input = document.getElementById(&quot;he_seoScore&quot;);
   input.disabled = na;
   input.style.background = na ? &quot;#f1f5f9&quot; : &quot;&quot;;
   if (na) input.value = &quot;&quot;;
@@ -4455,7 +4472,7 @@ window.addEventListener(&quot;message&quot;, function(e) {
     </div>
     <div style=&quot;padding:20px;display:flex;flex-direction:column;gap:16px;&quot;>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SEO Health Score (%)</label><input id=&quot;he_seoScore&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;><span>SEO Health Score (%)</span><label style=&quot;font-weight:500;font-size:.7rem;color:#475569;display:flex;align-items:center;gap:4px;cursor:pointer;&quot;><input id=&quot;he_seoNA&quot; type=&quot;checkbox&quot; onchange=&quot;heSeoNAChange()&quot; style=&quot;margin:0;cursor:pointer;&quot;/> N/A</label></label><input id=&quot;he_seoScore&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
         <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Lumar Report URL</label><input id=&quot;he_seoLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
       <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Lumar SEO Category Breakdown</div>
