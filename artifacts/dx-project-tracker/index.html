@@ -3944,7 +3944,7 @@ function renderDashboard(s) {
       ${s.seoLink ? `<a class=&quot;health-card-link&quot; href=&quot;${s.seoLink}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>📊 Lumar Report ↗</a>` : ''}
     </div>
     <div class=&quot;health-card&quot;>
-      <div class=&quot;health-card-value ${s.cdnAvailability >= 0.6 ? 'score-green' : 'score-red'}&quot;>${s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) + '%' : '—'}</div>
+      <div class=&quot;health-card-value ${s.cdnAvailability==='na' ? 'score-gray' : (s.cdnAvailability >= 0.6 ? 'score-green' : 'score-red')}&quot;>${s.cdnAvailability==='na' ? 'N/A' : (s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) + '%' : '—')}</div>
       <div class=&quot;health-card-label&quot;>Global Content</div>
       <div class=&quot;health-card-target&quot;>Content served from CDN 60%</div>
       <div class=&quot;health-card-measured&quot;>Measured 14 days after site launch</div>
@@ -4209,7 +4209,11 @@ function openHealthEdit(idx) {
   document.getElementById(&quot;he_functionalLink&quot;).value = (s.functionalLink &amp;&amp; s.functionalLink !== true &amp;&amp; s.functionalLink !== &quot;true&quot;) ? s.functionalLink : &quot;&quot;;
   document.getElementById(&quot;he_technical&quot;).value = s.technical === &quot;na&quot; ? &quot;na&quot; : (s.technical != null ? String(s.technical) : &quot;1&quot;);
   document.getElementById(&quot;he_technicalLink&quot;).value = (s.technicalLink &amp;&amp; s.technicalLink !== true &amp;&amp; s.technicalLink !== &quot;true&quot;) ? s.technicalLink : &quot;&quot;;
-  document.getElementById(&quot;he_cdnAvailability&quot;).value = s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) : &quot;&quot;;
+  var _cdnIsNA = s.cdnAvailability === &quot;na&quot;;
+  document.getElementById(&quot;he_cdnNA&quot;).checked = _cdnIsNA;
+  document.getElementById(&quot;he_cdnAvailability&quot;).value = _cdnIsNA ? &quot;&quot; : (s.cdnAvailability != null ? Math.round(s.cdnAvailability * 100) : &quot;&quot;);
+  document.getElementById(&quot;he_cdnAvailability&quot;).disabled = _cdnIsNA;
+  document.getElementById(&quot;he_cdnAvailability&quot;).style.background = _cdnIsNA ? &quot;#f1f5f9&quot; : &quot;&quot;;
   document.getElementById(&quot;he_cdnLink&quot;).value = (s.cdnLink &amp;&amp; s.cdnLink !== true &amp;&amp; s.cdnLink !== &quot;true&quot;) ? s.cdnLink : &quot;&quot;;
   document.getElementById(&quot;he_remark&quot;).value = s.remark || &quot;&quot;;
   _sonarBase64 = s.sonarImg || null;
@@ -4273,7 +4277,11 @@ function saveHealthEdit() {
   var tLink = document.getElementById(&quot;he_technicalLink&quot;).value.trim();
   if (tLink === &quot;true&quot;) tLink = &quot;&quot;;
   s.technicalLink = tLink || null;
-  s.cdnAvailability = clampNum(document.getElementById(&quot;he_cdnAvailability&quot;).value, 0, 100, 0) / 100;
+  if (document.getElementById(&quot;he_cdnNA&quot;).checked) {
+    s.cdnAvailability = &quot;na&quot;;
+  } else {
+    s.cdnAvailability = clampNum(document.getElementById(&quot;he_cdnAvailability&quot;).value, 0, 100, 0) / 100;
+  }
   var cLink = document.getElementById(&quot;he_cdnLink&quot;).value.trim();
   if (cLink === &quot;true&quot;) cLink = &quot;&quot;;
   s.funcReportFile = _heFuncB64 || null;
@@ -4316,11 +4324,19 @@ function saveHealthEdit() {
 function computeOverallScore(s) {
   var parts = [];
   if (s.seoScore != null) parts.push(s.seoScore * 100);
-  if (s.cdnAvailability != null) parts.push(s.cdnAvailability * 100);
+  if (s.cdnAvailability !== &quot;na&quot; &amp;&amp; s.cdnAvailability != null) parts.push(s.cdnAvailability * 100);
   if (s.functional !== &quot;na&quot; &amp;&amp; s.functional != null) parts.push(s.functional === 1 ? 100 : 0);
   if (s.technical !== &quot;na&quot; &amp;&amp; s.technical != null) parts.push(s.technical === 1 ? 100 : 0);
   if (!parts.length) return 0;
   return parts.reduce(function(a,b){return a+b;},0) / parts.length;
+}
+
+function heCdnNAChange() {
+  var na = document.getElementById(&quot;he_cdnNA&quot;).checked;
+  var input = document.getElementById(&quot;he_cdnAvailability&quot;);
+  input.disabled = na;
+  input.style.background = na ? &quot;#f1f5f9&quot; : &quot;&quot;;
+  if (na) input.value = &quot;&quot;;
 }
 
 function applyHealthEdits(edits) {
@@ -4463,7 +4479,7 @@ window.addEventListener(&quot;message&quot;, function(e) {
         <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Report URL</label><input id=&quot;he_technicalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Availability (%)</label><input id=&quot;he_cdnAvailability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;><span>CDN Availability (%)</span><label style=&quot;font-weight:500;font-size:.7rem;color:#475569;display:flex;align-items:center;gap:4px;cursor:pointer;&quot;><input id=&quot;he_cdnNA&quot; type=&quot;checkbox&quot; onchange=&quot;heCdnNAChange()&quot; style=&quot;margin:0;cursor:pointer;&quot;/> N/A</label></label><input id=&quot;he_cdnAvailability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
         <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;he_cdnLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
       <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Report Uploads</div>
