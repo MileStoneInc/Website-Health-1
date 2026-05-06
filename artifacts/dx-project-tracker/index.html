@@ -5784,6 +5784,7 @@ function collectOrderLiveSites() {
   Object.keys(DB).forEach(function(month) {
     (DB[month]||[]).forEach(function(r) {
       if (!r.wrikeId || seen[r.wrikeId]) return;
+      if (r.hideFromHealth) { seen[r.wrikeId] = true; return; }
       seen[r.wrikeId] = true;
       sites.push({
         wrikeId: r.wrikeId,
