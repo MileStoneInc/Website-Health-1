@@ -1329,6 +1329,7 @@ if((sessionStorage.getItem('dxpt_email')||'').toLowerCase()==='mansi.t@milestone
   <button class="nav-btn active" id="nav1" onclick="showPage(1)">Dashboard</button>
   <button class="nav-btn" id="nav2" onclick="showOrderLive()">Order Live</button>
   <button class="nav-btn" id="nav4" onclick="showPage(4)">🚀 Website Health</button>
+  <button class="nav-btn" id="nav7" onclick="showPage(7)">📦 Order Tracker</button>
   <button class="nav-btn" id="nav5" onclick="showPage(5)" style="display:none">📋 Functional Report</button>
 </nav>
 
@@ -6629,6 +6630,503 @@ async function saveSignOff() {
 }
 
 loadDB();
+</script>
+
+<!-- ════════════════ PAGE 7: ORDER TRACKER LIST ════════════════ -->
+<style>
+.ot-wrap{padding:28px 32px;max-width:1500px;margin:0 auto;font-family:'DM Sans',sans-serif;}
+.ot-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.ot-title{font-size:1.6rem;font-weight:700;color:var(--text);letter-spacing:-.5px;}
+.ot-sub{color:var(--text3);font-size:.85rem;margin-top:4px;}
+.ot-actions{display:flex;gap:10px;align-items:center;}
+.ot-btn{background:#0e4d6e;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:600;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;transition:background .15s;}
+.ot-btn:hover{background:#0a3d57;}
+.ot-btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.ot-btn-ghost:hover{background:var(--surface2);color:var(--text);}
+.ot-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:22px;}
+.ot-stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+.ot-stat-lbl{font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;font-weight:600;}
+.ot-stat-val{font-size:1.6rem;font-weight:700;color:var(--text);margin-top:6px;}
+.ot-tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.ot-tbl{width:100%;border-collapse:collapse;font-size:.84rem;}
+.ot-tbl thead th{background:var(--surface2);color:var(--text3);font-size:.68rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:13px 16px;text-align:left;border-bottom:1px solid var(--border);}
+.ot-tbl tbody td{padding:14px 16px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle;}
+.ot-tbl tbody tr{cursor:pointer;transition:background .12s;}
+.ot-tbl tbody tr:hover td{background:rgba(2,132,199,.05);}
+.ot-tbl tbody tr:last-child td{border-bottom:none;}
+.ot-cust{font-weight:600;color:var(--text);font-size:.92rem;}
+.ot-ind{color:var(--text3);font-size:.78rem;margin-top:2px;}
+.ot-phase-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:14px;font-size:.7rem;font-weight:600;letter-spacing:.3px;}
+.ot-phase-Contract{background:rgba(107,114,128,.15);color:#9ca3af;}
+.ot-phase-Day{background:rgba(59,130,246,.15);color:#60a5fa;}
+.ot-phase-Week1{background:rgba(168,85,247,.15);color:#c084fc;}
+.ot-phase-Weeks{background:rgba(245,158,11,.15);color:#fbbf24;}
+.ot-phase-Ongoing{background:rgba(16,185,129,.15);color:#34d399;}
+.ot-prog-bar{width:100%;max-width:140px;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.ot-prog-fill{height:100%;background:linear-gradient(90deg,#0ea5e9,#10b981);border-radius:3px;transition:width .3s;}
+.ot-prog-row{display:flex;align-items:center;gap:10px;}
+.ot-prog-pct{font-weight:600;color:var(--text);font-size:.82rem;min-width:38px;}
+.ot-tasks-cnt{font-weight:600;color:var(--text);font-size:.82rem;}
+.ot-health{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.82rem;}
+.ot-health-dot{width:8px;height:8px;border-radius:50%;}
+.ot-health-good{color:#34d399;} .ot-health-good .ot-health-dot{background:#34d399;}
+.ot-health-warn{color:#fbbf24;} .ot-health-warn .ot-health-dot{background:#fbbf24;}
+.ot-health-bad{color:#f87171;} .ot-health-bad .ot-health-dot{background:#f87171;}
+.ot-empty{padding:60px 24px;text-align:center;color:var(--text3);}
+.ot-empty-icon{font-size:2.4rem;margin-bottom:12px;opacity:.5;}
+.ot-row-actions{display:flex;gap:6px;justify-content:flex-end;}
+.ot-icon-btn{background:transparent;border:1px solid var(--border);color:var(--text3);width:30px;height:30px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .15s;}
+.ot-icon-btn:hover{background:var(--surface2);color:var(--text);}
+.ot-icon-btn.danger:hover{background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.3);}
+
+/* PAGE 8: client detail */
+.cd-wrap{padding:24px 32px;max-width:1500px;margin:0 auto;font-family:'DM Sans',sans-serif;}
+.cd-back{background:transparent;border:1px solid var(--border);color:var(--text2);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:.78rem;font-weight:500;margin-bottom:20px;}
+.cd-back:hover{background:var(--surface2);color:var(--text);}
+.cd-header{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 28px;margin-bottom:20px;}
+.cd-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+.cd-cust-name{font-size:1.7rem;font-weight:700;color:var(--text);letter-spacing:-.5px;}
+.cd-cust-meta{display:flex;gap:18px;margin-top:8px;flex-wrap:wrap;}
+.cd-meta-item{font-size:.82rem;color:var(--text3);}
+.cd-meta-item b{color:var(--text2);font-weight:600;}
+.cd-header-stats{display:flex;gap:24px;align-items:center;flex-wrap:wrap;}
+.cd-hs{text-align:center;}
+.cd-hs-lbl{font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;font-weight:600;}
+.cd-hs-val{font-size:1.6rem;font-weight:700;color:var(--text);margin-top:4px;}
+.cd-hs-val.good{color:#34d399;} .cd-hs-val.warn{color:#fbbf24;} .cd-hs-val.bad{color:#f87171;}
+.cd-grid{display:grid;grid-template-columns:1fr;gap:20px;}
+.cd-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 26px;}
+.cd-card-title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.cd-card-title .icon{opacity:.7;}
+.cd-card-title .badge{margin-left:auto;font-size:.7rem;color:var(--text3);font-weight:500;}
+/* Phase timeline */
+.cd-timeline{display:flex;align-items:flex-start;justify-content:space-between;position:relative;padding:8px 0 4px;}
+.cd-timeline::before{content:'';position:absolute;top:22px;left:24px;right:24px;height:2px;background:var(--border);z-index:0;}
+.cd-timeline-fill{position:absolute;top:22px;left:24px;height:2px;background:linear-gradient(90deg,#0ea5e9,#10b981);z-index:1;transition:width .4s;}
+.cd-tl-step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;text-align:center;cursor:pointer;}
+.cd-tl-dot{width:44px;height:44px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.95rem;color:var(--text3);font-weight:700;transition:all .2s;}
+.cd-tl-step.done .cd-tl-dot{background:#10b981;border-color:#10b981;color:#fff;}
+.cd-tl-step.active .cd-tl-dot{background:#0ea5e9;border-color:#0ea5e9;color:#fff;box-shadow:0 0 0 4px rgba(14,165,233,.2);}
+.cd-tl-lbl{font-size:.74rem;color:var(--text3);margin-top:10px;font-weight:600;max-width:120px;line-height:1.3;}
+.cd-tl-step.done .cd-tl-lbl,.cd-tl-step.active .cd-tl-lbl{color:var(--text);}
+/* Tasks */
+.cd-tasks{display:flex;flex-direction:column;gap:8px;}
+.cd-task-row{display:grid;grid-template-columns:1fr 160px 130px 36px;gap:14px;align-items:center;padding:12px 14px;background:var(--surface2);border-radius:10px;border:1px solid transparent;transition:border-color .15s;}
+.cd-task-row:hover{border-color:var(--border);}
+.cd-task-name{font-weight:600;color:var(--text);font-size:.88rem;}
+.cd-task-owner{font-size:.74rem;color:var(--text3);margin-top:2px;}
+.cd-task-status{padding:5px 10px;border-radius:8px;font-size:.74rem;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;cursor:pointer;width:100%;}
+.cd-task-date{font-size:.78rem;color:var(--text3);background:transparent;border:1px solid var(--border);padding:5px 8px;border-radius:8px;color:var(--text2);font-family:'DM Sans',sans-serif;width:100%;}
+.cd-task-del{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:1rem;padding:4px;border-radius:6px;}
+.cd-task-del:hover{color:#f87171;background:rgba(239,68,68,.1);}
+.cd-add-task-row{display:flex;gap:8px;margin-top:12px;}
+.cd-add-task-row input{flex:1;background:var(--surface2);border:1px solid var(--border);padding:9px 12px;border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;}
+.cd-st-Done{background:rgba(16,185,129,.15)!important;color:#34d399!important;border-color:rgba(16,185,129,.3)!important;}
+.cd-st-InProgress{background:rgba(59,130,246,.15)!important;color:#60a5fa!important;border-color:rgba(59,130,246,.3)!important;}
+.cd-st-Upcoming{background:rgba(107,114,128,.15)!important;color:#9ca3af!important;border-color:rgba(107,114,128,.25)!important;}
+.cd-st-Delayed{background:rgba(239,68,68,.15)!important;color:#f87171!important;border-color:rgba(239,68,68,.3)!important;}
+.cd-st-NA{background:rgba(75,85,99,.1)!important;color:#6b7280!important;border-color:rgba(75,85,99,.2)!important;font-style:italic;}
+/* Progress by area */
+.cd-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+.cd-area{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.cd-area-name{font-weight:600;color:var(--text);font-size:.82rem;display:flex;justify-content:space-between;}
+.cd-area-bar{height:6px;background:var(--surface);border-radius:3px;overflow:hidden;margin-top:10px;}
+.cd-area-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#0ea5e9,#10b981);transition:width .3s;}
+
+/* Modal for new/edit order */
+.ot-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1000;}
+.ot-modal.open{display:flex;}
+.ot-modal-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px 28px;width:min(480px,92vw);}
+.ot-modal-title{font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:18px;}
+.ot-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.ot-field label{font-size:.72rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.ot-field input,.ot-field select{background:var(--surface2);border:1px solid var(--border);padding:10px 12px;border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;}
+.ot-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
+</style>
+
+<div id="page7" class="page">
+  <div class="ot-wrap">
+    <div class="ot-head">
+      <div>
+        <div class="ot-title">📦 Order Tracker</div>
+        <div class="ot-sub">Customer onboarding pipeline — track every project from contract signed to ongoing.</div>
+      </div>
+      <div class="ot-actions">
+        <button class="ot-btn ot-btn-ghost" onclick="otRefresh()">↻ Refresh</button>
+        <button class="ot-btn" onclick="otOpenNewOrder()">+ New Order</button>
+      </div>
+    </div>
+    <div class="ot-stats" id="otStats"></div>
+    <div class="ot-tbl-wrap">
+      <table class="ot-tbl">
+        <thead><tr>
+          <th>Customer</th>
+          <th>Current Phase</th>
+          <th>Overall Progress</th>
+          <th>Tasks</th>
+          <th>Health</th>
+          <th style="text-align:right">Actions</th>
+        </tr></thead>
+        <tbody id="otTbody"></tbody>
+      </table>
+      <div id="otEmpty" class="ot-empty" style="display:none;">
+        <div class="ot-empty-icon">📭</div>
+        <div style="font-weight:600;color:var(--text2);margin-bottom:4px;">No orders yet</div>
+        <div style="font-size:.82rem;">Click <b>+ New Order</b> to start tracking your first customer.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE 8: CLIENT DETAIL DASHBOARD ════════════════ -->
+<div id="page8" class="page">
+  <div class="cd-wrap">
+    <button class="cd-back" onclick="showPage(7)">← Back to Orders</button>
+    <div class="cd-header">
+      <div class="cd-header-row">
+        <div>
+          <div class="cd-cust-name" id="cdCustName">—</div>
+          <div class="cd-cust-meta" id="cdCustMeta"></div>
+        </div>
+        <div class="cd-header-stats" id="cdHeaderStats"></div>
+      </div>
+    </div>
+    <div class="cd-grid">
+      <div class="cd-card">
+        <div class="cd-card-title"><span class="icon">📈</span>Phase Timeline<span class="badge" id="cdPhaseBadge"></span></div>
+        <div class="cd-timeline" id="cdTimeline"></div>
+      </div>
+      <div class="cd-card">
+        <div class="cd-card-title"><span class="icon">✅</span>Task Tracker<span class="badge" id="cdTasksBadge"></span></div>
+        <div class="cd-tasks" id="cdTasks"></div>
+        <div class="cd-add-task-row">
+          <input id="cdNewTaskName" type="text" placeholder="Add a new task..." />
+          <button class="ot-btn" onclick="cdAddTask()">+ Add</button>
+        </div>
+      </div>
+      <div class="cd-card">
+        <div class="cd-card-title"><span class="icon">📊</span>Progress by Area</div>
+        <div class="cd-areas" id="cdAreas"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Order Modal -->
+<div id="otNewModal" class="ot-modal" onclick="closeModal('otNewModal',event)">
+  <div class="ot-modal-card">
+    <div class="ot-modal-title" id="otModalTitle">Create New Order</div>
+    <div class="ot-field"><label>Customer Name *</label><input id="otFldName" type="text" placeholder="e.g. Acme Hotels" /></div>
+    <div class="ot-field"><label>Industry</label><input id="otFldIndustry" type="text" placeholder="e.g. Hospitality" /></div>
+    <div class="ot-field"><label>Current Phase</label>
+      <select id="otFldPhase">
+        <option>Contract Signed</option>
+        <option>Day 1 - Onboarding</option>
+        <option>Week 1</option>
+        <option>Weeks 2-8</option>
+        <option>Ongoing</option>
+      </select>
+    </div>
+    <div class="ot-modal-actions">
+      <button class="ot-btn ot-btn-ghost" onclick="closeModalId('otNewModal')">Cancel</button>
+      <button class="ot-btn" id="otSaveBtn" onclick="otSaveOrder()">Save Order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════ ORDER TRACKER ═══════════════ */
+const OT_PHASES = ['Contract Signed','Day 1 - Onboarding','Week 1','Weeks 2-8','Ongoing'];
+const OT_DEFAULT_TASKS = [
+  {name:'MPC Insights & Analytics', area:'Analytics', status:'Upcoming'},
+  {name:'CMS (DAM, Features)',      area:'CMS',       status:'Upcoming'},
+  {name:'Local Onboarding',         area:'Local',     status:'Upcoming'},
+  {name:'Paid Onboarding',          area:'Paid',      status:'Upcoming'},
+  {name:'Local Setup',              area:'Local',     status:'Upcoming'},
+  {name:'Paid Setup',               area:'Paid',      status:'Upcoming'},
+  {name:'Website Build',            area:'Website',   status:'Upcoming'},
+  {name:'Health Dashboard',         area:'Health',    status:'Upcoming'}
+];
+const OT_STATUSES = ['Upcoming','In Progress','Done','Delayed','N/A'];
+
+let OT_ORDERS = [];
+let OT_CURRENT_ID = null;
+let OT_EDITING_ID = null;
+
+async function otFetch(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({'Content-Type':'application/json','X-Admin-Token':'dxpt_admin_key'}, opts.headers||{});
+  const r = await fetch('/api' + path, opts);
+  if(!r.ok){ const t = await r.text(); throw new Error(t || r.statusText); }
+  return r.json();
+}
+
+async function otLoad(){
+  try {
+    OT_ORDERS = await otFetch('/orders');
+  } catch(e){
+    console.error('Failed to load orders', e);
+    OT_ORDERS = [];
+  }
+  otRender();
+}
+function otRefresh(){ otLoad(); }
+
+function otCalcProgress(order){
+  const tasks = (order.tasks||[]).filter(t => t.status !== 'N/A');
+  if(tasks.length === 0) return {pct:0, done:0, total:0};
+  const done = tasks.filter(t => t.status === 'Done').length;
+  return {pct: Math.round(done/tasks.length*100), done, total:tasks.length};
+}
+function otCalcHealth(order){
+  const tasks = (order.tasks||[]).filter(t => t.status !== 'N/A');
+  if(tasks.length === 0) return 100;
+  const delayed = tasks.filter(t => t.status === 'Delayed').length;
+  const done = tasks.filter(t => t.status === 'Done').length;
+  const score = Math.round(((done*1.0) - (delayed*0.5)) / tasks.length * 100);
+  return Math.max(0, Math.min(100, score + 50));
+}
+function otHealthClass(s){ return s>=75?'good': s>=50?'warn':'bad'; }
+
+function otPhaseClass(phase){
+  if(!phase) return 'Contract';
+  if(phase.startsWith('Contract')) return 'Contract';
+  if(phase.startsWith('Day')) return 'Day';
+  if(phase === 'Week 1') return 'Week1';
+  if(phase.startsWith('Weeks')) return 'Weeks';
+  if(phase === 'Ongoing') return 'Ongoing';
+  return 'Contract';
+}
+
+function otRender(){
+  const tbody = document.getElementById('otTbody');
+  const empty = document.getElementById('otEmpty');
+  const stats = document.getElementById('otStats');
+  if(!tbody) return;
+
+  // stats
+  const total = OT_ORDERS.length;
+  const ongoing = OT_ORDERS.filter(o => o.phase === 'Ongoing').length;
+  const inFlight = OT_ORDERS.filter(o => o.phase !== 'Ongoing' && o.phase !== 'Contract Signed').length;
+  const avgProg = total ? Math.round(OT_ORDERS.reduce((s,o)=> s+otCalcProgress(o).pct, 0)/total) : 0;
+  stats.innerHTML = [
+    {l:'Total Orders', v: total},
+    {l:'In Flight', v: inFlight},
+    {l:'Live / Ongoing', v: ongoing},
+    {l:'Avg Progress', v: avgProg + '%'}
+  ].map(s => '<div class="ot-stat"><div class="ot-stat-lbl">'+s.l+'</div><div class="ot-stat-val">'+s.v+'</div></div>').join('');
+
+  if(OT_ORDERS.length === 0){
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = OT_ORDERS.map(o => {
+    const p = otCalcProgress(o);
+    const h = otCalcHealth(o);
+    const hc = otHealthClass(h);
+    const phaseCls = otPhaseClass(o.phase);
+    const safeName = (o.customerName||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    const safeInd = (o.industry||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    return '<tr onclick="otOpenDetail('+o._id+')">'+
+      '<td><div class="ot-cust">'+safeName+'</div><div class="ot-ind">'+(safeInd||'—')+'</div></td>'+
+      '<td><span class="ot-phase-pill ot-phase-'+phaseCls+'">'+(o.phase||'Contract Signed')+'</span></td>'+
+      '<td><div class="ot-prog-row"><div class="ot-prog-bar"><div class="ot-prog-fill" style="width:'+p.pct+'%"></div></div><div class="ot-prog-pct">'+p.pct+'%</div></div></td>'+
+      '<td><span class="ot-tasks-cnt">'+p.done+' / '+p.total+'</span></td>'+
+      '<td><span class="ot-health ot-health-'+hc+'"><span class="ot-health-dot"></span>'+h+'</span></td>'+
+      '<td onclick="event.stopPropagation()"><div class="ot-row-actions">'+
+        '<button class="ot-icon-btn" title="Edit" onclick="otEditOrder('+o._id+')">✎</button>'+
+        '<button class="ot-icon-btn danger" title="Delete" onclick="otDeleteOrder('+o._id+')">✕</button>'+
+      '</div></td>'+
+    '</tr>';
+  }).join('');
+}
+
+function otOpenNewOrder(){
+  OT_EDITING_ID = null;
+  document.getElementById('otModalTitle').textContent = 'Create New Order';
+  document.getElementById('otFldName').value = '';
+  document.getElementById('otFldIndustry').value = '';
+  document.getElementById('otFldPhase').value = 'Contract Signed';
+  openModalId('otNewModal');
+  setTimeout(()=>document.getElementById('otFldName').focus(), 50);
+}
+function otEditOrder(id){
+  const o = OT_ORDERS.find(x => x._id === id); if(!o) return;
+  OT_EDITING_ID = id;
+  document.getElementById('otModalTitle').textContent = 'Edit Order';
+  document.getElementById('otFldName').value = o.customerName||'';
+  document.getElementById('otFldIndustry').value = o.industry||'';
+  document.getElementById('otFldPhase').value = o.phase||'Contract Signed';
+  openModalId('otNewModal');
+}
+async function otSaveOrder(){
+  const name = document.getElementById('otFldName').value.trim();
+  const industry = document.getElementById('otFldIndustry').value.trim();
+  const phase = document.getElementById('otFldPhase').value;
+  if(!name){ alert('Customer name is required'); return; }
+  const btn = document.getElementById('otSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    if(OT_EDITING_ID){
+      await otFetch('/orders/'+OT_EDITING_ID, {method:'PUT', body: JSON.stringify({customerName:name, industry, phase})});
+    } else {
+      const data = {tasks: OT_DEFAULT_TASKS.map(t => Object.assign({}, t, {dueDate:''}))};
+      await otFetch('/orders', {method:'POST', body: JSON.stringify({customerName:name, industry, phase, data})});
+    }
+    closeModalId('otNewModal');
+    await otLoad();
+  } catch(e){ alert('Save failed: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Save Order'; }
+}
+async function otDeleteOrder(id){
+  const o = OT_ORDERS.find(x => x._id === id); if(!o) return;
+  if(!confirm('Delete order for "'+o.customerName+'"? This cannot be undone.')) return;
+  try { await otFetch('/orders/'+id, {method:'DELETE'}); await otLoad(); }
+  catch(e){ alert('Delete failed: ' + e.message); }
+}
+
+function otOpenDetail(id){
+  OT_CURRENT_ID = id;
+  showPage(8);
+  cdRender();
+}
+
+/* ═══════════════ CLIENT DETAIL ═══════════════ */
+function cdCurrent(){ return OT_ORDERS.find(o => o._id === OT_CURRENT_ID); }
+
+async function cdSave(){
+  const o = cdCurrent(); if(!o) return;
+  const data = Object.assign({}, o);
+  delete data._id; delete data.customerName; delete data.industry; delete data.phase; delete data.createdAt; delete data.updatedAt;
+  try {
+    await otFetch('/orders/'+o._id, {method:'PUT', body: JSON.stringify({phase: o.phase, data})});
+  } catch(e){ console.error('Auto-save failed', e); }
+}
+
+function cdRender(){
+  const o = cdCurrent(); if(!o) return;
+  document.getElementById('cdCustName').textContent = o.customerName || '—';
+
+  const created = o.createdAt ? new Date(o.createdAt).toLocaleDateString() : '—';
+  const _esc = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+  document.getElementById('cdCustMeta').innerHTML =
+    '<div class="cd-meta-item"><b>Industry:</b> '+_esc(o.industry||'—')+'</div>'+
+    '<div class="cd-meta-item"><b>Created:</b> '+_esc(created)+'</div>'+
+    '<div class="cd-meta-item"><b>Order ID:</b> #'+Number(o._id)+'</div>';
+
+  const p = otCalcProgress(o);
+  const h = otCalcHealth(o);
+  const hc = otHealthClass(h);
+  document.getElementById('cdHeaderStats').innerHTML =
+    '<div class="cd-hs"><div class="cd-hs-lbl">Progress</div><div class="cd-hs-val">'+p.pct+'%</div></div>'+
+    '<div class="cd-hs"><div class="cd-hs-lbl">Tasks</div><div class="cd-hs-val">'+p.done+'/'+p.total+'</div></div>'+
+    '<div class="cd-hs"><div class="cd-hs-lbl">Health</div><div class="cd-hs-val '+hc+'">'+h+'</div></div>';
+
+  // Phase timeline
+  const curIdx = OT_PHASES.indexOf(o.phase || 'Contract Signed');
+  document.getElementById('cdPhaseBadge').textContent = 'Currently: ' + (o.phase||'Contract Signed');
+  const tl = document.getElementById('cdTimeline');
+  const fillPct = OT_PHASES.length>1 ? (curIdx/(OT_PHASES.length-1))*100 : 0;
+  tl.innerHTML = '<div class="cd-timeline-fill" style="width:calc('+fillPct+'% - '+(fillPct>0?0:0)+'px)"></div>' +
+    OT_PHASES.map((ph,i) => {
+      const cls = i < curIdx ? 'done' : (i === curIdx ? 'active' : '');
+      return '<div class="cd-tl-step '+cls+'" onclick="cdSetPhase(\''+ph+'\')">'+
+        '<div class="cd-tl-dot">'+(i<curIdx?'✓':(i+1))+'</div>'+
+        '<div class="cd-tl-lbl">'+ph+'</div>'+
+      '</div>';
+    }).join('');
+
+  // Tasks
+  const tasks = o.tasks || [];
+  document.getElementById('cdTasksBadge').textContent = p.done + ' of ' + p.total + ' complete';
+  const tasksEl = document.getElementById('cdTasks');
+  if(tasks.length === 0){
+    tasksEl.innerHTML = '<div style="color:var(--text3);text-align:center;padding:18px;font-size:.85rem;">No tasks yet — add one below.</div>';
+  } else {
+    tasksEl.innerHTML = tasks.map((t,i) => {
+      const stCls = 'cd-st-' + (t.status||'Upcoming').replace(/[\s\/]/g,'').replace('NA','NA');
+      const opts = OT_STATUSES.map(s => '<option'+(s===t.status?' selected':'')+'>'+s+'</option>').join('');
+      const safeName = (t.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+      const safeArea = (t.area||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+      return '<div class="cd-task-row">'+
+        '<div><div class="cd-task-name">'+safeName+'</div><div class="cd-task-owner">'+(safeArea||'General')+'</div></div>'+
+        '<select class="cd-task-status '+stCls+'" onchange="cdUpdateTask('+i+',\'status\',this.value)">'+opts+'</select>'+
+        '<input class="cd-task-date" type="date" value="'+(t.dueDate||'')+'" onchange="cdUpdateTask('+i+',\'dueDate\',this.value)" />'+
+        '<button class="cd-task-del" title="Remove" onclick="cdDeleteTask('+i+')">✕</button>'+
+      '</div>';
+    }).join('');
+  }
+
+  // Areas
+  const areas = {};
+  tasks.forEach(t => {
+    if(t.status === 'N/A') return;
+    const a = t.area || 'General';
+    if(!areas[a]) areas[a] = {done:0, total:0};
+    areas[a].total++;
+    if(t.status === 'Done') areas[a].done++;
+  });
+  const areasEl = document.getElementById('cdAreas');
+  const keys = Object.keys(areas);
+  if(keys.length === 0){
+    areasEl.innerHTML = '<div style="color:var(--text3);font-size:.85rem;">No tracked areas yet.</div>';
+  } else {
+    const _esc2 = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+    areasEl.innerHTML = keys.map(k => {
+      const pct = areas[k].total ? Math.round(areas[k].done/areas[k].total*100) : 0;
+      return '<div class="cd-area">'+
+        '<div class="cd-area-name"><span>'+_esc2(k)+'</span><span>'+pct+'%</span></div>'+
+        '<div style="font-size:.72rem;color:var(--text3);margin-top:4px;">'+areas[k].done+' / '+areas[k].total+' tasks</div>'+
+        '<div class="cd-area-bar"><div class="cd-area-fill" style="width:'+pct+'%"></div></div>'+
+      '</div>';
+    }).join('');
+  }
+}
+
+function cdSetPhase(phase){
+  const o = cdCurrent(); if(!o) return;
+  if(OT_PHASES.indexOf(phase) < 0) return;
+  o.phase = phase;
+  cdRender();
+  cdSave();
+}
+function cdUpdateTask(idx, field, value){
+  const o = cdCurrent(); if(!o || !o.tasks || !o.tasks[idx]) return;
+  o.tasks[idx][field] = value;
+  cdRender();
+  cdSave();
+}
+function cdDeleteTask(idx){
+  const o = cdCurrent(); if(!o || !o.tasks) return;
+  if(!confirm('Remove this task?')) return;
+  o.tasks.splice(idx,1);
+  cdRender();
+  cdSave();
+}
+function cdAddTask(){
+  const o = cdCurrent(); if(!o) return;
+  const inp = document.getElementById('cdNewTaskName');
+  const name = inp.value.trim();
+  if(!name) return;
+  if(!o.tasks) o.tasks = [];
+  o.tasks.push({name, area:'General', status:'Upcoming', dueDate:''});
+  inp.value = '';
+  cdRender();
+  cdSave();
+}
+
+/* hook into showPage to lazy-load on first visit */
+(function(){
+  const _orig = window.showPage;
+  let otLoaded = false;
+  window.showPage = function(n){
+    _orig(n);
+    if(n === 7 && !otLoaded){ otLoaded = true; otLoad(); }
+    if(n === 7 && otLoaded){ otRender(); }
+  };
+})();
 </script>
 
 </body>
