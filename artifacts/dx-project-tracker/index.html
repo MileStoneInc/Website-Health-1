@@ -7033,7 +7033,22 @@ function otEditOrder(id){
   document.getElementById('otFldName').value = o.customerName||'';
   document.getElementById('otFldIndustry').value = o.industry||'';
   document.getElementById('otFldPhase').value = o.phase||'Contract Signed';
-  document.getElementById('otFldFeaturesWrap').style.display = 'none';
+  document.getElementById('otFldFeaturesWrap').style.display = '';
+  // Build features list: defaults (checked if order has them) + any custom services already on order
+  const existingTasks = o.tasks || [];
+  const existingNames = existingTasks.map(t => (t.name||'').toLowerCase());
+  const list = OT_DEFAULT_TASKS.map(d => {
+    const has = existingNames.indexOf(d.name.toLowerCase()) >= 0;
+    return Object.assign({}, d, {selected: has, custom: false});
+  });
+  existingTasks.forEach(t => {
+    const isDefault = OT_DEFAULT_TASKS.some(d => d.name.toLowerCase() === (t.name||'').toLowerCase());
+    if(!isDefault){
+      list.push({name: t.name, area: t.area || 'Custom', status: t.status || 'Upcoming', selected: true, custom: true});
+    }
+  });
+  OT_MODAL_FEATURES = list;
+  otRenderModalFeatures();
   openModalId('otNewModal');
 }
 async function otSaveOrder(){
@@ -7044,7 +7059,29 @@ async function otSaveOrder(){
   const btn = document.getElementById('otSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
   try {
     if(OT_EDITING_ID){
-      await otFetch('/orders/'+OT_EDITING_ID, {method:'PUT', body: JSON.stringify({customerName:name, industry, phase})});
+      const existing = OT_ORDERS.find(x => x._id === OT_EDITING_ID);
+      const prevTasks = (existing && existing.tasks) || [];
+      const selected = OT_MODAL_FEATURES.filter(f => f.selected);
+      // Merge: keep status/dueDate from existing tasks for services that remain; add new ones as Upcoming.
+      const mergedTasks = selected.map(f => {
+        const prev = prevTasks.find(t => (t.name||'').toLowerCase() === f.name.toLowerCase());
+        if(prev) return prev;
+        return {name: f.name, area: f.area || 'General', status: 'Upcoming', dueDate: ''};
+      });
+      // Keep any one-off non-service tasks the user added in the detail page that aren't in the picker
+      // (These are tasks not matching any feature in the modal list at all.)
+      const modalNames = OT_MODAL_FEATURES.map(f => f.name.toLowerCase());
+      prevTasks.forEach(t => {
+        if(modalNames.indexOf((t.name||'').toLowerCase()) < 0){
+          mergedTasks.push(t);
+        }
+      });
+      // Build complete data payload to preserve any other fields on data jsonb
+      const dataPayload = Object.assign({}, existing || {});
+      delete dataPayload._id; delete dataPayload.customerName; delete dataPayload.industry;
+      delete dataPayload.phase; delete dataPayload.createdAt; delete dataPayload.updatedAt;
+      dataPayload.tasks = mergedTasks;
+      await otFetch('/orders/'+OT_EDITING_ID, {method:'PUT', body: JSON.stringify({customerName:name, industry, phase, data: dataPayload})});
     } else {
       const selected = OT_MODAL_FEATURES.filter(f => f.selected);
       if(selected.length === 0){
