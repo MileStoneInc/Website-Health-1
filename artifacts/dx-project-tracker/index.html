@@ -6800,8 +6800,8 @@ loadDB();
         <div class="cd-card-title"><span class="icon">✅</span>Task Tracker<span class="badge" id="cdTasksBadge"></span></div>
         <div class="cd-tasks" id="cdTasks"></div>
         <div class="cd-add-task-row">
-          <input id="cdNewTaskName" type="text" placeholder="Add a one-off task..." onkeydown="if(event.key==='Enter'){event.preventDefault();cdAddTask();}" />
-          <button class="ot-btn" onclick="cdAddTask()">+ Add</button>
+          <input id="cdNewTaskName" type="text" placeholder="Add new service / task (e.g. Reputation Management)" onkeydown="if(event.key==='Enter'){event.preventDefault();cdAddTask();}" />
+          <button type="button" class="ot-btn" onclick="cdAddTask()">+ Add</button>
         </div>
       </div>
     </div>
@@ -7197,15 +7197,33 @@ function cdDeleteTask(idx){
   cdSave();
 }
 function cdAddTask(){
-  const o = cdCurrent(); if(!o) return;
+  const o = cdCurrent();
+  if(!o){ alert('Please open a customer first.'); return; }
   const inp = document.getElementById('cdNewTaskName');
-  const name = inp.value.trim();
-  if(!name) return;
+  const name = (inp && inp.value || '').trim();
+  if(!name){
+    if(inp){ inp.focus(); inp.style.borderColor = '#ef4444'; setTimeout(()=>{ inp.style.borderColor=''; }, 1200); }
+    return;
+  }
   if(!o.tasks) o.tasks = [];
-  o.tasks.push({name, area:'General', status:'Upcoming', dueDate:''});
+  if(o.tasks.some(t => (t.name||'').toLowerCase() === name.toLowerCase())){
+    alert('"'+name+'" already exists for this customer.');
+    return;
+  }
+  o.tasks.push({name, area:'Custom', status:'Upcoming', dueDate:''});
   inp.value = '';
   cdRender();
   cdSave();
+  // Highlight newly added row briefly
+  setTimeout(()=>{
+    const rows = document.querySelectorAll('#cdTasks .cd-task-row');
+    const last = rows[rows.length-1];
+    if(last){
+      last.style.transition = 'background-color .6s ease';
+      last.style.backgroundColor = 'rgba(16,185,129,.18)';
+      setTimeout(()=>{ last.style.backgroundColor=''; }, 900);
+    }
+  }, 30);
 }
 function cdAddService(){
   const o = cdCurrent(); if(!o) return;
