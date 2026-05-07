@@ -1,0 +1,130 @@
+Page 1 – Orders List Dashboard
+
+Create a main dashboard page that displays all active/new client orders in a clean table or card-based layout.
+
+Fields Required
+Customer Name
+Industry
+Current Phase (dropdown selection)
+Contract Signed
+Day 1
+Week 1
+Weeks 2–8
+Ongoing
+Overall Progress %
+This value should automatically calculate based on completed tasks from the detail page.
+Task Status Summary
+Example: 5 / 12 Completed
+Count only applicable tasks.
+Tasks marked as N/A should be excluded from total task calculation.
+Progress Bar Indicator
+Quick Status Color Indicators based on progress
+Functional Requirements
+Add New Order button
+Edit Order option
+Delete Order option
+Search and filter functionality
+Responsive table/cards for mobile devices
+Clicking on a client name or “View Details” should open the client detail page.
+Total Task Logic
+
+Total tasks should dynamically calculate based on the features/services purchased by the client.
+
+Page 2 – Client Detail Dashboard
+
+When a user clicks on a client from Page 1, open a dedicated client dashboard page.
+
+The page should visually match the attached onboarding/progress reference layout with:
+
+Modern dark UI
+Timeline progress sections
+Status cards
+Progress widgets
+Task tracker
+Area-wise completion tracking
+Client Detail Page Sections
+1. Header Section
+
+Display:
+
+Client Name
+Industry
+Current Phase
+Days Since Contract Signed
+Overall Health Score
+Overall Completion %
+2. Onboarding Timeline / Phase Tracker
+
+Display phases in a horizontal timeline or card layout:
+
+Contract Signed
+Day 1 – Onboarding
+Week 1
+Weeks 2–8
+Ongoing
+
+Each phase should show:
+
+Status badge
+Done
+Active
+Upcoming
+Delayed
+Completion percentage
+Delay indicator if applicable
+3. Task Tracker Section
+
+Include the following tasks:
+
+MPC Insights & Analytics
+CMS (DAM, Features)
+Local Onboarding
+Paid Onboarding
+Local Setup
+Paid Setup
+Website Build
+Health Dashboard
+
+Each task should support:
+
+Status dropdown
+Done
+In Progress
+Upcoming
+Delayed
+N/A
+Notes/comments
+Assigned owner
+Last updated date
+Progress percentage
+4. Progress by Area
+
+Show progress bars/cards for:
+
+MPC
+CMS
+Local
+Paid
+Website
+Health Dashboard
+
+Each should display:
+
+Completion %
+Visual progress bar
+Color-coded status
+Additional Requirements
+UI/UX
+Modern professional dark theme
+Smooth hover effects and animations
+Responsive design
+Compact readable layout
+Use cards, progress bars, badges, and timeline visuals similar to attached references
+Data Logic
+Overall progress should auto-calculate from completed tasks
+Exclude N/A tasks from calculations
+Delay tracking should impact health score
+Health score should dynamically calculate based on:
+Delays
+Completed tasks
+Pending critical items
