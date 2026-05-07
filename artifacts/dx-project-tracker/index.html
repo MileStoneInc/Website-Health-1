@@ -6797,24 +6797,12 @@ loadDB();
         <div class="cd-timeline" id="cdTimeline"></div>
       </div>
       <div class="cd-card">
-        <div class="cd-card-title"><span class="icon">🛒</span>Purchased Features / Services<span class="badge" id="cdSvcBadge"></span></div>
-        <div id="cdServices" class="cd-svc-pills"></div>
-        <div class="cd-add-task-row">
-          <input id="cdNewSvcName" type="text" placeholder="Add new purchased service (e.g. Reputation Management)" onkeydown="if(event.key==='Enter'){event.preventDefault();cdAddService();}" />
-          <button class="ot-btn" onclick="cdAddService()">+ Add Service</button>
-        </div>
-      </div>
-      <div class="cd-card">
         <div class="cd-card-title"><span class="icon">✅</span>Task Tracker<span class="badge" id="cdTasksBadge"></span></div>
         <div class="cd-tasks" id="cdTasks"></div>
         <div class="cd-add-task-row">
-          <input id="cdNewTaskName" type="text" placeholder="Add a one-off task (not a purchased service)..." onkeydown="if(event.key==='Enter'){event.preventDefault();cdAddTask();}" />
+          <input id="cdNewTaskName" type="text" placeholder="Add a one-off task..." onkeydown="if(event.key==='Enter'){event.preventDefault();cdAddTask();}" />
           <button class="ot-btn" onclick="cdAddTask()">+ Add</button>
         </div>
-      </div>
-      <div class="cd-card">
-        <div class="cd-card-title"><span class="icon">📊</span>Progress by Area</div>
-        <div class="cd-areas" id="cdAreas"></div>
       </div>
     </div>
   </div>
@@ -6848,11 +6836,9 @@ loadDB();
       <div class="ot-field"><label>Industry</label><input id="otFldIndustry" type="text" placeholder="e.g. Hospitality" /></div>
       <div class="ot-field"><label>Current Phase</label>
         <select id="otFldPhase">
-          <option>Contract Signed</option>
-          <option>Day 1 - Onboarding</option>
+          <option>Day 1</option>
           <option>Week 1</option>
-          <option>Weeks 2-8</option>
-          <option>Ongoing</option>
+          <option>Week 2 to 9</option>
         </select>
       </div>
       <div class="ot-field" id="otFldFeaturesWrap">
@@ -6874,7 +6860,7 @@ loadDB();
 
 <script>
 /* ═══════════════ ORDER TRACKER ═══════════════ */
-const OT_PHASES = ['Contract Signed','Day 1 - Onboarding','Week 1','Weeks 2-8','Ongoing'];
+const OT_PHASES = ['Day 1','Week 1','Week 2 to 9'];
 const OT_DEFAULT_TASKS = [
   {name:'MPC Insights & Analytics', area:'Analytics', status:'Upcoming'},
   {name:'CMS (DAM, Features)',      area:'CMS',       status:'Upcoming'},
@@ -6927,13 +6913,20 @@ function otCalcHealth(order){
 function otHealthClass(s){ return s>=75?'good': s>=50?'warn':'bad'; }
 
 function otPhaseClass(phase){
-  if(!phase) return 'Contract';
-  if(phase.startsWith('Contract')) return 'Contract';
-  if(phase.startsWith('Day')) return 'Day';
+  if(!phase) return 'Day';
+  if(phase === 'Day 1' || phase.indexOf('Day') === 0) return 'Day';
   if(phase === 'Week 1') return 'Week1';
-  if(phase.startsWith('Weeks')) return 'Weeks';
+  if(phase.indexOf('Week 2') === 0 || phase.indexOf('Weeks') === 0) return 'Weeks';
   if(phase === 'Ongoing') return 'Ongoing';
-  return 'Contract';
+  if(phase.indexOf('Contract') === 0) return 'Contract';
+  return 'Day';
+}
+function otDaysSinceSign(order){
+  if(!order || !order.createdAt) return null;
+  const d = new Date(order.createdAt);
+  if(isNaN(d.getTime())) return null;
+  const ms = Date.now() - d.getTime();
+  return Math.max(0, Math.floor(ms / 86400000));
 }
 
 function otRender(){
@@ -6944,13 +6937,13 @@ function otRender(){
 
   // stats
   const total = OT_ORDERS.length;
-  const ongoing = OT_ORDERS.filter(o => o.phase === 'Ongoing').length;
-  const inFlight = OT_ORDERS.filter(o => o.phase !== 'Ongoing' && o.phase !== 'Contract Signed').length;
+  const ongoing = OT_ORDERS.filter(o => o.phase === 'Week 2 to 9').length;
+  const inFlight = OT_ORDERS.filter(o => OT_PHASES.indexOf(o.phase) >= 0).length;
   const avgProg = total ? Math.round(OT_ORDERS.reduce((s,o)=> s+otCalcProgress(o).pct, 0)/total) : 0;
   stats.innerHTML = [
     {l:'Total Orders', v: total},
     {l:'In Flight', v: inFlight},
-    {l:'Live / Ongoing', v: ongoing},
+    {l:'In Week 2-9', v: ongoing},
     {l:'Avg Progress', v: avgProg + '%'}
   ].map(s => '<div class="ot-stat"><div class="ot-stat-lbl">'+s.l+'</div><div class="ot-stat-val">'+s.v+'</div></div>').join('');
 
@@ -7138,14 +7131,17 @@ function cdRender(){
   const p = otCalcProgress(o);
   const h = otCalcHealth(o);
   const hc = otHealthClass(h);
+  const days = otDaysSinceSign(o);
+  const daysStr = days == null ? '—' : days;
   document.getElementById('cdHeaderStats').innerHTML =
     '<div class="cd-hs"><div class="cd-hs-lbl">Progress</div><div class="cd-hs-val">'+p.pct+'%</div></div>'+
     '<div class="cd-hs"><div class="cd-hs-lbl">Tasks</div><div class="cd-hs-val">'+p.done+'/'+p.total+'</div></div>'+
+    '<div class="cd-hs"><div class="cd-hs-lbl">Days Since Sign</div><div class="cd-hs-val">'+daysStr+'</div></div>'+
     '<div class="cd-hs"><div class="cd-hs-lbl">Health</div><div class="cd-hs-val '+hc+'">'+h+'</div></div>';
 
   // Phase timeline
-  const curIdx = OT_PHASES.indexOf(o.phase || 'Contract Signed');
-  document.getElementById('cdPhaseBadge').textContent = 'Currently: ' + (o.phase||'Contract Signed');
+  const curIdx = OT_PHASES.indexOf(o.phase || 'Day 1');
+  document.getElementById('cdPhaseBadge').textContent = 'Currently: ' + (o.phase||'Day 1');
   const tl = document.getElementById('cdTimeline');
   const fillPct = OT_PHASES.length>1 ? (curIdx/(OT_PHASES.length-1))*100 : 0;
   tl.innerHTML = '<div class="cd-timeline-fill" style="width:calc('+fillPct+'% - '+(fillPct>0?0:0)+'px)"></div>' +
@@ -7156,25 +7152,6 @@ function cdRender(){
         '<div class="cd-tl-lbl">'+ph+'</div>'+
       '</div>';
     }).join('');
-
-  // Purchased Services
-  const allTasks = o.tasks || [];
-  const _esc3 = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
-  const svcEl = document.getElementById('cdServices');
-  document.getElementById('cdSvcBadge').textContent = allTasks.length + ' total';
-  if(allTasks.length === 0){
-    svcEl.innerHTML = '<div class="cd-svc-empty">No purchased services yet — add one below.</div>';
-  } else {
-    svcEl.innerHTML = allTasks.map((t,i) => {
-      const st = t.status || 'Upcoming';
-      const stCls = 'cd-st-' + st.replace(/[\s\/]/g,'');
-      return '<span class="cd-svc-pill">'+
-        _esc3(t.name||'Untitled')+
-        '<span class="svc-st '+stCls+'">'+_esc3(st)+'</span>'+
-        '<button class="svc-rm" title="Remove service" onclick="cdRemoveService('+i+')">✕</button>'+
-      '</span>';
-    }).join('');
-  }
 
   // Tasks
   const tasks = o.tasks || [];
@@ -7197,30 +7174,6 @@ function cdRender(){
     }).join('');
   }
 
-  // Areas
-  const areas = {};
-  tasks.forEach(t => {
-    if(t.status === 'N/A') return;
-    const a = t.area || 'General';
-    if(!areas[a]) areas[a] = {done:0, total:0};
-    areas[a].total++;
-    if(t.status === 'Done') areas[a].done++;
-  });
-  const areasEl = document.getElementById('cdAreas');
-  const keys = Object.keys(areas);
-  if(keys.length === 0){
-    areasEl.innerHTML = '<div style="color:var(--text3);font-size:.85rem;">No tracked areas yet.</div>';
-  } else {
-    const _esc2 = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
-    areasEl.innerHTML = keys.map(k => {
-      const pct = areas[k].total ? Math.round(areas[k].done/areas[k].total*100) : 0;
-      return '<div class="cd-area">'+
-        '<div class="cd-area-name"><span>'+_esc2(k)+'</span><span>'+pct+'%</span></div>'+
-        '<div style="font-size:.72rem;color:var(--text3);margin-top:4px;">'+areas[k].done+' / '+areas[k].total+' tasks</div>'+
-        '<div class="cd-area-bar"><div class="cd-area-fill" style="width:'+pct+'%"></div></div>'+
-      '</div>';
-    }).join('');
-  }
 }
 
 function cdSetPhase(phase){
