@@ -1329,7 +1329,7 @@ if((sessionStorage.getItem('dxpt_email')||'').toLowerCase()==='mansi.t@milestone
   <button class="nav-btn active" id="nav1" onclick="showPage(1)">Dashboard</button>
   <button class="nav-btn" id="nav2" onclick="showOrderLive()">Order Live</button>
   <button class="nav-btn" id="nav4" onclick="showPage(4)">🚀 Website Health</button>
-  <button class="nav-btn" id="nav7" onclick="showPage(7)">📦 Order Tracker</button>
+  <button class="nav-btn" id="nav7" onclick="showPage(7)">📦 New Order</button>
   <button class="nav-btn" id="nav5" onclick="showPage(5)" style="display:none">📋 Functional Report</button>
 </nav>
 
@@ -6720,6 +6720,9 @@ loadDB();
 .cd-task-del{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:1rem;padding:4px;border-radius:6px;}
 .cd-task-del:hover{color:#f87171;background:rgba(239,68,68,.1);}
 .cd-add-task-row{display:flex;gap:8px;margin-top:12px;}
+.ot-link{color:var(--accent,#0284c7);text-decoration:none;font-weight:600;font-size:.8rem;}
+.ot-link:hover{text-decoration:underline;}
+.ot-dash{color:var(--text3);font-size:.78rem;}
 .cd-add-task-row input{flex:1;background:var(--surface2);border:1px solid var(--border);padding:9px 12px;border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;}
 .cd-st-Done{background:rgba(16,185,129,.15)!important;color:#34d399!important;border-color:rgba(16,185,129,.3)!important;}
 .cd-st-InProgress{background:rgba(59,130,246,.15)!important;color:#60a5fa!important;border-color:rgba(59,130,246,.3)!important;}
@@ -6748,7 +6751,7 @@ loadDB();
   <div class="ot-wrap">
     <div class="ot-head">
       <div>
-        <div class="ot-title">📦 Order Tracker</div>
+        <div class="ot-title">📦 New Order</div>
         <div class="ot-sub">Customer onboarding pipeline — track every project from contract signed to ongoing.</div>
       </div>
       <div class="ot-actions">
@@ -6761,6 +6764,9 @@ loadDB();
       <table class="ot-tbl">
         <thead><tr>
           <th>Customer</th>
+          <th>Sales Order</th>
+          <th>Customer ID</th>
+          <th>Wrike ID</th>
           <th>Current Phase</th>
           <th>Overall Progress</th>
           <th>Tasks</th>
@@ -6834,6 +6840,15 @@ loadDB();
     <div class="ot-modal-body">
       <div class="ot-field"><label>Customer Name *</label><input id="otFldName" type="text" placeholder="e.g. Acme Hotels" /></div>
       <div class="ot-field"><label>Industry</label><input id="otFldIndustry" type="text" placeholder="e.g. Hospitality" /></div>
+      <div class="ot-field"><label>Customer ID</label><input id="otFldCustomerId" type="text" placeholder="e.g. C-12345" /></div>
+      <div class="ot-field-row" style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;">
+        <div class="ot-field"><label>Sales Order #</label><input id="otFldSalesOrderId" type="text" placeholder="e.g. SO-9981" /></div>
+        <div class="ot-field"><label>Sales Order Link</label><input id="otFldSalesOrderUrl" type="url" placeholder="https://..." /></div>
+      </div>
+      <div class="ot-field-row" style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;">
+        <div class="ot-field"><label>Wrike ID</label><input id="otFldWrikeId" type="text" placeholder="e.g. WR-4421" /></div>
+        <div class="ot-field"><label>Wrike Link</label><input id="otFldWrikeUrl" type="url" placeholder="https://www.wrike.com/..." /></div>
+      </div>
       <div class="ot-field"><label>Current Phase</label>
         <select id="otFldPhase">
           <option>Day 1</option>
@@ -6959,11 +6974,27 @@ function otRender(){
     const h = otCalcHealth(o);
     const hc = otHealthClass(h);
     const phaseCls = otPhaseClass(o.phase);
-    const safeName = (o.customerName||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-    const safeInd = (o.industry||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    const _e = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');};
+    const safeName = _e(o.customerName||'');
+    const safeInd = _e(o.industry||'');
+    const soId = _e(o.salesOrderId||'');
+    const soUrl = _e(o.salesOrderUrl||'');
+    const custId = _e(o.customerId||'');
+    const wrId = _e(o.wrikeId||'');
+    const wrUrl = _e(o.wrikeUrl||'');
+    const soCell = soId
+      ? (soUrl ? '<a class="ot-link" href="'+soUrl+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+soId+' ↗</a>' : soId)
+      : '<span class="ot-dash">—</span>';
+    const wrCell = wrId
+      ? (wrUrl ? '<a class="ot-link" href="'+wrUrl+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+wrId+' ↗</a>' : wrId)
+      : '<span class="ot-dash">—</span>';
+    const custCell = custId ? custId : '<span class="ot-dash">—</span>';
     return '<tr onclick="otOpenDetail('+o._id+')">'+
       '<td><div class="ot-cust">'+safeName+'</div><div class="ot-ind">'+(safeInd||'—')+'</div></td>'+
-      '<td><span class="ot-phase-pill ot-phase-'+phaseCls+'">'+(o.phase||'Contract Signed')+'</span></td>'+
+      '<td>'+soCell+'</td>'+
+      '<td>'+custCell+'</td>'+
+      '<td>'+wrCell+'</td>'+
+      '<td><span class="ot-phase-pill ot-phase-'+phaseCls+'">'+(o.phase||'Day 1')+'</span></td>'+
       '<td><div class="ot-prog-row"><div class="ot-prog-bar"><div class="ot-prog-fill" style="width:'+p.pct+'%"></div></div><div class="ot-prog-pct">'+p.pct+'%</div></div></td>'+
       '<td><span class="ot-tasks-cnt">'+p.done+' / '+p.total+'</span></td>'+
       '<td><span class="ot-health ot-health-'+hc+'"><span class="ot-health-dot"></span>'+h+'</span></td>'+
@@ -7012,7 +7043,12 @@ function otOpenNewOrder(){
   document.getElementById('otModalTitle').textContent = 'Create New Order';
   document.getElementById('otFldName').value = '';
   document.getElementById('otFldIndustry').value = '';
-  document.getElementById('otFldPhase').value = 'Contract Signed';
+  document.getElementById('otFldCustomerId').value = '';
+  document.getElementById('otFldSalesOrderId').value = '';
+  document.getElementById('otFldSalesOrderUrl').value = '';
+  document.getElementById('otFldWrikeId').value = '';
+  document.getElementById('otFldWrikeUrl').value = '';
+  document.getElementById('otFldPhase').value = 'Day 1';
   document.getElementById('otFldFeaturesWrap').style.display = '';
   OT_MODAL_FEATURES = OT_DEFAULT_TASKS.map(t => Object.assign({}, t, {selected: true, custom: false}));
   otRenderModalFeatures();
@@ -7025,7 +7061,13 @@ function otEditOrder(id){
   document.getElementById('otModalTitle').textContent = 'Edit Order';
   document.getElementById('otFldName').value = o.customerName||'';
   document.getElementById('otFldIndustry').value = o.industry||'';
-  document.getElementById('otFldPhase').value = o.phase||'Contract Signed';
+  document.getElementById('otFldCustomerId').value = o.customerId||'';
+  document.getElementById('otFldSalesOrderId').value = o.salesOrderId||'';
+  document.getElementById('otFldSalesOrderUrl').value = o.salesOrderUrl||'';
+  document.getElementById('otFldWrikeId').value = o.wrikeId||'';
+  document.getElementById('otFldWrikeUrl').value = o.wrikeUrl||'';
+  const phaseSel = document.getElementById('otFldPhase');
+  phaseSel.value = (OT_PHASES.indexOf(o.phase)>=0 ? o.phase : 'Day 1');
   document.getElementById('otFldFeaturesWrap').style.display = '';
   // Build features list: defaults (checked if order has them) + any custom services already on order
   const existingTasks = o.tasks || [];
@@ -7048,6 +7090,11 @@ async function otSaveOrder(){
   const name = document.getElementById('otFldName').value.trim();
   const industry = document.getElementById('otFldIndustry').value.trim();
   const phase = document.getElementById('otFldPhase').value;
+  const customerId = document.getElementById('otFldCustomerId').value.trim();
+  const salesOrderId = document.getElementById('otFldSalesOrderId').value.trim();
+  const salesOrderUrl = document.getElementById('otFldSalesOrderUrl').value.trim();
+  const wrikeId = document.getElementById('otFldWrikeId').value.trim();
+  const wrikeUrl = document.getElementById('otFldWrikeUrl').value.trim();
   if(!name){ alert('Customer name is required'); return; }
   const btn = document.getElementById('otSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
   try {
@@ -7074,6 +7121,11 @@ async function otSaveOrder(){
       delete dataPayload._id; delete dataPayload.customerName; delete dataPayload.industry;
       delete dataPayload.phase; delete dataPayload.createdAt; delete dataPayload.updatedAt;
       dataPayload.tasks = mergedTasks;
+      dataPayload.customerId = customerId;
+      dataPayload.salesOrderId = salesOrderId;
+      dataPayload.salesOrderUrl = salesOrderUrl;
+      dataPayload.wrikeId = wrikeId;
+      dataPayload.wrikeUrl = wrikeUrl;
       await otFetch('/orders/'+OT_EDITING_ID, {method:'PUT', body: JSON.stringify({customerName:name, industry, phase, data: dataPayload})});
     } else {
       const selected = OT_MODAL_FEATURES.filter(f => f.selected);
@@ -7084,7 +7136,7 @@ async function otSaveOrder(){
         }
       }
       const tasks = selected.map(f => ({name: f.name, area: f.area || 'General', status: 'Upcoming', dueDate: ''}));
-      const data = {tasks};
+      const data = {tasks, customerId, salesOrderId, salesOrderUrl, wrikeId, wrikeUrl};
       await otFetch('/orders', {method:'POST', body: JSON.stringify({customerName:name, industry, phase, data})});
     }
     closeModalId('otNewModal');
