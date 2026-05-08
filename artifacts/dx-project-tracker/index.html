@@ -6723,6 +6723,34 @@ loadDB();
 .ot-link{color:var(--accent,#0284c7);text-decoration:none;font-weight:600;font-size:.8rem;}
 .ot-link:hover{text-decoration:underline;}
 .ot-dash{color:var(--text3);font-size:.78rem;}
+.ot-date{font-size:.8rem;color:var(--text2);font-weight:500;white-space:nowrap;}
+.cd-schedule{margin-top:18px;display:flex;flex-direction:column;gap:10px;}
+.cd-sched-header{font-size:.78rem;color:var(--text3);padding-bottom:4px;}
+.cd-sched-header b{color:var(--text);font-weight:600;}
+.cd-sched-empty{font-size:.82rem;color:var(--text3);padding:14px;text-align:center;background:var(--surface2);border-radius:8px;}
+.cd-sched-row{display:flex;justify-content:space-between;gap:14px;padding:12px 14px;background:var(--surface2);border-radius:10px;border-left:4px solid var(--border);align-items:center;flex-wrap:wrap;}
+.cd-sched-row.st-done{border-left-color:#10b981;background:rgba(16,185,129,.07);}
+.cd-sched-row.st-late{border-left-color:#f59e0b;background:rgba(245,158,11,.07);}
+.cd-sched-row.st-active{border-left-color:#0ea5e9;background:rgba(14,165,233,.07);}
+.cd-sched-row.st-overdue{border-left-color:#ef4444;background:rgba(239,68,68,.08);}
+.cd-sched-row.st-upcoming{border-left-color:#6b7280;}
+.cd-sched-main{flex:1;min-width:220px;}
+.cd-sched-title{font-weight:600;color:var(--text);font-size:.88rem;margin-bottom:4px;}
+.cd-sched-range{font-size:.76rem;color:var(--text2);margin-bottom:2px;}
+.cd-sched-detail{font-size:.74rem;color:var(--text3);}
+.cd-sched-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.cd-sched-badge{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:9px;letter-spacing:.4px;text-transform:uppercase;}
+.cd-sched-badge.st-done{background:rgba(16,185,129,.18);color:#10b981;}
+.cd-sched-badge.st-late{background:rgba(245,158,11,.18);color:#f59e0b;}
+.cd-sched-badge.st-active{background:rgba(14,165,233,.18);color:#0ea5e9;}
+.cd-sched-badge.st-overdue{background:rgba(239,68,68,.18);color:#ef4444;}
+.cd-sched-badge.st-upcoming{background:rgba(107,114,128,.18);color:#9ca3af;}
+.cd-sched-comp-row{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--text3);}
+.cd-sched-comp{font-size:.72rem;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:3px 6px;font-family:'DM Sans',sans-serif;}
+.cd-sched-mark{background:#0e4d6e;color:#fff;border:none;font-size:.7rem;font-weight:600;padding:4px 10px;border-radius:6px;cursor:pointer;}
+.cd-sched-mark:hover{background:#0a3d57;}
+.cd-sched-clear{background:transparent;color:var(--text3);border:1px solid var(--border);font-size:.7rem;padding:3px 8px;border-radius:6px;cursor:pointer;}
+.cd-sched-clear:hover{color:#ef4444;border-color:#ef4444;}
 .cd-add-task-row input{flex:1;background:var(--surface2);border:1px solid var(--border);padding:9px 12px;border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;}
 .cd-st-Done{background:rgba(16,185,129,.15)!important;color:#34d399!important;border-color:rgba(16,185,129,.3)!important;}
 .cd-st-InProgress{background:rgba(59,130,246,.15)!important;color:#60a5fa!important;border-color:rgba(59,130,246,.3)!important;}
@@ -6764,6 +6792,7 @@ loadDB();
       <table class="ot-tbl">
         <thead><tr>
           <th>Customer</th>
+          <th>Order Placed</th>
           <th>Sales Order</th>
           <th>Customer ID</th>
           <th>Wrike ID</th>
@@ -6799,8 +6828,9 @@ loadDB();
     </div>
     <div class="cd-grid">
       <div class="cd-card">
-        <div class="cd-card-title"><span class="icon">📈</span>Phase Timeline<span class="badge" id="cdPhaseBadge"></span></div>
+        <div class="cd-card-title"><span class="icon">📈</span>Phase Schedule<span class="badge" id="cdPhaseBadge"></span></div>
         <div class="cd-timeline" id="cdTimeline"></div>
+        <div class="cd-schedule" id="cdSchedule"></div>
       </div>
       <div class="cd-card">
         <div class="cd-card-title"><span class="icon">✅</span>Task Tracker<span class="badge" id="cdTasksBadge"></span></div>
@@ -6841,6 +6871,7 @@ loadDB();
       <div class="ot-field"><label>Customer Name *</label><input id="otFldName" type="text" placeholder="e.g. Acme Hotels" /></div>
       <div class="ot-field"><label>Industry</label><input id="otFldIndustry" type="text" placeholder="e.g. Hospitality" /></div>
       <div class="ot-field"><label>Customer ID</label><input id="otFldCustomerId" type="text" placeholder="e.g. C-12345" /></div>
+      <div class="ot-field"><label>Order Placed Date *</label><input id="otFldOrderPlacedDate" type="date" /></div>
       <div class="ot-field-row" style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;">
         <div class="ot-field"><label>Sales Order #</label><input id="otFldSalesOrderId" type="text" placeholder="e.g. SO-9981" /></div>
         <div class="ot-field"><label>Sales Order Link</label><input id="otFldSalesOrderUrl" type="url" placeholder="https://..." /></div>
@@ -6937,11 +6968,76 @@ function otPhaseClass(phase){
   return 'Day';
 }
 function otDaysSinceSign(order){
-  if(!order || !order.createdAt) return null;
-  const d = new Date(order.createdAt);
-  if(isNaN(d.getTime())) return null;
+  const d = otOrderPlacedDate(order);
+  if(!d) return null;
   const ms = Date.now() - d.getTime();
   return Math.max(0, Math.floor(ms / 86400000));
+}
+function otOrderPlacedDate(order){
+  if(!order) return null;
+  const raw = order.orderPlacedDate || order.createdAt;
+  if(!raw) return null;
+  const d = new Date(raw);
+  return isNaN(d.getTime()) ? null : d;
+}
+function otTodayISO(){
+  const d = new Date();
+  return otToISODateStr(d);
+}
+function otToISODateStr(d){
+  if(!(d instanceof Date)) d = new Date(d);
+  if(isNaN(d.getTime())) return '';
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+dd;
+}
+function otFmtDate(d){
+  if(!d) return '—';
+  if(!(d instanceof Date)) d = new Date(d);
+  if(isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+}
+function otAddDays(d, n){
+  const r = new Date(d);
+  r.setDate(r.getDate() + n);
+  r.setHours(0,0,0,0);
+  return r;
+}
+const OT_PHASE_DEFS = [
+  {key:'Day 1',       title:'Day 1 — MCP Tooling',                            startOffset:0,  endOffset:0},
+  {key:'Week 1',      title:'Week 1 — Onboarding & Purchased Services Setup', startOffset:1,  endOffset:7},
+  {key:'Week 2 to 9', title:'Week 2-9 — Website Development',                  startOffset:8,  endOffset:63}
+];
+function otPhaseSchedule(order){
+  const base = otOrderPlacedDate(order);
+  if(!base) return null;
+  const b = new Date(base); b.setHours(0,0,0,0);
+  return OT_PHASE_DEFS.map(def => ({
+    key: def.key,
+    title: def.title,
+    start: otAddDays(b, def.startOffset),
+    end:   otAddDays(b, def.endOffset)
+  }));
+}
+function otPhaseStatus(phase, completionISO){
+  const today = new Date(); today.setHours(0,0,0,0);
+  if(completionISO){
+    const c = new Date(completionISO); c.setHours(0,0,0,0);
+    const lateDays = Math.round((c - phase.end)/86400000);
+    if(lateDays > 0) return {label:'Completed (late)', cls:'st-late', detail:'Done '+otFmtDate(c)+' · '+lateDays+'d late'};
+    return {label:'Completed', cls:'st-done', detail:'Done '+otFmtDate(c)};
+  }
+  if(today > phase.end){
+    const overdue = Math.round((today - phase.end)/86400000);
+    return {label:'Overdue', cls:'st-overdue', detail:overdue+' day'+(overdue===1?'':'s')+' overdue'};
+  }
+  if(today >= phase.start){
+    const remaining = Math.round((phase.end - today)/86400000);
+    return {label:'In Progress', cls:'st-active', detail:remaining+' day'+(remaining===1?'':'s')+' remaining'};
+  }
+  const until = Math.round((phase.start - today)/86400000);
+  return {label:'Upcoming', cls:'st-upcoming', detail:'Starts in '+until+' day'+(until===1?'':'s')};
 }
 
 function otRender(){
@@ -6989,8 +7085,11 @@ function otRender(){
       ? (wrUrl ? '<a class="ot-link" href="'+wrUrl+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+wrId+' ↗</a>' : wrId)
       : '<span class="ot-dash">—</span>';
     const custCell = custId ? custId : '<span class="ot-dash">—</span>';
+    const placed = otOrderPlacedDate(o);
+    const placedCell = placed ? '<span class="ot-date">'+otFmtDate(placed)+'</span>' : '<span class="ot-dash">—</span>';
     return '<tr onclick="otOpenDetail('+o._id+')">'+
       '<td><div class="ot-cust">'+safeName+'</div><div class="ot-ind">'+(safeInd||'—')+'</div></td>'+
+      '<td>'+placedCell+'</td>'+
       '<td>'+soCell+'</td>'+
       '<td>'+custCell+'</td>'+
       '<td>'+wrCell+'</td>'+
@@ -7048,6 +7147,7 @@ function otOpenNewOrder(){
   document.getElementById('otFldSalesOrderUrl').value = '';
   document.getElementById('otFldWrikeId').value = '';
   document.getElementById('otFldWrikeUrl').value = '';
+  document.getElementById('otFldOrderPlacedDate').value = otTodayISO();
   document.getElementById('otFldPhase').value = 'Day 1';
   document.getElementById('otFldFeaturesWrap').style.display = '';
   OT_MODAL_FEATURES = OT_DEFAULT_TASKS.map(t => Object.assign({}, t, {selected: true, custom: false}));
@@ -7066,6 +7166,8 @@ function otEditOrder(id){
   document.getElementById('otFldSalesOrderUrl').value = o.salesOrderUrl||'';
   document.getElementById('otFldWrikeId').value = o.wrikeId||'';
   document.getElementById('otFldWrikeUrl').value = o.wrikeUrl||'';
+  const placedISO = otOrderPlacedDate(o);
+  document.getElementById('otFldOrderPlacedDate').value = placedISO ? otToISODateStr(placedISO) : otTodayISO();
   const phaseSel = document.getElementById('otFldPhase');
   phaseSel.value = (OT_PHASES.indexOf(o.phase)>=0 ? o.phase : 'Day 1');
   document.getElementById('otFldFeaturesWrap').style.display = '';
@@ -7095,7 +7197,9 @@ async function otSaveOrder(){
   const salesOrderUrl = document.getElementById('otFldSalesOrderUrl').value.trim();
   const wrikeId = document.getElementById('otFldWrikeId').value.trim();
   const wrikeUrl = document.getElementById('otFldWrikeUrl').value.trim();
+  const orderPlacedDate = document.getElementById('otFldOrderPlacedDate').value;
   if(!name){ alert('Customer name is required'); return; }
+  if(!orderPlacedDate){ alert('Order Placed Date is required'); return; }
   const btn = document.getElementById('otSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
   try {
     if(OT_EDITING_ID){
@@ -7126,6 +7230,7 @@ async function otSaveOrder(){
       dataPayload.salesOrderUrl = salesOrderUrl;
       dataPayload.wrikeId = wrikeId;
       dataPayload.wrikeUrl = wrikeUrl;
+      dataPayload.orderPlacedDate = orderPlacedDate;
       await otFetch('/orders/'+OT_EDITING_ID, {method:'PUT', body: JSON.stringify({customerName:name, industry, phase, data: dataPayload})});
     } else {
       const selected = OT_MODAL_FEATURES.filter(f => f.selected);
@@ -7136,7 +7241,7 @@ async function otSaveOrder(){
         }
       }
       const tasks = selected.map(f => ({name: f.name, area: f.area || 'General', status: 'Upcoming', dueDate: ''}));
-      const data = {tasks, customerId, salesOrderId, salesOrderUrl, wrikeId, wrikeUrl};
+      const data = {tasks, customerId, salesOrderId, salesOrderUrl, wrikeId, wrikeUrl, orderPlacedDate};
       await otFetch('/orders', {method:'POST', body: JSON.stringify({customerName:name, industry, phase, data})});
     }
     closeModalId('otNewModal');
@@ -7191,7 +7296,7 @@ function cdRender(){
     '<div class="cd-hs"><div class="cd-hs-lbl">Days Since Sign</div><div class="cd-hs-val">'+daysStr+'</div></div>'+
     '<div class="cd-hs"><div class="cd-hs-lbl">Health</div><div class="cd-hs-val '+hc+'">'+h+'</div></div>';
 
-  // Phase timeline
+  // Phase timeline (compact pill bar)
   const curIdx = OT_PHASES.indexOf(o.phase || 'Day 1');
   document.getElementById('cdPhaseBadge').textContent = 'Currently: ' + (o.phase||'Day 1');
   const tl = document.getElementById('cdTimeline');
@@ -7204,6 +7309,40 @@ function cdRender(){
         '<div class="cd-tl-lbl">'+ph+'</div>'+
       '</div>';
     }).join('');
+
+  // Phase Schedule (planned dates, status, completion tracking)
+  const sched = otPhaseSchedule(o);
+  const schedEl = document.getElementById('cdSchedule');
+  if(!sched){
+    schedEl.innerHTML = '<div class="cd-sched-empty">Set the Order Placed Date to view the phase schedule.</div>';
+  } else {
+    const placedDate = otOrderPlacedDate(o);
+    const completion = (o.phaseCompletion || {});
+    schedEl.innerHTML =
+      '<div class="cd-sched-header">Order Placed: <b>'+otFmtDate(placedDate)+'</b></div>' +
+      sched.map(ph => {
+        const compISO = completion[ph.key] || '';
+        const st = otPhaseStatus(ph, compISO);
+        const range = (ph.start.getTime() === ph.end.getTime())
+          ? otFmtDate(ph.start)
+          : otFmtDate(ph.start)+' → '+otFmtDate(ph.end);
+        const compInput = '<input type="date" class="cd-sched-comp" value="'+(compISO||'')+'" onchange="cdSetPhaseCompletion(\''+ph.key+'\', this.value)" title="Actual completion date" />';
+        const markBtn = compISO
+          ? '<button type="button" class="cd-sched-clear" onclick="cdSetPhaseCompletion(\''+ph.key+'\', \'\')" title="Clear completion">Clear</button>'
+          : '<button type="button" class="cd-sched-mark" onclick="cdSetPhaseCompletion(\''+ph.key+'\', otTodayISO())">✓ Mark Done</button>';
+        return '<div class="cd-sched-row '+st.cls+'">'+
+          '<div class="cd-sched-main">'+
+            '<div class="cd-sched-title">'+ph.title+'</div>'+
+            '<div class="cd-sched-range">📅 Planned: '+range+'</div>'+
+            '<div class="cd-sched-detail">'+st.detail+'</div>'+
+          '</div>'+
+          '<div class="cd-sched-side">'+
+            '<span class="cd-sched-badge '+st.cls+'">'+st.label+'</span>'+
+            '<div class="cd-sched-comp-row"><label>Completed:</label>'+compInput+markBtn+'</div>'+
+          '</div>'+
+        '</div>';
+      }).join('');
+  }
 
   // Tasks
   const tasks = o.tasks || [];
@@ -7232,6 +7371,14 @@ function cdSetPhase(phase){
   const o = cdCurrent(); if(!o) return;
   if(OT_PHASES.indexOf(phase) < 0) return;
   o.phase = phase;
+  cdRender();
+  cdSave();
+}
+function cdSetPhaseCompletion(phaseKey, isoDate){
+  const o = cdCurrent(); if(!o) return;
+  if(!o.phaseCompletion) o.phaseCompletion = {};
+  if(isoDate) o.phaseCompletion[phaseKey] = isoDate;
+  else delete o.phaseCompletion[phaseKey];
   cdRender();
   cdSave();
 }
