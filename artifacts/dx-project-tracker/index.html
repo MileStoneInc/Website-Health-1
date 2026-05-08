@@ -6736,6 +6736,7 @@ loadDB();
 .cd-sched-row.st-upcoming{border-left-color:#6b7280;}
 .cd-sched-main{flex:1;min-width:220px;}
 .cd-sched-title{font-weight:600;color:var(--text);font-size:.88rem;margin-bottom:4px;}
+.cd-sched-desc{font-size:.76rem;color:var(--text2);margin-bottom:4px;font-style:italic;}
 .cd-sched-range{font-size:.76rem;color:var(--text2);margin-bottom:2px;}
 .cd-sched-detail{font-size:.74rem;color:var(--text3);}
 .cd-sched-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
@@ -7005,10 +7006,11 @@ function otAddDays(d, n){
   return r;
 }
 const OT_PHASE_DEFS = [
-  {key:'Day 1',       title:'Day 1 — MCP Tooling',                            startOffset:0,  endOffset:0},
-  {key:'Week 1',      title:'Week 1 — Onboarding & Purchased Services Setup', startOffset:1,  endOffset:7},
-  {key:'Week 2 to 9', title:'Week 2-9 — Website Development',                  startOffset:8,  endOffset:63}
+  {key:'Day 1',       title:'Day 1 — MCP Tooling',                            startOffset:0,  endOffset:0,  desc:'Generate Blueprint + Complete MCP Tooling'},
+  {key:'Week 1',      title:'Week 1 — Onboarding & Purchased Services Setup', startOffset:1,  endOffset:7,  desc:'Onboard / Set up purchased features & services'},
+  {key:'Week 2 to 9', title:'Week 2-9 — Website Development',                  startOffset:8,  endOffset:63, desc:'Initiate website (kick-start) → website launched with purchased add-on features'}
 ];
+const OT_TIMELINE_PHASES = ['Order Placed', 'Day 1', 'Week 1', 'Week 2 to 9'];
 function otPhaseSchedule(order){
   const base = otOrderPlacedDate(order);
   if(!base) return null;
@@ -7016,6 +7018,7 @@ function otPhaseSchedule(order){
   return OT_PHASE_DEFS.map(def => ({
     key: def.key,
     title: def.title,
+    desc: def.desc,
     start: otAddDays(b, def.startOffset),
     end:   otAddDays(b, def.endOffset)
   }));
@@ -7296,16 +7299,20 @@ function cdRender(){
     '<div class="cd-hs"><div class="cd-hs-lbl">Days Since Sign</div><div class="cd-hs-val">'+daysStr+'</div></div>'+
     '<div class="cd-hs"><div class="cd-hs-lbl">Health</div><div class="cd-hs-val '+hc+'">'+h+'</div></div>';
 
-  // Phase timeline (compact pill bar)
-  const curIdx = OT_PHASES.indexOf(o.phase || 'Day 1');
-  document.getElementById('cdPhaseBadge').textContent = 'Currently: ' + (o.phase||'Day 1');
+  // Phase timeline (compact pill bar) — Order Placed is always done (index 0)
+  const curPhase = o.phase || 'Day 1';
+  const curIdx = Math.max(1, OT_TIMELINE_PHASES.indexOf(curPhase));
+  document.getElementById('cdPhaseBadge').textContent = 'Currently: ' + curPhase;
   const tl = document.getElementById('cdTimeline');
-  const fillPct = OT_PHASES.length>1 ? (curIdx/(OT_PHASES.length-1))*100 : 0;
+  const fillPct = OT_TIMELINE_PHASES.length>1 ? (curIdx/(OT_TIMELINE_PHASES.length-1))*100 : 0;
   tl.innerHTML = '<div class="cd-timeline-fill" style="width:calc('+fillPct+'% - '+(fillPct>0?0:0)+'px)"></div>' +
-    OT_PHASES.map((ph,i) => {
+    OT_TIMELINE_PHASES.map((ph,i) => {
       const cls = i < curIdx ? 'done' : (i === curIdx ? 'active' : '');
-      return '<div class="cd-tl-step '+cls+'" onclick="cdSetPhase(\''+ph+'\')">'+
-        '<div class="cd-tl-dot">'+(i<curIdx?'✓':(i+1))+'</div>'+
+      const dot = i < curIdx ? '✓' : i;
+      const clickable = (i > 0) ? ' onclick="cdSetPhase(\''+ph+'\')"' : '';
+      const cursor = (i > 0) ? '' : ' style="cursor:default;"';
+      return '<div class="cd-tl-step '+cls+'"'+clickable+cursor+'>'+
+        '<div class="cd-tl-dot">'+dot+'</div>'+
         '<div class="cd-tl-lbl">'+ph+'</div>'+
       '</div>';
     }).join('');
@@ -7333,6 +7340,7 @@ function cdRender(){
         return '<div class="cd-sched-row '+st.cls+'">'+
           '<div class="cd-sched-main">'+
             '<div class="cd-sched-title">'+ph.title+'</div>'+
+            (ph.desc ? '<div class="cd-sched-desc">'+ph.desc+'</div>' : '')+
             '<div class="cd-sched-range">📅 Planned: '+range+'</div>'+
             '<div class="cd-sched-detail">'+st.detail+'</div>'+
           '</div>'+
