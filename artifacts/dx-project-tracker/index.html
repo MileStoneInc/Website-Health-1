@@ -719,6 +719,12 @@ body.is-admin .admin-col{display:table-cell}
 .admin-only{display:none!important}
 body.is-admin .admin-only{display:block!important}
 body.is-admin button.admin-only{display:inline-flex!important}
+.site-item{position:relative;}
+.wh-hide-btn{display:none;position:absolute;right:4px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#dc2626;font-size:.85rem;line-height:1;cursor:pointer;align-items:center;justify-content:center;padding:0;font-family:inherit;}
+body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
+.wh-hide-btn:hover{background:rgba(239,68,68,.22);}
+.wh-hidden-footer{margin:8px 12px 4px;padding:6px 10px;font-size:.72rem;color:#64748b;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;cursor:pointer;font-weight:600;}
+.wh-hidden-footer:hover{background:#e2e8f0;color:#0e4d6e;}
 .btn-edit{background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.2);border-radius:6px;padding:4px 10px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
 .btn-edit:hover{background:rgba(59,130,246,.22)}
 .btn-del{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:4px 10px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
@@ -3171,6 +3177,12 @@ body {
 .admin-only{display:none!important}
 body.is-admin .admin-only{display:block!important}
 body.is-admin button.admin-only{display:inline-flex!important}
+.site-item{position:relative;}
+.wh-hide-btn{display:none;position:absolute;right:4px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#dc2626;font-size:.85rem;line-height:1;cursor:pointer;align-items:center;justify-content:center;padding:0;font-family:inherit;}
+body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
+.wh-hide-btn:hover{background:rgba(239,68,68,.22);}
+.wh-hidden-footer{margin:8px 12px 4px;padding:6px 10px;font-size:.72rem;color:#64748b;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;cursor:pointer;font-weight:600;}
+.wh-hidden-footer:hover{background:#e2e8f0;color:#0e4d6e;}
 </style>
 </head>
 <body>
@@ -3792,11 +3804,49 @@ function setMonthFilter(key, btn) {
   renderSidebar(document.getElementById('sidebarSearch')?.value || '');
 }
 
+function getWhHiddenSites() {
+  try {
+    var raw = localStorage.getItem('wh_hidden_sites');
+    if (raw === null) {
+      var def = ['renaultobregon.com'];
+      localStorage.setItem('wh_hidden_sites', JSON.stringify(def));
+      return def;
+    }
+    var arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch(e) { return ['renaultobregon.com']; }
+}
+function setWhHiddenSites(arr) {
+  try { localStorage.setItem('wh_hidden_sites', JSON.stringify(arr || [])); } catch(e) {}
+}
+function whSiteUrlIsHidden(url) {
+  if (!url) return false;
+  var u = String(url).toLowerCase();
+  var hidden = getWhHiddenSites();
+  return hidden.some(function(h){ return h && u.indexOf(String(h).toLowerCase()) >= 0; });
+}
+function whHideSite(url, ev) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  if (!url) return;
+  var domShort = String(url).replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').toLowerCase();
+  if (!domShort) return;
+  var hidden = getWhHiddenSites();
+  if (hidden.indexOf(domShort) < 0) hidden.push(domShort);
+  setWhHiddenSites(hidden);
+  renderSidebar(document.getElementById('sidebarSearch') ? document.getElementById('sidebarSearch').value : '');
+}
+function whUnhideAll(ev) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  setWhHiddenSites([]);
+  renderSidebar(document.getElementById('sidebarSearch') ? document.getElementById('sidebarSearch').value : '');
+}
+
 function renderSidebar(filter) {
   filter = filter || '';
   const list = document.getElementById('siteList');
   const q = filter.toLowerCase();
   let count = 0;
+  let hiddenCount = 0;
   var indices = SITES.map(function(s, i) { return i; });
   indices.sort(function(a, b) {
     var da = new Date(SITES[a].siteLiveDate);
@@ -3806,7 +3856,8 @@ function renderSidebar(filter) {
     return tb - ta;
   });
   var APR_2026_START = new Date(2026, 3, 1);
-  list.innerHTML = indices.map(function(i) {
+  var isAdmin = document.body.classList.contains('is-admin');
+  var rowsHtml = indices.map(function(i) {
     var s = SITES[i];
     if (!(s.url || '').trim()) return '';
     var siteDate = new Date(s.siteLiveDate);
@@ -3817,18 +3868,28 @@ function renderSidebar(filter) {
       var key = siteDate.getFullYear() + '-' + String(siteDate.getMonth()+1).padStart(2,'0');
       if (key !== activeMonthFilter) return '';
     }
+    if (whSiteUrlIsHidden(s.url)) { hiddenCount++; return ''; }
     count++;
     const sc = Math.round(s.overall);
     const cls = sc >= 98 ? 'score-green' : sc >= 90 ? 'score-amber' : 'score-red';
     const bgCls = sc >= 98 ? 'bg-green' : sc >= 90 ? 'bg-amber' : 'bg-red';
     const domainShort = (s.url||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'');
-    return `<div class=&quot;site-item&quot; id=&quot;item-${i}&quot; onclick=&quot;selectSite(${i})&quot;>
-      <div class=&quot;site-item-info&quot; style=&quot;flex:1;min-width:0&quot;>
-        <div class=&quot;site-item-name&quot; style=&quot;font-size:.82rem;word-break:break-all&quot;>${domainShort || 'No URL'}</div>
-      </div>
-      <div class=&quot;site-item-score ${cls} ${bgCls}&quot; style=&quot;padding:2px 7px;border-radius:6px;border:1px solid currentColor;opacity:.8&quot;>${sc}</div>
-    </div>`;
+    var hideBtn = isAdmin
+      ? '<button class="wh-hide-btn admin-only" title="Hide from this list" onclick="whHideSite(\''+(s.url||'').replace(/\'/g,"\\\'")+'\', event)">&times;</button>'
+      : '';
+    return '<div class="site-item" id="item-'+i+'" onclick="selectSite('+i+')">'+
+      '<div class="site-item-info" style="flex:1;min-width:0">'+
+        '<div class="site-item-name" style="font-size:.82rem;word-break:break-all">'+(domainShort || 'No URL')+'</div>'+
+      '</div>'+
+      '<div class="site-item-score '+cls+' '+bgCls+'" style="padding:2px 7px;border-radius:6px;border:1px solid currentColor;opacity:.8">'+sc+'</div>'+
+      hideBtn+
+    '</div>';
   }).join('');
+  var footer = '';
+  if (hiddenCount > 0 && isAdmin) {
+    footer = '<div class="wh-hidden-footer admin-only" onclick="whUnhideAll(event)" title="Show all hidden sites">↺ Show '+hiddenCount+' hidden</div>';
+  }
+  list.innerHTML = rowsHtml + footer;
   document.getElementById('visibleCount').textContent = count;
   document.getElementById('siteCountBadge').textContent = count + ' Sites';
 }
