@@ -766,6 +766,22 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 }
 .signoff-badge.so-awaiting{background:rgba(239,68,68,.12);color:#dc2626;border:1px solid rgba(239,68,68,.25)}
 .signoff-badge.so-complete{background:rgba(16,185,129,.12);color:#047857;border:1px solid rgba(16,185,129,.25)}
+/* Collapsible per-row Sign-Off cell */
+.so-collapsible{display:block;min-width:240px;max-width:340px}
+.so-collapsible>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:18px;background:rgba(245,158,11,.1);color:#b45309;border:1px solid rgba(245,158,11,.28);font-size:.72rem;font-weight:700;user-select:none;transition:filter .15s, background .15s, color .15s, border-color .15s;font-family:'DM Sans',sans-serif}
+.so-collapsible>summary::-webkit-details-marker{display:none}
+.so-collapsible>summary::marker{display:none}
+.so-collapsible>summary:hover{filter:brightness(.96)}
+.so-collapsible.so-all-done>summary{background:rgba(16,185,129,.14);color:#047857;border-color:rgba(16,185,129,.35)}
+.so-collapsible.so-partial>summary{background:rgba(59,130,246,.10);color:#1d4ed8;border-color:rgba(59,130,246,.28)}
+.so-caret-mini{font-size:.55rem;opacity:.75;transition:transform .18s ease}
+.so-collapsible[open] .so-caret-mini{transform:rotate(180deg)}
+.so-collapsible-body{margin-top:8px;padding:8px 8px 6px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:0 1px 3px rgba(15,23,42,.04)}
+/* Month dropdown */
+.month-select-wrap{display:inline-flex;align-items:center;gap:8px}
+.month-select{appearance:none;-webkit-appearance:none;background:var(--surface) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='%230e4d6e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;padding:7px 30px 7px 14px;border:1px solid var(--border);border-radius:20px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;color:var(--text1);cursor:pointer;min-width:160px;transition:border-color .15s, box-shadow .15s}
+.month-select:hover{border-color:var(--accent)}
+.month-select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,77,110,.12)}
 .iso-wrap{display:flex;flex-direction:column;gap:3px;min-width:220px;padding:2px 0}
 .iso-card{display:flex;align-items:center;gap:5px;border-radius:6px;padding:3px 6px;transition:background .15s}
 .iso-card:hover{background:rgba(0,0,0,.02)}
@@ -1850,49 +1866,84 @@ function showPage(n) {
 /* ══════════════════════════════════════════
    PAGE 2 LOGIC
 ══════════════════════════════════════════ */
+function getMonthDropdownOptions() {
+  var monthsShort = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var today = new Date();
+  // Range: Apr 2026 → current month (or whatever is later for launched filter)
+  var startYear = 2026, startMonth = 3; // Apr (0-indexed)
+  if (launchedFilter) startMonth = 0; // include Jan-Mar 2026 historical when launched filter active
+  var endYear = today.getFullYear();
+  var endMonth = today.getMonth();
+  // Always at least show the start month
+  if (endYear < startYear || (endYear === startYear && endMonth < startMonth)) {
+    endYear = startYear; endMonth = startMonth;
+  }
+  var out = [];
+  var y = startYear, m = startMonth;
+  while (y < endYear || (y === endYear && m <= endMonth)) {
+    out.push(monthsShort[m] + ' ' + y);
+    m++; if (m > 11) { m = 0; y++; }
+  }
+  return out;
+}
+
 function buildMonthButtons() {
   var bar = document.getElementById('monthBar');
   if (!bar) return;
-  var label = bar.querySelector('label');
   bar.innerHTML = '';
-  if (label) bar.appendChild(label);
-  var allMonths = launchedFilter
-    ? ['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026']
-    : ['Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
-  var dbKeys = Object.keys(DB);
   // Reflect launched-filter state on the toolbar toggle button
   var ltBtn = document.getElementById('launchedToggleBtn');
   if (ltBtn) ltBtn.classList.toggle('active', launchedFilter);
+
+  var allMonths = getMonthDropdownOptions();
+  var dbKeys = Object.keys(DB);
+
+  var label = document.createElement('label');
+  label.textContent = '2026';
+  bar.appendChild(label);
+
+  var wrap = document.createElement('div');
+  wrap.className = 'month-select-wrap';
+  var sel = document.createElement('select');
+  sel.className = 'month-select';
+  sel.setAttribute('aria-label', 'Select month');
+  sel.id = 'monthSelect';
+
+  // Ensure activeMonth is in range; default to current month if not
+  if (allMonths.indexOf(activeMonth) === -1) {
+    var monthsShort = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var today = new Date();
+    var current = monthsShort[today.getMonth()] + ' ' + today.getFullYear();
+    activeMonth = (allMonths.indexOf(current) !== -1) ? current : allMonths[allMonths.length - 1];
+  }
+
   allMonths.forEach(function(m) {
     var monthRows = (dbKeys.indexOf(m) !== -1 && DB[m]) ? DB[m] : [];
     var hasData = monthRows.filter(passesLaunchedFilter).length > 0;
-    var btn = document.createElement('button');
-    btn.className = 'month-btn' + (m === activeMonth ? ' active' : '');
-    btn.textContent = m;
-    if (hasData) {
-      btn.onclick = function() { selectMonth(m, btn); };
-    } else {
-      btn.style.opacity = '.4';
-      btn.style.pointerEvents = 'none';
-    }
-    bar.appendChild(btn);
+    var opt = document.createElement('option');
+    opt.value = m;
+    opt.textContent = hasData ? m : (m + ' — no sites');
+    if (m === activeMonth) opt.selected = true;
+    sel.appendChild(opt);
   });
+
+  sel.onchange = function() { selectMonth(sel.value); };
+  wrap.appendChild(sel);
+  bar.appendChild(wrap);
 }
 
-function selectMonth(month, btn) {
+function selectMonth(month) {
   activeMonth = month;
   activeWeek  = 'all';
-  document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  var sel = document.getElementById('monthSelect');
+  if (sel && sel.value !== month) sel.value = month;
   renderPage2();
 }
 
 function renderPage2() {
   var monthRows = (DB[activeMonth] || []).filter(passesLaunchedFilter);
   if (!monthRows.length) {
-    var allMonths = launchedFilter
-      ? ['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026']
-      : ['Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
+    var allMonths = getMonthDropdownOptions();
     var firstWithData = allMonths.find(function(m) { return (DB[m] || []).filter(passesLaunchedFilter).length > 0; });
     if (firstWithData) { activeMonth = firstWithData; activeWeek = 'all'; }
   }
@@ -1949,7 +2000,7 @@ function renderUpcoming() {
       '<td class="td-link">' + (r.liveDomain ? '<a href="' + r.liveDomain + '" target="_blank" title="' + r.liveDomain + '">' + r.liveDomain.replace(/^https?:\/\//, '').replace(/\/$/, '').substring(0, 30) + '</a>' : '—') + '</td>' +
       '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
       '<td><button class="btn-sm btn-qa" onclick="openPreProd(' + ri + ')">📊 QA Report</button></td>' +
-      '<td>' + renderInlineSignOff(ri) + '</td>' +
+      '<td>' + renderSignOffCell(r) + '</td>' +
       '<td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(' + ri + ')">✏️ Edit</button><button class="btn-del" onclick="deleteSite(' + ri + ')">🗑 Delete</button></div></td>' +
       '</tr>';
   }).join('');
@@ -2117,7 +2168,7 @@ function renderTable() {
       <td class="td-link">${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank" title="${r.liveDomain}">${r.liveDomain.replace(/^https?:\/\//,'').replace(/\/$/,'').substring(0,30)}${r.liveDomain.length>35?'…':''}</a>` : '—'}</td>
       <td><button class="btn-sm btn-view" onclick="openDetail(${ri})">View More</button></td>
       <td><button class="btn-sm btn-qa" onclick="openPreProd(${ri})">📊 QA Report</button></td>
-      <td>${renderInlineSignOff(ri)}</td>
+      <td>${renderSignOffCell(r)}</td>
       <td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(${ri})">✏️ Edit</button><button class="btn-del" onclick="deleteSite(${ri})">🗑 Delete</button></div></td>
     </tr>`;
   }).join('');
@@ -6336,31 +6387,84 @@ function isoDotClass(val) {
   return 'iso-dot-await';
 }
 
-function renderInlineSignOff(ri) {
-  var r = (typeof _rowAt === 'function') ? _rowAt(ri) : (DB[activeMonth] || [])[ri];
+function signedTeamCount(r) {
+  var iso = (r && r.inlineSignOff) || {};
+  var done = 0;
+  INLINE_SO_TEAMS.forEach(function(t) {
+    var st = (iso[t.key] || {}).status;
+    if (st === 'Good to Go' || st === 'N/A') done++;
+  });
+  return { done: done, total: INLINE_SO_TEAMS.length };
+}
+
+function _resolveRowArg(arg) {
+  if (arg && typeof arg === 'object') return arg;
+  return (typeof _rowAt === 'function') ? _rowAt(arg) : (DB[activeMonth] || [])[arg];
+}
+
+function renderSignOffCell(rowOrIdx) {
+  var r = _resolveRowArg(rowOrIdx);
+  if (!r) return '';
+  var c = signedTeamCount(r);
+  var stateCls = c.done === c.total ? ' so-all-done' : (c.done > 0 ? ' so-partial' : '');
+  var rid = r._id != null ? r._id : '';
+  return '<details class="so-collapsible' + stateCls + '" data-row-id="' + rid + '">' +
+    '<summary><span class="so-summary-text">' + c.done + ' / ' + c.total + ' Teams Signed Off</span><span class="so-caret-mini">▼</span></summary>' +
+    '<div class="so-collapsible-body">' + renderInlineSignOff(r) + '</div>' +
+  '</details>';
+}
+
+function refreshSignOffSummary(r) {
+  if (!r || r._id == null) return;
+  var els = document.querySelectorAll('details.so-collapsible[data-row-id="' + r._id + '"]');
+  if (!els.length) return;
+  var c = signedTeamCount(r);
+  els.forEach(function(det) {
+    var txtEl = det.querySelector('.so-summary-text');
+    if (txtEl) txtEl.textContent = c.done + ' / ' + c.total + ' Teams Signed Off';
+    det.classList.toggle('so-all-done', c.done === c.total);
+    det.classList.toggle('so-partial', c.done > 0 && c.done < c.total);
+  });
+}
+
+function renderInlineSignOff(rowOrIdx) {
+  var r = _resolveRowArg(rowOrIdx);
   if (!r) return '';
   var iso = getInlineSignOff(r);
-  var html = '<div class="iso-wrap">';
+  var rid = r._id != null ? r._id : '';
+  var html = '<div class="iso-wrap" data-row-id="' + rid + '">';
   INLINE_SO_TEAMS.forEach(function(t) {
     var st = (iso[t.key] && iso[t.key].status) || 'Awaiting Sign-Off';
     var by = (iso[t.key] && iso[t.key].signedBy) || '';
     html += '<div class="iso-card">' +
       '<span class="iso-dot ' + isoDotClass(st) + '"></span>' +
       '<span class="iso-label">' + t.label + '</span>' +
-      '<select class="iso-sel ' + isoSelectClass(st) + '" onchange="updateInlineSO(' + ri + ',\'' + t.key + '\',this)">' +
+      '<select class="iso-sel ' + isoSelectClass(st) + '" onchange="updateInlineSO(' + rid + ',\'' + t.key + '\',this)">' +
         '<option value="Awaiting Sign-Off"' + (st === 'Awaiting Sign-Off' ? ' selected' : '') + '>Awaiting</option>' +
         '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>Good ✓</option>' +
         '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>N/A</option>' +
       '</select>' +
-      '<input class="iso-name" type="text" placeholder="Signed off by" value="' + (by || '').replace(/"/g, '&quot;') + '" onchange="updateInlineSOName(' + ri + ',\'' + t.key + '\',this)"/>' +
+      '<input class="iso-name" type="text" placeholder="Signed off by" value="' + (by || '').replace(/"/g, '&quot;') + '" onchange="updateInlineSOName(' + rid + ',\'' + t.key + '\',this)"/>' +
     '</div>';
   });
   html += '</div>';
   return html;
 }
 
-async function updateInlineSO(ri, teamKey, sel) {
-  var r = (typeof _rowAt === 'function') ? _rowAt(ri) : (DB[activeMonth] || [])[ri];
+function _findRowById(rid) {
+  if (rid == null || rid === '') return null;
+  var keys = Object.keys(DB);
+  for (var i = 0; i < keys.length; i++) {
+    var arr = DB[keys[i]] || [];
+    for (var j = 0; j < arr.length; j++) {
+      if (arr[j] && arr[j]._id == rid) return arr[j];
+    }
+  }
+  return null;
+}
+
+async function updateInlineSO(rid, teamKey, sel) {
+  var r = _findRowById(rid);
   if (!r) return;
   if (!r.inlineSignOff) r.inlineSignOff = {};
   if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = {};
@@ -6377,13 +6481,15 @@ async function updateInlineSO(ri, teamKey, sel) {
     sel.value = prev || 'Awaiting Sign-Off';
     sel.className = 'iso-sel ' + isoSelectClass(sel.value);
     if (dot) dot.className = 'iso-dot ' + isoDotClass(sel.value);
+    refreshSignOffSummary(r);
   } else {
+    refreshSignOffSummary(r);
     showToast('Sign-off saved', 'success');
   }
 }
 
-async function updateInlineSOName(ri, teamKey, el) {
-  var r = (typeof _rowAt === 'function') ? _rowAt(ri) : (DB[activeMonth] || [])[ri];
+async function updateInlineSOName(rid, teamKey, el) {
+  var r = _findRowById(rid);
   if (!r) return;
   if (!r.inlineSignOff) r.inlineSignOff = {};
   if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = { status: 'Awaiting Sign-Off' };
@@ -6395,6 +6501,7 @@ async function updateInlineSOName(ri, teamKey, el) {
     r.inlineSignOff[teamKey].signedBy = prev;
     el.value = prev;
   } else {
+    refreshSignOffSummary(r);
     showToast('Signed-by saved', 'success');
   }
 }
