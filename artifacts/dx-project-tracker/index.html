@@ -1591,7 +1591,13 @@ async function loadDB(opts) {
   if (!window._healthFrameLoadHooked) {
     var hf = document.getElementById("healthFrame");
     if (hf) {
-      hf.addEventListener("load", function() { pushHealthEditsToIframe(); });
+      hf.addEventListener("load", function() {
+        pushHealthEditsToIframe();
+        try {
+          var w = hf.contentWindow;
+          if (w) w.dispatchEvent(new Event("resize"));
+        } catch (e) {}
+      });
       window._healthFrameLoadHooked = true;
     }
   }
@@ -1859,7 +1865,23 @@ function showPage(n) {
   if (nv) nv.classList.add('active');
   if (n === 2) renderPage2();
   if (n === 3) renderP3Sidebar();
-  if (n === 4) pushHealthEditsToIframe();
+  if (n === 4) {
+    pushHealthEditsToIframe();
+    // Force the health iframe to re-measure once it becomes visible.
+    // When page4 is initially display:none, the iframe inside renders with a
+    // collapsed (mobile) layout. We notify the inner document to re-evaluate
+    // its layout the moment its parent gains real width/height.
+    requestAnimationFrame(function() {
+      var hf = document.getElementById('healthFrame');
+      if (!hf) return;
+      try {
+        var w = hf.contentWindow;
+        if (w && w.document && w.document.body) {
+          w.dispatchEvent(new Event('resize'));
+        }
+      } catch (e) {}
+    });
+  }
   window.scrollTo(0,0);
 }
 
@@ -2658,7 +2680,7 @@ function loadSiteReport(month, idx) {
 </script>
 
 <!-- ════════════════ PAGE 4: WEBSITE HEALTH DASHBOARD ════════════════ -->
-<div id="page4" class="page" style="padding:0;overflow:hidden;height:calc(100vh - 58px)">
+<div id="page4" class="page" style="padding:0;overflow:hidden;height:calc(100vh - 58px);width:100%;position:relative;">
   <iframe
     id="healthFrame"
     srcdoc="<!DOCTYPE html>
@@ -4875,7 +4897,7 @@ function submitAddWebsite(e) {
 </body>
 </html>
 "
-    style="width:100%;height:100%;border:none;display:block"
+    style="position:absolute;inset:0;width:100%;height:100%;min-width:100%;min-height:100%;border:none;display:block;background:#f8fafc"
     title="Full Order Live Dashboard"
   ></iframe>
 </div>
