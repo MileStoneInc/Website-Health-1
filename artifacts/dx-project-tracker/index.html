@@ -4597,6 +4597,16 @@ window.addEventListener(&quot;message&quot;, function(e) {
   }
 });
 
+// Tell the parent we're ready to receive Order Live data + health edits.
+// This handshake eliminates the race where the parent's loadDB() finishes
+// before this iframe's message listener is registered (causing Apr/May
+// records to never be synced into SITES).
+try {
+  if (window.parent &amp;&amp; window.parent !== window) {
+    window.parent.postMessage({ type: &quot;healthFrameReady&quot; }, &quot;*&quot;);
+  }
+} catch(_e) {}
+
 </script>
 
 <div id=&quot;healthEditModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;&quot;>
@@ -5945,6 +5955,20 @@ function pushHealthEditsToIframe() {
     var orderLiveSites = collectOrderLiveSites();
     iframe.contentWindow.postMessage({ type: "healthEdits", edits: HEALTH_EDITS, orderLiveSites: orderLiveSites }, "*");
   } catch(e) { console.warn("postMessage to iframe failed:", e); }
+}
+
+// Listen for the iframe's ready handshake. When the iframe finishes parsing
+// and registers its own message listener, it posts {type:"healthFrameReady"}.
+// We respond by pushing the latest DB-derived sites + health edits, so that
+// records from later months (e.g. Apr/May 2026) reliably appear in the
+// Website Health sidebar regardless of load ordering.
+if (!window._healthFrameReadyHooked) {
+  window._healthFrameReadyHooked = true;
+  window.addEventListener("message", function(ev) {
+    if (ev && ev.data && ev.data.type === "healthFrameReady") {
+      pushHealthEditsToIframe();
+    }
+  });
 }
 </script>
 
