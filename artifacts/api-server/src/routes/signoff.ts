@@ -40,30 +40,34 @@ router.patch(
         return res.status(400).json({ error: "invalid site id" });
       }
 
-      const body = req.body || {};
-      const updates: SignOffPatch[] = Array.isArray(body.updates)
-        ? body.updates
-        : body.update
-          ? [body.update as SignOffPatch]
-          : null;
+      const body: unknown = req.body ?? {};
+      const rawUpdates: unknown = (() => {
+        if (typeof body !== "object" || body === null) return null;
+        const b = body as { updates?: unknown; update?: unknown };
+        if (Array.isArray(b.updates)) return b.updates;
+        if (b.update && typeof b.update === "object") return [b.update];
+        return null;
+      })();
 
-      if (!updates || updates.length === 0) {
+      if (!rawUpdates || rawUpdates.length === 0) {
         return res
           .status(400)
           .json({ error: "updates array (or update object) is required" });
       }
 
-      for (const u of updates) {
-        if (!u || typeof u !== "object") {
+      const updates: SignOffPatch[] = [];
+      for (const raw of rawUpdates) {
+        if (!raw || typeof raw !== "object") {
           return res.status(400).json({ error: "invalid update entry" });
         }
-        if (!VALID_SCOPES.has(u.scope)) {
+        const u = raw as Record<string, unknown>;
+        if (typeof u.scope !== "string" || !VALID_SCOPES.has(u.scope as SignOffScope)) {
           return res.status(400).json({ error: "invalid scope" });
         }
-        if (!u.teamKey || !KEY_RE.test(u.teamKey)) {
+        if (typeof u.teamKey !== "string" || !KEY_RE.test(u.teamKey)) {
           return res.status(400).json({ error: "invalid teamKey" });
         }
-        if (!VALID_FIELDS.has(u.field)) {
+        if (typeof u.field !== "string" || !VALID_FIELDS.has(u.field)) {
           return res.status(400).json({ error: "invalid field" });
         }
         if (typeof u.value !== "string") {
@@ -72,6 +76,12 @@ router.patch(
         if (u.value.length > 500) {
           return res.status(400).json({ error: "value too long" });
         }
+        updates.push({
+          scope: u.scope as SignOffScope,
+          teamKey: u.teamKey,
+          field: u.field as "status" | "signedBy" | "remarks",
+          value: u.value,
+        });
       }
 
       // Atomically apply each patch using jsonb_set so concurrent updates
@@ -138,15 +148,19 @@ router.patch(
         return res.status(404).json({ error: "Site not found" });
       }
 
-      const record =
+      const data: unknown =
         typeof updated.data === "string"
-          ? JSON.parse(updated.data as string)
+          ? JSON.parse(updated.data)
           : updated.data;
-      (record as any)._id = updated.id;
+      const record =
+        data && typeof data === "object"
+          ? { ...(data as Record<string, unknown>), _id: updated.id }
+          : { _id: updated.id };
       res.json({ success: true, site: record });
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("PATCH /sites/:id/signoff error:", e);
-      res.status(500).json({ error: e.message || "internal error" });
+      const message = e instanceof Error ? e.message : "internal error";
+      res.status(500).json({ error: message });
     }
   },
 );
