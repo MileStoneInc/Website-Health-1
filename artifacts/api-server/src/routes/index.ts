@@ -2,11 +2,13 @@ import { Router, type IRouter } from "express";
 import healthRouter from "./health";
 import sitesRouter from "./sites";
 import ordersRouter from "./orders";
+import signoffRouter from "./signoff";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(sitesRouter);
 router.use(ordersRouter);
+router.use(signoffRouter);
 
 export default router;

@@ -6366,11 +6366,22 @@ async function updateInlineSO(ri, teamKey, sel) {
   if (!r) return;
   if (!r.inlineSignOff) r.inlineSignOff = {};
   if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = {};
-  r.inlineSignOff[teamKey].status = sel.value;
-  sel.className = 'iso-sel ' + isoSelectClass(sel.value);
+  var prev = r.inlineSignOff[teamKey].status;
+  var next = sel.value;
+  r.inlineSignOff[teamKey].status = next;
+  sel.className = 'iso-sel ' + isoSelectClass(next);
   var dot = sel.closest('.iso-card').querySelector('.iso-dot');
-  if (dot) dot.className = 'iso-dot ' + isoDotClass(sel.value);
-  await persistInlineSO(r);
+  if (dot) dot.className = 'iso-dot ' + isoDotClass(next);
+  var ok = await patchSignOffField(r, 'inline', teamKey, 'status', next);
+  if (!ok) {
+    // rollback UI on failure
+    r.inlineSignOff[teamKey].status = prev;
+    sel.value = prev || 'Awaiting Sign-Off';
+    sel.className = 'iso-sel ' + isoSelectClass(sel.value);
+    if (dot) dot.className = 'iso-dot ' + isoDotClass(sel.value);
+  } else {
+    showToast('Sign-off saved', 'success');
+  }
 }
 
 async function updateInlineSOName(ri, teamKey, el) {
@@ -6379,8 +6390,68 @@ async function updateInlineSOName(ri, teamKey, el) {
   if (!r) return;
   if (!r.inlineSignOff) r.inlineSignOff = {};
   if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = { status: 'Awaiting Sign-Off' };
-  r.inlineSignOff[teamKey].signedBy = el.value.trim();
-  await persistInlineSO(r);
+  var prev = r.inlineSignOff[teamKey].signedBy || '';
+  var next = el.value.trim();
+  r.inlineSignOff[teamKey].signedBy = next;
+  var ok = await patchSignOffField(r, 'inline', teamKey, 'signedBy', next);
+  if (!ok) {
+    r.inlineSignOff[teamKey].signedBy = prev;
+    el.value = prev;
+  } else {
+    showToast('Signed-by saved', 'success');
+  }
+}
+
+async function patchSignOffField(r, scope, teamKey, field, value) {
+  if (!r._id) return false;
+  try {
+    var resp = await fetch('/api/sites/' + r._id + '/signoff', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
+      body: JSON.stringify({ update: { scope: scope, teamKey: teamKey, field: field, value: String(value == null ? '' : value) } })
+    });
+    if (!resp.ok) {
+      showToast('Failed to save sign-off (status ' + resp.status + ')', 'error');
+      return false;
+    }
+    var json = await resp.json();
+    if (json && json.site) {
+      // Merge server-authoritative state for this group so concurrent
+      // edits from other users are reflected locally.
+      var rootKey = scope === 'inline' ? 'inlineSignOff' : 'signOff';
+      r[rootKey] = json.site[rootKey] || r[rootKey] || {};
+    }
+    return true;
+  } catch(err) {
+    console.error('patchSignOffField failed:', err);
+    showToast('Failed to save sign-off to database', 'error');
+    return false;
+  }
+}
+
+async function patchSignOffBatch(r, updates) {
+  if (!r._id) return false;
+  try {
+    var resp = await fetch('/api/sites/' + r._id + '/signoff', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
+      body: JSON.stringify({ updates: updates })
+    });
+    if (!resp.ok) {
+      showToast('Failed to save sign-off (status ' + resp.status + ')', 'error');
+      return false;
+    }
+    var json = await resp.json();
+    if (json && json.site) {
+      r.inlineSignOff = json.site.inlineSignOff || r.inlineSignOff || {};
+      r.signOff = json.site.signOff || r.signOff || {};
+    }
+    return true;
+  } catch(err) {
+    console.error('patchSignOffBatch failed:', err);
+    showToast('Failed to save sign-off to database', 'error');
+    return false;
+  }
 }
 
 async function persistInlineSO(r) {
@@ -6561,33 +6632,30 @@ async function saveSignOffPopover(idx, idPrefix) {
   var r = _rowAt(idx);
   if (!r) return;
   var so = {};
+  var updates = [];
   SIGN_OFF_TEAMS.forEach(function(t) {
     var statusEl = document.getElementById(idPrefix + '_status_' + t.key);
     var remarksEl = document.getElementById(idPrefix + '_remarks_' + t.key);
     var nameEl = document.getElementById(idPrefix + '_name_' + t.key);
-    so[t.key] = {
-      status: statusEl ? statusEl.value : 'Awaiting Sign Off',
-      remarks: remarksEl ? remarksEl.value.trim() : '',
-      signedBy: nameEl ? nameEl.value.trim() : ''
-    };
+    var status = statusEl ? statusEl.value : 'Awaiting Sign Off';
+    var remarks = remarksEl ? remarksEl.value.trim() : '';
+    var signedBy = nameEl ? nameEl.value.trim() : '';
+    so[t.key] = { status: status, remarks: remarks, signedBy: signedBy };
+    updates.push({ scope: 'modal', teamKey: t.key, field: 'status',   value: status });
+    updates.push({ scope: 'modal', teamKey: t.key, field: 'signedBy', value: signedBy });
+    updates.push({ scope: 'modal', teamKey: t.key, field: 'remarks',  value: remarks });
   });
-  r.signOff = so;
   if (r._id) {
-    try {
-      var resp = await fetch('/api/sites/' + r._id, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
-        body: JSON.stringify({ month: activeMonth, data: r })
-      });
-      if (!resp.ok) {
-        showToast('Failed to save sign-off (status ' + resp.status + ')', 'error');
-        return;
-      }
-    } catch(err) {
-      console.error('Failed to save sign-off:', err);
-      showToast('Failed to save sign-off to database', 'error');
+    var prevSignOff = r.signOff;
+    var ok = await patchSignOffBatch(r, updates);
+    if (!ok) {
+      // Server save failed: do NOT mutate local state — keep prior snapshot.
+      r.signOff = prevSignOff;
       return;
     }
+    // patchSignOffBatch already merged the server-authoritative state into r
+  } else {
+    r.signOff = so;
   }
   closeSignOffPopover();
   showToast('Sign-off status updated', 'success');
@@ -6665,24 +6733,25 @@ async function saveSignOff() {
     };
   });
 
-  r.signOff = so;
-
   if (r._id) {
-    try {
-      var resp = await fetch('/api/sites/' + r._id, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
-        body: JSON.stringify({ month: activeMonth, data: r })
-      });
-      if (!resp.ok) {
-        showToast('Failed to save sign-off (status ' + resp.status + ')', 'error');
-        return;
-      }
-    } catch(err) {
-      console.error('Failed to save sign-off:', err);
-      showToast('Failed to save sign-off to database', 'error');
+    var updates = [];
+    SIGN_OFF_TEAMS.forEach(function(t) {
+      var entry = so[t.key] || { status: 'Awaiting Sign Off', remarks: '', signedBy: '' };
+      updates.push({ scope: 'modal', teamKey: t.key, field: 'status',   value: entry.status || '' });
+      updates.push({ scope: 'modal', teamKey: t.key, field: 'signedBy', value: entry.signedBy || '' });
+      updates.push({ scope: 'modal', teamKey: t.key, field: 'remarks',  value: entry.remarks || '' });
+    });
+    var prevSignOff = r.signOff;
+    var ok = await patchSignOffBatch(r, updates);
+    if (!ok) {
+      // Server save failed: revert to prior snapshot so local state
+      // does not diverge from DB.
+      r.signOff = prevSignOff;
       return;
     }
+    // patchSignOffBatch already merged the server-authoritative state into r
+  } else {
+    r.signOff = so;
   }
 
   closeModalId('signOffModal');
