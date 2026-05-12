@@ -3948,19 +3948,19 @@ function renderSidebar(filter) {
     const bgCls = sc >= 98 ? 'bg-green' : sc >= 90 ? 'bg-amber' : 'bg-red';
     const domainShort = (s.url||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'');
     var hideBtn = isAdmin
-      ? '<button class="wh-hide-btn admin-only" title="Hide from this list" onclick="whHideSite(\''+(s.url||'').replace(/\'/g,"\\\'")+'\', event)">&times;</button>'
+      ? '<button class=&quot;wh-hide-btn admin-only&quot; title=&quot;Hide from this list&quot; onclick=&quot;whHideSite(\''+(s.url||'').replace(/\'/g,'\\\'')+'\', event)&quot;>&times;</button>'
       : '';
-    return '<div class="site-item" id="item-'+i+'" onclick="selectSite('+i+')">'+
-      '<div class="site-item-info" style="flex:1;min-width:0">'+
-        '<div class="site-item-name" style="font-size:.82rem;word-break:break-all">'+(domainShort || 'No URL')+'</div>'+
+    return '<div class=&quot;site-item&quot; id=&quot;item-'+i+'&quot; onclick=&quot;selectSite('+i+')&quot;>'+
+      '<div class=&quot;site-item-info&quot; style=&quot;flex:1;min-width:0&quot;>'+
+        '<div class=&quot;site-item-name&quot; style=&quot;font-size:.82rem;word-break:break-all&quot;>'+(domainShort || 'No URL')+'</div>'+
       '</div>'+
-      '<div class="site-item-score '+cls+' '+bgCls+'" style="padding:2px 7px;border-radius:6px;border:1px solid currentColor;opacity:.8">'+sc+'</div>'+
+      '<div class=&quot;site-item-score '+cls+' '+bgCls+'&quot; style=&quot;padding:2px 7px;border-radius:6px;border:1px solid currentColor;opacity:.8&quot;>'+sc+'</div>'+
       hideBtn+
     '</div>';
   }).join('');
   var footer = '';
   if (hiddenCount > 0 && isAdmin) {
-    footer = '<div class="wh-hidden-footer admin-only" onclick="whUnhideAll(event)" title="Show all hidden sites">↺ Show '+hiddenCount+' hidden</div>';
+    footer = '<div class=&quot;wh-hidden-footer admin-only&quot; onclick=&quot;whUnhideAll(event)&quot; title=&quot;Show all hidden sites&quot;>↺ Show '+hiddenCount+' hidden</div>';
   }
   list.innerHTML = rowsHtml + footer;
   document.getElementById('visibleCount').textContent = count;
