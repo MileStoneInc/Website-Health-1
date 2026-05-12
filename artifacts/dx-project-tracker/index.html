@@ -6337,8 +6337,7 @@ function isoDotClass(val) {
 }
 
 function renderInlineSignOff(ri) {
-  var allRows = DB[activeMonth] || [];
-  var r = allRows[ri];
+  var r = (typeof _rowAt === 'function') ? _rowAt(ri) : (DB[activeMonth] || [])[ri];
   if (!r) return '';
   var iso = getInlineSignOff(r);
   var html = '<div class="iso-wrap">';
@@ -6361,8 +6360,7 @@ function renderInlineSignOff(ri) {
 }
 
 async function updateInlineSO(ri, teamKey, sel) {
-  var allRows = DB[activeMonth] || [];
-  var r = allRows[ri];
+  var r = (typeof _rowAt === 'function') ? _rowAt(ri) : (DB[activeMonth] || [])[ri];
   if (!r) return;
   if (!r.inlineSignOff) r.inlineSignOff = {};
   if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = {};
@@ -6385,8 +6383,7 @@ async function updateInlineSO(ri, teamKey, sel) {
 }
 
 async function updateInlineSOName(ri, teamKey, el) {
-  var allRows = DB[activeMonth] || [];
-  var r = allRows[ri];
+  var r = (typeof _rowAt === 'function') ? _rowAt(ri) : (DB[activeMonth] || [])[ri];
   if (!r) return;
   if (!r.inlineSignOff) r.inlineSignOff = {};
   if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = { status: 'Awaiting Sign-Off' };
