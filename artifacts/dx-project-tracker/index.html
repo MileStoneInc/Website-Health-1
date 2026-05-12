@@ -1949,7 +1949,7 @@ function renderUpcoming() {
       '<td class="td-link">' + (r.liveDomain ? '<a href="' + r.liveDomain + '" target="_blank" title="' + r.liveDomain + '">' + r.liveDomain.replace(/^https?:\/\//, '').replace(/\/$/, '').substring(0, 30) + '</a>' : '—') + '</td>' +
       '<td><button class="btn-sm btn-view" onclick="openDetail(' + ri + ')">View More</button></td>' +
       '<td><button class="btn-sm btn-qa" onclick="openPreProd(' + ri + ')">📊 QA Report</button></td>' +
-      '<td><span class="signoff-trigger" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;" onclick="toggleSignOffExpand(' + ri + ',\'upcoming\',this)" title="Click to view & update sign-off status">' + signOffBadgeHtml(r) + '<span class="so-caret" style="font-size:.65rem;opacity:.6;">▼</span></span></td>' +
+      '<td>' + renderInlineSignOff(ri) + '</td>' +
       '<td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(' + ri + ')">✏️ Edit</button><button class="btn-del" onclick="deleteSite(' + ri + ')">🗑 Delete</button></div></td>' +
       '</tr>';
   }).join('');
@@ -2117,7 +2117,7 @@ function renderTable() {
       <td class="td-link">${r.liveDomain ? `<a href="${r.liveDomain}" target="_blank" title="${r.liveDomain}">${r.liveDomain.replace(/^https?:\/\//,'').replace(/\/$/,'').substring(0,30)}${r.liveDomain.length>35?'…':''}</a>` : '—'}</td>
       <td><button class="btn-sm btn-view" onclick="openDetail(${ri})">View More</button></td>
       <td><button class="btn-sm btn-qa" onclick="openPreProd(${ri})">📊 QA Report</button></td>
-      <td><span class="signoff-trigger" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;" onclick="toggleSignOffExpand(${ri},'main',this)" title="Click to view & update sign-off status">${signOffBadgeHtml(r)}<span class="so-caret" style="font-size:.65rem;opacity:.6;">▼</span></span></td>
+      <td>${renderInlineSignOff(ri)}</td>
       <td class="admin-col"><div style="display:flex;gap:4px"><button class="btn-edit" onclick="editSite(${ri})">✏️ Edit</button><button class="btn-del" onclick="deleteSite(${ri})">🗑 Delete</button></div></td>
     </tr>`;
   }).join('');
