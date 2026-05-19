@@ -3295,7 +3295,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
       </div>
     </div>
     <div style=&quot;padding:0 12px 8px;display:flex;gap:6px;flex-wrap:wrap;&quot; id=&quot;monthFilters&quot;></div>
-    <div class=&quot;admin-only&quot; style=&quot;padding:0 12px 8px;&quot;><button onclick=&quot;openAddWebsiteModal()&quot; style=&quot;width:100%;padding:8px 12px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;border:none;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s;&quot; onmouseover=&quot;this.style.opacity='.85'&quot; onmouseout=&quot;this.style.opacity='1'&quot;>+ Add New Website</button></div>
+    <div style=&quot;padding:0 12px 8px;&quot;><button onclick=&quot;openAddWebsiteModal()&quot; style=&quot;width:100%;padding:8px 12px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;border:none;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s;&quot; onmouseover=&quot;this.style.opacity='.85'&quot; onmouseout=&quot;this.style.opacity='1'&quot;>+ Add New Website</button></div>
     <div class=&quot;sidebar-section-label&quot;>All Websites <span class=&quot;sidebar-count&quot; id=&quot;visibleCount&quot;>18</span></div>
     <div id=&quot;siteList&quot;></div>
   </aside>
@@ -4531,6 +4531,8 @@ function applyHealthEdits(edits) {
 
 function syncOrderLiveSites(orderLiveSites) {
   if (!orderLiveSites || !orderLiveSites.length) return;
+  // Sites hidden from Website Health screen only (still visible in Full Order Live).
+  var WH_HIDE_DOMAINS = { 'gamedaybayindoorwaterpark.com': true, 'www.gamedaybayindoorwaterpark.com': true };
   var existingIds = {};
   var existingUrls = {};
   SITES.forEach(function(s) {
@@ -4542,6 +4544,10 @@ function syncOrderLiveSites(orderLiveSites) {
     if (existingIds[ol.wrikeId]) return;
     var normUrl = (ol.url||'').replace(/\/$/,'').toLowerCase();
     if (normUrl &amp;&amp; existingUrls[normUrl]) return;
+    try {
+      var hostOnly = normUrl.replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+      if (WH_HIDE_DOMAINS[hostOnly]) return;
+    } catch(_e){}
     SITES.push({
       wrikeId: ol.wrikeId,
       wrikeLink: ol.wrikeLink || null,
@@ -5951,12 +5957,18 @@ function collectOrderLiveSites() {
   return sites;
 }
 
-function pushHealthEditsToIframe() {
+function pushHealthEditsToIframe(force) {
   var iframe = document.getElementById("healthFrame");
   if (!iframe || !iframe.contentWindow) return;
   try {
     var orderLiveSites = collectOrderLiveSites();
-    iframe.contentWindow.postMessage({ type: "healthEdits", edits: HEALTH_EDITS, orderLiveSites: orderLiveSites }, "*");
+    var payload = { type: "healthEdits", edits: HEALTH_EDITS, orderLiveSites: orderLiveSites };
+    // Skip re-pushing identical data during silent polling to avoid
+    // re-rendering the iframe sidebar/dashboard every 15s (visible flicker).
+    var sig = JSON.stringify({ e: HEALTH_EDITS, o: orderLiveSites });
+    if (!force && window._lastHealthPushSig === sig) return;
+    window._lastHealthPushSig = sig;
+    iframe.contentWindow.postMessage(payload, "*");
   } catch(e) { console.warn("postMessage to iframe failed:", e); }
 }
 
