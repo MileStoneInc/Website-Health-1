@@ -1755,6 +1755,7 @@ function editSite(idx) {
     document.getElementById('ns_experience').value = r.seoCategories.Experience != null ? r.seoCategories.Experience : '';
   }
   document.getElementById('ns_funcHealthReport').value = r.qaChecklistUrl || '';
+  document.getElementById('ns_techHealthReport').value = r.techHealthReport || '';
   document.getElementById('ns_purchasedServices').value = r.purchasedServices || '';
   document.getElementById('ns_salesOrder').value = r.salesOrder || r.salesOrderUrl || '';
 }
@@ -5433,13 +5434,15 @@ function renderPreProd(r) {
     },
     {
       label: 'Functional Health', value: funcHealth, target: 'Target 100%', measured: 'Measured at site launch', color: pctColor(funcHealth),
-      links: [{icon:'📋', text:'Functional Report ↗', action:'openFunctionalReportFromPreProd(\'' + (r.wrikeId || '') + '\')'}]
+      links: r.qaChecklistUrl
+        ? [{icon:'📋', text:'View Functional Report ↗', action:'window.open(\'' + (r.qaChecklistUrl || '').replace(/'/g,"\\'") + '\',\'_blank\',\'noopener\')'}]
+        : []
     },
     {
       label: 'Technical Health', value: techHealth, target: 'Target no critical errors', measured: 'Measured at site launch', color: pctColor(techHealth),
-      links: [
-        {icon:'⚙️', text:'Code Optimization ↗', action:'openSonarReportByName(\'' + sonarKey.replace(/'/g,"\\'") + '\')'}
-      ]
+      links: r.techHealthReport
+        ? [{icon:'⚙️', text:'View Technical Report ↗', action:'window.open(\'' + (r.techHealthReport || '').replace(/'/g,"\\'") + '\',\'_blank\',\'noopener\')'}]
+        : []
     }
   ];
 
@@ -6017,16 +6020,6 @@ if (!window._healthFrameReadyHooked) {
         <div class="form-group full-width"><label>Functional Health Report URL</label><input type="url" id="ns_funcHealthReport" placeholder="https://..."></div>
         <div class="form-group"><label>Technical Health</label><input type="number" id="ns_techHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
         <div class="form-group full-width"><label>Technical Health Report URL</label><input type="url" id="ns_techHealthReport" placeholder="https://..."></div>
-      
-        <div class="form-section-title">Report File Uploads</div>
-        <div class="form-group full-width">
-          <label>Functional Health Report (Excel file)</label>
-          <input type="file" id="ns_funcFile" accept=".xlsx,.xls,.csv" style="font-size:.8rem;">
-        </div>
-        <div class="form-group full-width">
-          <label>Technical Health Report (Image)</label>
-          <input type="file" id="ns_techFile" accept="image/*" style="font-size:.8rem;">
-        </div>
       </form>
     </div>
     <div class="add-site-modal-footer">
@@ -6098,6 +6091,7 @@ function submitNewSite(e) {
       'Comments': ''
     },
     qaChecklistUrl: v('ns_funcHealthReport'),
+    techHealthReport: v('ns_techHealthReport'),
     qaChecklistNote: '',
     propertyName: brandName,
     qaPass: 0,
@@ -6134,26 +6128,6 @@ function submitNewSite(e) {
       existingId = existingRecord._id;
     }
     editingIdx = -1;
-  }
-
-  var funcFile = document.getElementById('ns_funcFile');
-  var techFile = document.getElementById('ns_techFile');
-  if (funcFile && funcFile.files.length > 0) {
-    parseUploadedReport(funcFile.files[0], record.wrikeId, 'functional');
-  }
-  if (techFile && techFile.files.length > 0) {
-    var _tf = techFile.files[0];
-    if (_tf.type && _tf.type.indexOf('image/') === 0) {
-      var _ir = new FileReader();
-      _ir.onload = function(ev) {
-        record.techHealthReport = ev.target.result;
-        var urlInput = document.getElementById('ns_techHealthReport');
-        if (urlInput) urlInput.value = ev.target.result;
-      };
-      _ir.readAsDataURL(_tf);
-    } else {
-      parseUploadedReport(_tf, record.wrikeId, 'technical');
-    }
   }
 
   closeAddSiteModal();
