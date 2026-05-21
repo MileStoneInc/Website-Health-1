@@ -1746,6 +1746,12 @@ function editSite(idx) {
   document.getElementById('ns_seoHealth').value = r.seoHealth != null ? r.seoHealth : '';
   document.getElementById('ns_funcHealth').value = r.funcHealth != null ? r.funcHealth : '';
   document.getElementById('ns_techHealth').value = r.techHealth != null ? r.techHealth : '';
+  ['seoHealth','funcHealth','techHealth'].forEach(function(k){
+    var cb = document.getElementById('ns_'+k+'NA');
+    if (!cb) return;
+    cb.checked = !!r[k+'NA'];
+    nsToggleNA('ns_'+k, cb);
+  });
   if (r.seoCategories) {
     document.getElementById('ns_availability').value = r.seoCategories.Availability != null ? r.seoCategories.Availability : '';
     document.getElementById('ns_indexability').value = r.seoCategories.Indexability != null ? r.seoCategories.Indexability : '';
@@ -6021,16 +6027,16 @@ if (!window._healthFrameReadyHooked) {
 
         <div class="form-section-title">Health Scores</div>
         <div class="form-group"><label>Overall Health Score</label><input type="number" id="ns_overallHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
-        <div class="form-group"><label>SEO Health Score</label><input type="number" id="ns_seoHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>SEO Health Score (Lumar)</label><div style="display:flex;gap:8px;align-items:center;"><input type="number" id="ns_seoHealth" min="0" max="100" step="0.1" placeholder="0-100" style="flex:1;"><label style="display:flex;align-items:center;gap:4px;font-size:.75rem;color:#475569;font-weight:500;white-space:nowrap;cursor:pointer;"><input type="checkbox" id="ns_seoHealthNA" onchange="nsToggleNA('ns_seoHealth',this)"> N/A</label></div></div>
         <div class="form-group"><label>Availability</label><input type="number" id="ns_availability" min="0" max="100" step="0.1" placeholder="0-100"></div>
         <div class="form-group"><label>Indexability</label><input type="number" id="ns_indexability" min="0" max="100" step="0.1" placeholder="0-100"></div>
         <div class="form-group"><label>Uniqueness</label><input type="number" id="ns_uniqueness" min="0" max="100" step="0.1" placeholder="0-100"></div>
         <div class="form-group"><label>Discoverability</label><input type="number" id="ns_discoverability" min="0" max="100" step="0.1" placeholder="0-100"></div>
         <div class="form-group"><label>Rankability</label><input type="number" id="ns_rankability" min="0" max="100" step="0.1" placeholder="0-100"></div>
         <div class="form-group"><label>Experience</label><input type="number" id="ns_experience" min="0" max="100" step="0.1" placeholder="0-100"></div>
-        <div class="form-group"><label>Functional Health</label><input type="number" id="ns_funcHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>Functional Health</label><div style="display:flex;gap:8px;align-items:center;"><input type="number" id="ns_funcHealth" min="0" max="100" step="0.1" placeholder="0-100" style="flex:1;"><label style="display:flex;align-items:center;gap:4px;font-size:.75rem;color:#475569;font-weight:500;white-space:nowrap;cursor:pointer;"><input type="checkbox" id="ns_funcHealthNA" onchange="nsToggleNA('ns_funcHealth',this)"> N/A</label></div></div>
         <div class="form-group full-width"><label>Functional Health Report URL</label><input type="url" id="ns_funcHealthReport" placeholder="https://..."></div>
-        <div class="form-group"><label>Technical Health</label><input type="number" id="ns_techHealth" min="0" max="100" step="0.1" placeholder="0-100"></div>
+        <div class="form-group"><label>Technical Health (SonarQube)</label><div style="display:flex;gap:8px;align-items:center;"><input type="number" id="ns_techHealth" min="0" max="100" step="0.1" placeholder="0-100" style="flex:1;"><label style="display:flex;align-items:center;gap:4px;font-size:.75rem;color:#475569;font-weight:500;white-space:nowrap;cursor:pointer;"><input type="checkbox" id="ns_techHealthNA" onchange="nsToggleNA('ns_techHealth',this)"> N/A</label></div></div>
         <div class="form-group full-width"><label>Technical Health Report URL</label><input type="url" id="ns_techHealthReport" placeholder="https://..."></div>
       </form>
     </div>
@@ -6042,11 +6048,26 @@ if (!window._healthFrameReadyHooked) {
 </div>
 
 <script>
+function nsToggleNA(inputId, cb) {
+  var input = document.getElementById(inputId);
+  if (!input) return;
+  var na = !!(cb && cb.checked);
+  input.disabled = na;
+  input.style.background = na ? '#f1f5f9' : '';
+  input.style.color = na ? '#94a3b8' : '';
+  if (na) { input.value = ''; input.placeholder = 'N/A'; }
+  else { input.placeholder = '0-100'; }
+}
+
 function openAddSiteModal() {
   editingIdx = -1;
   document.getElementById('addSiteForm').reset();
   document.querySelector('.add-site-modal-header h2').textContent = 'Add New Order Live';
   document.querySelector('.btn-submit-site').textContent = 'Add Order Live';
+  ['seoHealth','funcHealth','techHealth'].forEach(function(k){
+    var cb = document.getElementById('ns_'+k+'NA');
+    if (cb) { cb.checked = false; nsToggleNA('ns_'+k, cb); }
+  });
   document.getElementById('addSiteOverlay').classList.add('open');
 }
 function closeAddSiteModal() {
@@ -6108,9 +6129,12 @@ function submitNewSite(e) {
     propertyName: brandName,
     qaPass: 0,
     qaTotal: 7,
-    seoHealth: n('ns_seoHealth'),
-    funcHealth: n('ns_funcHealth'),
-    techHealth: n('ns_techHealth'),
+    seoHealth: (document.getElementById('ns_seoHealthNA') || {}).checked ? null : n('ns_seoHealth'),
+    funcHealth: (document.getElementById('ns_funcHealthNA') || {}).checked ? null : n('ns_funcHealth'),
+    techHealth: (document.getElementById('ns_techHealthNA') || {}).checked ? null : n('ns_techHealth'),
+    seoHealthNA: !!(document.getElementById('ns_seoHealthNA') || {}).checked,
+    funcHealthNA: !!(document.getElementById('ns_funcHealthNA') || {}).checked,
+    techHealthNA: !!(document.getElementById('ns_techHealthNA') || {}).checked,
     overallHealth: n('ns_overallHealth'),
     seoCategories: {
       Availability: n('ns_availability'),
