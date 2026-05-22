@@ -3936,12 +3936,17 @@ function renderSidebar(filter) {
     return tb - ta;
   });
   var APR_2026_START = new Date(2026, 3, 1);
+  // Hide sites whose go-live date is fewer than 7 days ago — the dashboard
+  // is only meaningful once metrics have stabilised one week post-launch.
+  var SEVEN_DAYS_AGO = new Date(); SEVEN_DAYS_AGO.setHours(0,0,0,0);
+  SEVEN_DAYS_AGO.setDate(SEVEN_DAYS_AGO.getDate() - 7);
   var isAdmin = document.body.classList.contains('is-admin');
   var rowsHtml = indices.map(function(i) {
     var s = SITES[i];
     if (!(s.url || '').trim()) return '';
     var siteDate = new Date(s.siteLiveDate);
     if (isNaN(siteDate.getTime()) || siteDate < APR_2026_START) return '';
+    if (siteDate > SEVEN_DAYS_AGO) return '';
     const match = !q || s.projectName.toLowerCase().includes(q) || (s.url||'').toLowerCase().includes(q);
     if (!match) return '';
     if (activeMonthFilter !== 'all') {
@@ -3951,8 +3956,8 @@ function renderSidebar(filter) {
     if (whSiteUrlIsHidden(s.url)) { hiddenCount++; return ''; }
     count++;
     const sc = Math.round(s.overall);
-    const cls = sc >= 98 ? 'score-green' : sc >= 90 ? 'score-amber' : 'score-red';
-    const bgCls = sc >= 98 ? 'bg-green' : sc >= 90 ? 'bg-amber' : 'bg-red';
+    const cls = sc > 90 ? 'score-green' : sc >= 70 ? 'score-amber' : 'score-red';
+    const bgCls = sc > 90 ? 'bg-green' : sc >= 70 ? 'bg-amber' : 'bg-red';
     const domainShort = (s.url||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'');
     var hideBtn = isAdmin
       ? '<button class=&quot;wh-hide-btn admin-only&quot; title=&quot;Hide from this list&quot; onclick=&quot;whHideSite(\''+(s.url||'').replace(/\'/g,'\\\'')+'\', event)&quot;>&times;</button>'
@@ -5430,8 +5435,8 @@ function renderPreProd(r) {
 
   function pctColor(v) {
     if (v === null || v === undefined) return '#94a3b8';
-    if (v >= 80) return '#10b981';
-    if (v >= 60) return '#f59e0b';
+    if (v > 90) return '#10b981';
+    if (v >= 70) return '#f59e0b';
     return '#ef4444';
   }
   function fmtPct(v) { return v != null ? v.toFixed(1) + '%' : 'N/A'; }
