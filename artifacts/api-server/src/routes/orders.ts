@@ -1,18 +1,10 @@
-import { Router, type Request, type Response, type NextFunction } from "express";
+import { Router } from "express";
 import { db } from "@workspace/db";
 import { ordersTable } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { requireApiKey as requireAuth } from "../middlewares/apiKey";
 
 const router = Router();
-
-function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const auth = req.headers["x-admin-token"];
-  if (auth !== "dxpt_admin_key") {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
 
 router.get("/orders", async (_req, res) => {
   try {

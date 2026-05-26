@@ -1,18 +1,10 @@
-import { Router, type Request, type Response, type NextFunction } from "express";
+import { Router, type Request, type Response } from "express";
 import { db } from "@workspace/db";
 import { sitesTable } from "@workspace/db/schema";
 import { eq, sql } from "drizzle-orm";
+import { requireApiKey as requireAuth } from "../middlewares/apiKey";
 
 const router = Router();
-
-function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const auth = req.headers["x-admin-token"];
-  if (auth !== "dxpt_admin_key") {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  next();
-}
 
 type SignOffScope = "inline" | "modal";
 type SignOffPatch = {
