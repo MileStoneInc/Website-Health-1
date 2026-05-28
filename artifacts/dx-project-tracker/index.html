@@ -1392,6 +1392,8 @@ if((sessionStorage.getItem('dxpt_email')||'').toLowerCase()==='mansi.t@milestone
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn-add-site admin-only" onclick="openAddSiteModal()">+ Add New Order Live</button>
+      <button class="btn-add-site admin-only" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)" onclick="document.getElementById('importExcelInput').click()">📤 Import from Excel</button>
+      <input type="file" id="importExcelInput" accept=".xlsx,.xls" style="display:none" onchange="importFromExcel(this.files[0]); this.value='';">
       <button class="btn-add-site" style="background:linear-gradient(135deg,#059669,#047857)" onclick="exportToExcel()">📥 Export to Excel</button>
     </div>
   </div>
@@ -1790,6 +1792,168 @@ function deleteSite(idx) {
     document.body.appendChild(toast);
     setTimeout(function() { toast.remove(); }, 3000);
   })();
+}
+
+/* ══════════════════════════════════════════
+   EXCEL IMPORT (bulk add Order Live records)
+══════════════════════════════════════════ */
+function importFromExcel(file) {
+  if (!file) return;
+  var loader = document.createElement('script');
+  loader.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  loader.onload = function() { _readImportFile(file); };
+  if (window.XLSX) { _readImportFile(file); return; }
+  document.head.appendChild(loader);
+}
+
+function _readImportFile(file) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      var sheet = wb.Sheets[wb.SheetNames[0]];
+      var rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+      if (!rows.length) { alert('No rows found in the file.'); return; }
+      _doImport(rows);
+    } catch (err) {
+      alert('Failed to read Excel file: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function _parseImportDate(raw, weekStr) {
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var wm = String(weekStr || '').match(/^(\d+)\/(\d+)\/(\d{4})/);
+  var weekMonth = wm ? parseInt(wm[1]) : 1;
+  var weekYear  = wm ? parseInt(wm[3]) : new Date().getFullYear();
+  var weekDay   = wm ? parseInt(wm[2]) : 1;
+  var we = String(weekStr || '').match(/to\s+(\d+)\/(\d+)\/\d{4}/);
+  var endDay = we ? parseInt(we[2]) : (weekDay + 4);
+
+  var parts = String(raw || '').split('/');
+  if (parts.length === 3) {
+    var a = parseInt(parts[0]), b = parseInt(parts[1]);
+    var cands = [{m:a,d:b},{m:b,d:a}];
+    for (var i=0;i<cands.length;i++) {
+      var c = cands[i];
+      if (c.m === weekMonth && c.d >= weekDay && c.d <= endDay) {
+        return { day: c.d, month: weekMonth, year: weekYear };
+      }
+    }
+  }
+  return { day: weekDay, month: weekMonth, year: weekYear };
+}
+
+function _fmtImportDate(d) {
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return MONTHS[d.month-1] + ' ' + String(d.day).padStart(2,'0') + ', ' + d.year;
+}
+
+function _showImportToast(msg, color) {
+  var existing = document.getElementById('importProgressToast');
+  if (existing) existing.remove();
+  var t = document.createElement('div');
+  t.id = 'importProgressToast';
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:'+(color||'#0e4d6e')+';color:#fff;padding:14px 28px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.9rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);';
+  document.body.appendChild(t);
+  return t;
+}
+
+async function _doImport(rows) {
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var TEAMS = ['QA Team','Design Team','Content','Analytics','Technical SEO','MPC Tooling Team','IT Team'];
+
+  if (!confirm('Import ' + rows.length + ' row(s) from this Excel file?\n\nEach row will be added as a new Order Live record. Existing records are not modified.')) return;
+
+  var toast = _showImportToast('Importing 0 / ' + rows.length + '…');
+  var ok = 0, fail = 0, errors = [];
+
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    try {
+      var weekStr = r['Site live Week'] || r['Site Live Week'] || '';
+      var dt = _parseImportDate(r['Site Live Date'] || '', weekStr);
+      var monthKey = MONTHS[dt.month-1] + ' ' + dt.year;
+      var formatted = _fmtImportDate(dt);
+      var brand = (r['Brand Name'] || '').toString().trim();
+      var checklist = (r['QA Checklist'] || '').toString().trim();
+      var isUrl = /^https?:\/\//i.test(checklist);
+
+      var record = {
+        siteLiveWeek: weekStr,
+        siteLiveDate: formatted,
+        mainCustId:  (r['Main cust ID'] || r['Main Cust ID'] || '').toString().trim(),
+        wrikeId:     (r['Wrike id'] || r['Wrike ID'] || '').toString().trim(),
+        locationId:  (r['Location Id'] || r['Location ID'] || '').toString().trim(),
+        testLink:    (r['Test Link'] || '').toString().trim(),
+        liveDomain:  (r['Live domain name'] || r['Live Domain'] || '').toString().trim(),
+        server:      (r['Server'] || '').toString().trim(),
+        features:    (r['Features'] || '').toString().trim(),
+        purchasedServices: '',
+        salesOrder: '',
+        websiteType: (r['Type of Website'] || r['Website Type'] || '').toString().trim(),
+        brandName: brand,
+        actualPlanType: (r['Actual Plan Type '] || r['Actual Plan Type'] || '').toString().trim(),
+        newPlanType: (r['New Plan type'] || r['New Plan Type'] || '').toString().trim(),
+        csm: (r['CSM'] || '').toString().trim(),
+        qaData: {
+          'QA Team':          (r['QA Team'] || 'Pending').toString().trim() || 'Pending',
+          'Design Team':      (r['Design Team'] || 'Pending').toString().trim() || 'Pending',
+          'Content':          (r['Content'] || 'Pending').toString().trim() || 'Pending',
+          'Analytics':        (r['Analytics'] || 'Pending').toString().trim() || 'Pending',
+          'Technical SEO':    (r['Technical SEO'] || 'Pending').toString().trim() || 'Pending',
+          'MPC Tooling Team': (r['MPC Tooling Team'] || 'Pending').toString().trim() || 'Pending',
+          'IT Team':          (r['IT Team'] || 'Pending').toString().trim() || 'Pending',
+          'Comments':         (r['Comments'] || '').toString()
+        },
+        qaChecklistUrl: isUrl ? checklist : '',
+        qaChecklistNote: isUrl ? '' : checklist,
+        techHealthReport: '',
+        propertyName: brand,
+        qaPass: 0, qaTotal: 7,
+        seoHealth: null, funcHealth: null, techHealth: null,
+        seoHealthNA: false, funcHealthNA: false, techHealthNA: false,
+        overallHealth: null,
+        seoCategories: { Availability:null, Indexability:null, Uniqueness:null, Discoverability:null, Rankability:null, Experience:null }
+      };
+      var passCount = 0;
+      TEAMS.forEach(function(t) {
+        var v = (record.qaData[t] || '').toLowerCase();
+        if (v === 'good to go' || v === 'done' || v === 'na' || v === 'n/a') passCount++;
+      });
+      record.qaPass = passCount;
+
+      var resp = await fetch('/api/sites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
+        body: JSON.stringify({ month: monthKey, data: record })
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      ok++;
+    } catch (err) {
+      fail++;
+      errors.push('Row ' + (i+1) + ' (' + ((r['Live domain name'] || r['Brand Name'] || '')) + '): ' + err.message);
+    }
+    toast.textContent = 'Importing ' + (i+1) + ' / ' + rows.length + '… (' + ok + ' ok' + (fail ? ', ' + fail + ' failed' : '') + ')';
+  }
+
+  await loadDB();
+  buildMonthButtons();
+  renderPage2();
+
+  toast.remove();
+  var summary = 'Import finished: ' + ok + ' added' + (fail ? ', ' + fail + ' failed' : '') + '.';
+  _showImportToast(summary, fail ? '#b91c1c' : '#065f46');
+  setTimeout(function() {
+    var el = document.getElementById('importProgressToast');
+    if (el) el.remove();
+  }, 5000);
+  if (errors.length) {
+    console.error('Import errors:\n' + errors.join('\n'));
+    alert(summary + '\n\nSee browser console for failed-row details.');
+  }
 }
 
 /* ══════════════════════════════════════════
