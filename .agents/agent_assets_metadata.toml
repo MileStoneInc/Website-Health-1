@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "bTqjKrva_qL5GMicP1Oco"
+uri = "file://exports/dx-project-tracker-source-with-data.tar.gz"
+type = "unspecified"
+title = "Source code + database dump (tar.gz, 33 MB)"
