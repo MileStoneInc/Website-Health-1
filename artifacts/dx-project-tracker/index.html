@@ -1393,7 +1393,6 @@ if((sessionStorage.getItem('dxpt_email')||'').toLowerCase()==='mansi.t@milestone
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn-add-site admin-only" onclick="openAddSiteModal()">+ Add New Order Live</button>
       <button class="btn-add-site admin-only" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)" onclick="document.getElementById('importExcelInput').click()">📤 Import from Excel</button>
-      <button class="btn-add-site admin-only" style="background:linear-gradient(135deg,#10b981,#047857)" onclick="markAllSignOffsGood()">✅ Mark All Sign-Offs Good</button>
       <input type="file" id="importExcelInput" accept=".xlsx,.xls" style="display:none" onchange="importFromExcel(this.files[0]); this.value='';">
       <button class="btn-add-site" style="background:linear-gradient(135deg,#059669,#047857)" onclick="exportToExcel()">📥 Export to Excel</button>
     </div>
