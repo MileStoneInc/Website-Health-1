@@ -1393,6 +1393,7 @@ if((sessionStorage.getItem('dxpt_email')||'').toLowerCase()==='mansi.t@milestone
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn-add-site admin-only" onclick="openAddSiteModal()">+ Add New Order Live</button>
       <button class="btn-add-site admin-only" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)" onclick="document.getElementById('importExcelInput').click()">📤 Import from Excel</button>
+      <button class="btn-add-site admin-only" style="background:linear-gradient(135deg,#10b981,#047857)" onclick="markAllSignOffsGood()">✅ Mark All Sign-Offs Good</button>
       <input type="file" id="importExcelInput" accept=".xlsx,.xls" style="display:none" onchange="importFromExcel(this.files[0]); this.value='';">
       <button class="btn-add-site" style="background:linear-gradient(135deg,#059669,#047857)" onclick="exportToExcel()">📥 Export to Excel</button>
     </div>
@@ -1792,6 +1793,59 @@ function deleteSite(idx) {
     document.body.appendChild(toast);
     setTimeout(function() { toast.remove(); }, 3000);
   })();
+}
+
+/* ══════════════════════════════════════════
+   BULK MARK ALL SIGN-OFFS = GOOD TO GO
+══════════════════════════════════════════ */
+async function markAllSignOffsGood() {
+  var allRows = [];
+  Object.keys(DB || {}).forEach(function(month) {
+    (DB[month] || []).forEach(function(r) {
+      if (r && r._id) allRows.push({ month: month, row: r });
+    });
+  });
+  if (!allRows.length) { alert('No records to update.'); return; }
+  if (!confirm('Mark ALL ' + allRows.length + ' site(s) as "Good to Go" across every team?\n\nThis overwrites the current QA / Design / Content / Analytics / Tech SEO / MPC / IT statuses for every row. There is no undo.')) return;
+
+  var TEAMS = ['QA Team','Design Team','Content','Analytics','Technical SEO','MPC Tooling Team','IT Team'];
+  var toast = _showImportToast('Updating 0 / ' + allRows.length + '…');
+  var ok = 0, fail = 0;
+
+  for (var i = 0; i < allRows.length; i++) {
+    var entry = allRows[i];
+    var rec = JSON.parse(JSON.stringify(entry.row));
+    rec.qaData = rec.qaData || {};
+    TEAMS.forEach(function(t) { rec.qaData[t] = 'Good to Go'; });
+    if (typeof rec.qaData.Comments === 'undefined') rec.qaData.Comments = '';
+    rec.qaPass = 7;
+    rec.qaTotal = 7;
+    var id = rec._id;
+    delete rec._id;
+    try {
+      var resp = await fetch('/api/sites/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
+        body: JSON.stringify({ month: entry.month, data: rec })
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      ok++;
+    } catch (err) {
+      fail++;
+      console.error('Failed to update row ' + id + ': ' + err.message);
+    }
+    toast.textContent = 'Updating ' + (i+1) + ' / ' + allRows.length + '… (' + ok + ' ok' + (fail ? ', ' + fail + ' failed' : '') + ')';
+  }
+
+  await loadDB();
+  buildMonthButtons();
+  renderPage2();
+  toast.remove();
+  _showImportToast('Done: ' + ok + ' site(s) marked Good to Go' + (fail ? ', ' + fail + ' failed' : ''), fail ? '#b91c1c' : '#065f46');
+  setTimeout(function() {
+    var el = document.getElementById('importProgressToast');
+    if (el) el.remove();
+  }, 5000);
 }
 
 /* ══════════════════════════════════════════
