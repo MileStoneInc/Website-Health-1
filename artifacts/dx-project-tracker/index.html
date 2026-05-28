@@ -3302,6 +3302,10 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
     </div>
     <div style=&quot;padding:0 12px 8px;display:flex;gap:6px;flex-wrap:wrap;&quot; id=&quot;monthFilters&quot;></div>
     <div style=&quot;padding:0 12px 8px;&quot;><button onclick=&quot;openAddWebsiteModal()&quot; style=&quot;width:100%;padding:8px 12px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;border:none;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s;&quot; onmouseover=&quot;this.style.opacity='.85'&quot; onmouseout=&quot;this.style.opacity='1'&quot;>+ Add New Website</button></div>
+    <div style=&quot;padding:0 12px 8px;display:flex;gap:4px;background:#f1f5f9;border-radius:8px;padding:3px;margin:0 12px 8px;&quot;>
+      <button id=&quot;whRangeRecent&quot; onclick=&quot;setWhRange('recent')&quot; style=&quot;flex:1;padding:6px 8px;background:#fff;color:#0e4d6e;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.06);&quot;>Recently launched</button>
+      <button id=&quot;whRangeAll&quot; onclick=&quot;setWhRange('all')&quot; style=&quot;flex:1;padding:6px 8px;background:transparent;color:#64748b;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>All</button>
+    </div>
     <div class=&quot;sidebar-section-label&quot;>All Websites <span class=&quot;sidebar-count&quot; id=&quot;visibleCount&quot;>18</span></div>
     <div id=&quot;siteList&quot;></div>
   </aside>
@@ -3921,6 +3925,21 @@ function whUnhideAll(ev) {
   renderSidebar(document.getElementById('sidebarSearch') ? document.getElementById('sidebarSearch').value : '');
 }
 
+var whRangeMode = 'recent';
+function setWhRange(mode) {
+  whRangeMode = (mode === 'all') ? 'all' : 'recent';
+  var rb = document.getElementById('whRangeRecent');
+  var ab = document.getElementById('whRangeAll');
+  if (rb && ab) {
+    var active = 'background:#fff;color:#0e4d6e;box-shadow:0 1px 2px rgba(0,0,0,.06);';
+    var inactive = 'background:transparent;color:#64748b;box-shadow:none;';
+    var base = 'flex:1;padding:6px 8px;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;';
+    rb.style.cssText = base + (whRangeMode === 'recent' ? active : inactive);
+    ab.style.cssText = base + (whRangeMode === 'all' ? active : inactive);
+  }
+  renderSidebar(document.getElementById('sidebarSearch') ? document.getElementById('sidebarSearch').value : '');
+}
+
 function renderSidebar(filter) {
   filter = filter || '';
   const list = document.getElementById('siteList');
@@ -3936,17 +3955,20 @@ function renderSidebar(filter) {
     return tb - ta;
   });
   var APR_2026_START = new Date(2026, 3, 1);
-  // Hide sites whose go-live date is fewer than 7 days ago — the dashboard
-  // is only meaningful once metrics have stabilised one week post-launch.
-  var SEVEN_DAYS_AGO = new Date(); SEVEN_DAYS_AGO.setHours(0,0,0,0);
-  SEVEN_DAYS_AGO.setDate(SEVEN_DAYS_AGO.getDate() - 7);
+  // Recently-launched mode shows sites within the last 60 days; All mode shows everything from Apr 1 2026 onward.
+  var SIXTY_DAYS_AGO = new Date(); SIXTY_DAYS_AGO.setHours(0,0,0,0);
+  SIXTY_DAYS_AGO.setDate(SIXTY_DAYS_AGO.getDate() - 60);
+  var TODAY_END = new Date(); TODAY_END.setHours(23,59,59,999);
+  var rangeMode = (typeof whRangeMode === 'string') ? whRangeMode : 'recent';
   var isAdmin = document.body.classList.contains('is-admin');
   var rowsHtml = indices.map(function(i) {
     var s = SITES[i];
     if (!(s.url || '').trim()) return '';
     var siteDate = new Date(s.siteLiveDate);
     if (isNaN(siteDate.getTime()) || siteDate < APR_2026_START) return '';
-    if (siteDate > SEVEN_DAYS_AGO) return '';
+    if (rangeMode === 'recent') {
+      if (siteDate < SIXTY_DAYS_AGO || siteDate > TODAY_END) return '';
+    }
     const match = !q || s.projectName.toLowerCase().includes(q) || (s.url||'').toLowerCase().includes(q);
     if (!match) return '';
     if (activeMonthFilter !== 'all') {
