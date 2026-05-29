@@ -4176,6 +4176,9 @@ function renderSidebar(filter) {
   var SIXTY_DAYS_AGO = new Date(); SIXTY_DAYS_AGO.setHours(0,0,0,0);
   SIXTY_DAYS_AGO.setDate(SIXTY_DAYS_AGO.getDate() - 60);
   var TODAY_END = new Date(); TODAY_END.setHours(23,59,59,999);
+  // Only list a site once it has been live for at least 7 days.
+  var SEVEN_DAYS_AGO = new Date(); SEVEN_DAYS_AGO.setHours(0,0,0,0);
+  SEVEN_DAYS_AGO.setDate(SEVEN_DAYS_AGO.getDate() - 7);
   var rangeMode = (typeof whRangeMode === 'string') ? whRangeMode : 'recent';
   var isAdmin = document.body.classList.contains('is-admin');
   var rowsHtml = indices.map(function(i) {
@@ -4183,6 +4186,8 @@ function renderSidebar(filter) {
     if (!(s.url || '').trim()) return '';
     var siteDate = new Date(s.siteLiveDate);
     if (isNaN(siteDate.getTime()) || siteDate < APR_2026_START) return '';
+    // Hide sites until they have been live for at least 7 days.
+    if (siteDate > SEVEN_DAYS_AGO) return '';
     if (rangeMode === 'recent') {
       if (siteDate < SIXTY_DAYS_AGO || siteDate > TODAY_END) return '';
     }
