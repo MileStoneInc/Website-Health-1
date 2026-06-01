@@ -7838,7 +7838,7 @@ function otExportToExcel(){
         row[d.node + ' Actual']   = v.actual || '';
         row[d.node + ' Status']   = v.status || '';
         row[d.node + ' Comments'] = v.comments || '';
-        row[d.node + ' Tooling']  = (Array.isArray(v.tools) ? v.tools.join('; ') : '');
+        row[d.node + ' Services Purchased'] = (Array.isArray(v.tools) ? v.tools.join('; ') : '');
       });
       return row;
     });
@@ -7878,7 +7878,7 @@ async function _otDoImport(rows){
         var status = (r[d.node + ' Status'] || '').toString().trim();
         if(OT_MS_STATUSES.indexOf(status) < 0) status = 'In Schedule';
         var comments = (r[d.node + ' Comments'] || '').toString().trim();
-        var toolStr = (r[d.node + ' Tooling'] || '').toString().trim();
+        var toolStr = (r[d.node + ' Services Purchased'] || r[d.node + ' Tooling'] || '').toString().trim();
         var tools = toolStr ? toolStr.split(/[;|]/).map(function(t){ return t.trim(); }).filter(Boolean) : [];
         ms[d.key] = { baseline: baseline, actual: actual, status: status, comments: comments, tools: tools };
       });
