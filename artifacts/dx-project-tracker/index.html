@@ -2037,7 +2037,7 @@ function doExport() {
     var rows = DB[month] || [];
     if (!rows.length) return;
     var data = rows.map(function(r) {
-      return {
+      var row = {
         'Site Live Date': fmtDate(r.siteLiveDate),
         'Site Live Week': r.siteLiveWeek || '',
         'Main Cust ID': r.mainCustId || '',
@@ -2073,6 +2073,13 @@ function doExport() {
         'Functional Health': r.funcHealth != null ? r.funcHealth : '',
         'Technical Health': r.techHealth != null ? r.techHealth : ''
       };
+      var iso = (r && r.inlineSignOff) || {};
+      INLINE_SO_TEAMS.forEach(function(t) {
+        var cell = iso[t.key] || {};
+        row[t.label + ' Sign-Off'] = cell.status || 'Awaiting Sign-Off';
+        row[t.label + ' Signed Off By'] = cell.signedBy || '';
+      });
+      return row;
     });
     var ws = XLSX.utils.json_to_sheet(data);
     var colWidths = Object.keys(data[0]).map(function(k){ return {wch: Math.max(k.length + 2, 14)}; });
