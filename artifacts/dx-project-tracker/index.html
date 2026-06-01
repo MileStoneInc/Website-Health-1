@@ -7361,19 +7361,31 @@ loadDB();
 .otd-overall{min-width:280px;flex:1;max-width:420px;}
 .otd-overall-sub{font-size:.72rem;color:var(--text3);margin-top:6px;}
 .otd-section-title{font-size:.74rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:22px 2px 10px;}
-.otd-timeline{display:flex;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;overflow-x:auto;}
-.otd-node{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:120px;flex:1;}
-.otd-node-dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--border);background:var(--surface2);}
-.otd-node-dot.st-done{background:#10b981;box-shadow:0 0 0 2px #10b981;}
-.otd-node-dot.st-active{background:#f59e0b;box-shadow:0 0 0 2px #f59e0b;}
-.otd-node-dot.st-upcoming{background:var(--surface2);box-shadow:0 0 0 2px var(--border);}
-.otd-node-label{font-size:.74rem;font-weight:700;color:var(--text);margin-top:8px;line-height:1.25;}
-.otd-node-date{font-size:.7rem;color:var(--text3);margin-top:3px;}
-.otd-node-status{font-size:.64rem;font-weight:700;margin-top:5px;padding:1px 7px;border-radius:9px;}
-.otd-node-status.st-done{background:rgba(16,185,129,.15);color:#10b981;}
-.otd-node-status.st-active{background:rgba(245,158,11,.15);color:#f59e0b;}
-.otd-node-status.st-upcoming{background:rgba(107,114,128,.14);color:var(--text3);}
-.otd-connector{flex:0 0 28px;height:2px;background:var(--border);margin-top:8px;align-self:flex-start;min-width:20px;}
+.otd-timeline{display:block;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;overflow-x:auto;}
+.otd-phase-head{display:flex;align-items:center;justify-content:flex-end;margin-bottom:4px;}
+.otd-phase-current{font-size:.78rem;color:var(--text3);}
+.otd-phase-current b{color:var(--accent);}
+.otd-track{display:flex;align-items:flex-start;min-width:600px;padding-top:6px;}
+.otd-pnode{display:flex;flex-direction:column;align-items:center;text-align:center;width:108px;flex:0 0 auto;}
+.otd-circle{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;color:#fff;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.15);}
+.otd-circle.done{background:#10b981;}
+.otd-circle.current{background:#0e7fd6;}
+.otd-circle.upcoming{background:var(--surface2);color:var(--text3);border:2px solid var(--border);box-shadow:none;}
+.otd-pnode-label{font-weight:700;font-size:.8rem;margin-top:9px;color:var(--text);line-height:1.2;}
+.otd-pnode-date{font-size:.72rem;color:var(--text3);margin-top:3px;}
+.otd-pseg{flex:1;min-width:80px;display:flex;flex-direction:column;align-items:center;}
+.otd-pline{height:4px;width:100%;background:var(--border);border-radius:2px;margin-top:21px;}
+.otd-pline.done{background:#10b981;}
+.otd-pdesc{margin-top:14px;text-align:center;padding:0 8px;}
+.otd-pdesc-name{font-weight:700;font-size:.74rem;color:var(--text);line-height:1.25;}
+.otd-pdesc-sub{font-size:.68rem;color:var(--text3);margin-top:3px;line-height:1.35;}
+.otd-placed{margin-top:20px;font-size:.78rem;color:var(--text2);}
+.otd-placed b{color:var(--text);}
+.otd-ms-desc{font-size:.7rem;color:var(--text3);margin-top:2px;line-height:1.3;max-width:240px;}
+.ot-th-title{font-weight:700;line-height:1.25;}
+.ot-th-sub{font-size:.62rem;font-weight:500;color:var(--text3);margin-top:3px;text-transform:none;letter-spacing:0;line-height:1.3;white-space:normal;}
+.ot-ms-tbl thead th{vertical-align:top;white-space:normal;min-width:150px;}
+.ot-ms-sub{display:block;font-size:.68rem;font-weight:500;color:var(--text3);margin-top:3px;line-height:1.3;}
 .otd-tbl td{vertical-align:top;}
 .otd-ms-name{font-weight:700;color:var(--text);font-size:.86rem;}
 .otd-inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:7px 9px;box-sizing:border-box;}
@@ -7399,21 +7411,14 @@ loadDB();
       </div>
     </div>
     <div class="ot-stats" id="otStats"></div>
-    <div class="ot-overall">
-      <div class="ot-overall-top">
-        <span class="ot-overall-lbl">Overall Completion</span>
-        <span class="ot-overall-pct" id="otOverallPct">0%</span>
-      </div>
-      <div class="ot-overall-bar"><div class="ot-overall-fill" id="otOverallFill" style="width:0%"></div></div>
-    </div>
     <div class="ot-tbl-wrap" style="overflow-x:auto;">
       <table class="ot-tbl ot-ms-tbl">
         <thead><tr>
           <th>Project</th>
           <th>Order Placed</th>
-          <th>MPC Tooling</th>
-          <th>Onboarding &amp; Purchased Services Setup</th>
-          <th>Website Development</th>
+          <th><div class="ot-th-title">Day 1 — MCP Tooling</div><div class="ot-th-sub">Blueprint + Complete MCP Tooling</div></th>
+          <th><div class="ot-th-title">Week 1 — Onboarding &amp; Purchased Services Setup</div><div class="ot-th-sub">Onboard / Set up purchased features &amp; services</div></th>
+          <th><div class="ot-th-title">Week 2-9 — Website Development</div><div class="ot-th-sub">Initiate website (kick-start) → website launched with purchased add-on features</div></th>
           <th>Progress</th>
           <th style="text-align:right">Actions</th>
         </tr></thead>
@@ -7447,7 +7452,7 @@ loadDB();
       </div>
     </div>
 
-    <div class="otd-section-title">Milestone Timeline</div>
+    <div class="otd-section-title">📋 Phase Schedule</div>
     <div class="otd-timeline" id="otdTimeline"></div>
 
     <div class="otd-section-title">Milestone Details</div>
@@ -7645,9 +7650,12 @@ function otPhaseStatus(phase, completionISO){
 }
 
 const OT_MS_DEFS = [
-  {key:'mpc',        label:'MPC Tooling'},
-  {key:'onboarding', label:'Onboarding & Purchased Services Setup'},
-  {key:'website',    label:'Website Development'}
+  {key:'mpc',        node:'Day 1',       title:'Day 1 — MCP Tooling',                            desc:'Blueprint + Complete MCP Tooling',
+    shortName:'MCP Tooling',                          longDesc:'Generate Blueprint + Complete MCP Tooling'},
+  {key:'onboarding', node:'Week 1',      title:'Week 1 — Onboarding & Purchased Services Setup',  desc:'Onboard / Set up purchased features & services',
+    shortName:'Onboarding & Purchased Services Setup', longDesc:'Onboard / Set up purchased features & services'},
+  {key:'website',    node:'Week 2 to 9', title:'Week 2-9 — Website Development',                  desc:'Initiate website (kick-start) → website launched with purchased add-on features',
+    shortName:'Website Development',                   longDesc:'Initiate website (kick-start) → website launched with purchased add-on features'}
 ];
 const OT_MS_STATUSES = ['In Schedule','In Progress','Complete'];
 
@@ -7656,7 +7664,7 @@ function otMilestones(o){
   const out = {};
   OT_MS_DEFS.forEach(d => {
     const v = m[d.key] || {};
-    out[d.key] = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||'', comments: v.comments||''};
+    out[d.key] = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||'In Schedule', comments: v.comments||''};
   });
   return out;
 }
@@ -7714,18 +7722,11 @@ function otRender(){
     const s = otProjStats(o);
     tMs += s.total; tComplete += s.complete; tInprog += s.inprog; tDelayed += s.delayed;
   });
-  const overallPct = tMs ? Math.round(tComplete/tMs*100) : 0;
   stats.innerHTML = [
-    {l:'Total Milestones', v: tMs},
     {l:'Completed', v: tComplete},
     {l:'In Progress', v: tInprog},
-    {l:'Delayed', v: tDelayed},
-    {l:'Overall Completion', v: overallPct + '%'}
+    {l:'Delayed', v: tDelayed}
   ].map(s => '<div class="ot-stat"><div class="ot-stat-lbl">'+s.l+'</div><div class="ot-stat-val">'+s.v+'</div></div>').join('');
-  const ofill = document.getElementById('otOverallFill');
-  const opct = document.getElementById('otOverallPct');
-  if(ofill) ofill.style.width = overallPct+'%';
-  if(opct) opct.textContent = overallPct+'%';
 
   if(OT_ORDERS.length === 0){
     tbody.innerHTML = '';
@@ -7794,7 +7795,7 @@ function otRenderMsSections(values){
   wrap.innerHTML = OT_MS_DEFS.map(d => {
     const v = values[d.key] || {};
     return '<div class="ot-ms-section">'+
-      '<h4>'+_e(d.label)+'</h4>'+
+      '<h4>'+_e(d.title)+'<span class="ot-ms-sub">'+_e(d.desc)+'</span></h4>'+
       '<div class="ot-ms-grid two">'+
         '<div class="ot-field"><label>Baseline Completion</label><input type="date" id="otMs_'+d.key+'_baseline" value="'+_e(v.baseline||'')+'"></div>'+
         '<div class="ot-field"><label>Actual Completion</label><input type="date" id="otMs_'+d.key+'_actual" value="'+_e(v.actual||'')+'"></div>'+
@@ -7863,7 +7864,7 @@ async function otSaveOrder(){
   for(const d of OT_MS_DEFS){
     const v = ms[d.key];
     if(v.actual && otDayDiff(orderPlacedDate, v.actual) < 0){
-      alert(d.label + ': Actual Completion Date cannot be before the Order Placed Date.');
+      alert(d.title + ': Actual Completion Date cannot be before the Order Placed Date.');
       return;
     }
   }
@@ -7905,12 +7906,6 @@ function otOpenDetail(id){
   otdRender();
 }
 
-function otdTimelineNodeClass(v){
-  if(!v) return 'st-upcoming';
-  if(v.status === 'Complete') return 'st-done';
-  if(v.status === 'In Progress') return 'st-active';
-  return 'st-upcoming';
-}
 
 function otdRender(){
   const o = otdCurrent();
@@ -7927,27 +7922,43 @@ function otdRender(){
   document.getElementById('otdFill').style.width = ps.pct + '%';
   document.getElementById('otdOverallSub').textContent = ps.complete + ' of ' + ps.total + ' milestones complete' + (ps.delayed ? ' · ' + ps.delayed + ' delayed' : '');
 
-  // Timeline: Order Placed node + one node per milestone, each showing its Baseline Date.
-  const nodes = [{label:'Order Placed', date:o.orderPlacedDate, cls:'st-done'}];
-  OT_MS_DEFS.forEach(d => {
+  // Phase Schedule timeline: Order Placed + one circular node per milestone phase,
+  // with a description segment (milestone name + detail) between consecutive nodes.
+  const pnodes = [{label:'Order Placed', date:o.orderPlacedDate, state:'done', sym:'✓'}];
+  let curLabel = '';
+  OT_MS_DEFS.forEach((d, i) => {
     const v = ms[d.key];
-    nodes.push({label:d.label, date:v.baseline, cls:otdTimelineNodeClass(v), status:v.status});
+    let state = 'upcoming';
+    if(v.status === 'Complete') state = 'done';
+    else if(v.status === 'In Progress') state = 'current';
+    if(!curLabel && state !== 'done') curLabel = d.node;
+    pnodes.push({label:d.node, date:v.baseline, state:state, sym: state==='done' ? '✓' : String(i+1)});
   });
-  document.getElementById('otdTimeline').innerHTML = nodes.map(n =>
-    '<div class="otd-node">'+
-      '<div class="otd-node-dot '+n.cls+'"></div>'+
-      '<div class="otd-node-label">'+_e(n.label)+'</div>'+
-      '<div class="otd-node-date">'+(n.date ? otFmtDate(n.date) : 'No baseline')+'</div>'+
-      (n.status ? '<div class="otd-node-status '+n.cls+'">'+_e(n.status)+'</div>' : '')+
-    '</div>'
-  ).join('<div class="otd-connector"></div>');
+  let tlHtml = '<div class="otd-phase-head"><div class="otd-phase-current">Currently <b>'+_e(curLabel || 'Complete')+'</b></div></div><div class="otd-track">';
+  pnodes.forEach((n, idx) => {
+    tlHtml += '<div class="otd-pnode">'+
+        '<div class="otd-circle '+n.state+'">'+n.sym+'</div>'+
+        '<div class="otd-pnode-label">'+_e(n.label)+'</div>'+
+        '<div class="otd-pnode-date">'+(n.date ? otFmtDate(n.date) : '—')+'</div>'+
+      '</div>';
+    if(idx < pnodes.length - 1){
+      const right = pnodes[idx+1];
+      const segDone = right.state === 'done' || right.state === 'current';
+      const def = OT_MS_DEFS[idx];
+      tlHtml += '<div class="otd-pseg">'+
+          '<div class="otd-pline'+(segDone?' done':'')+'"></div>'+
+          '<div class="otd-pdesc"><div class="otd-pdesc-name">'+_e(def.shortName)+'</div><div class="otd-pdesc-sub">'+_e(def.longDesc)+'</div></div>'+
+        '</div>';
+    }
+  });
+  tlHtml += '</div><div class="otd-placed">Order Placed: <b>'+(o.orderPlacedDate?otFmtDate(o.orderPlacedDate):'—')+'</b></div>';
+  document.getElementById('otdTimeline').innerHTML = tlHtml;
 
   // Milestone details table rows
   document.getElementById('otdTbody').innerHTML = OT_MS_DEFS.map(d => {
     const v = ms[d.key];
-    const opts = ['<option value="">— Select —</option>'].concat(
-      OT_MS_STATUSES.map(s => '<option'+(v.status===s?' selected':'')+'>'+s+'</option>')
-    ).join('');
+    const curStatus = v.status || 'In Schedule';
+    const opts = OT_MS_STATUSES.map(s => '<option'+(curStatus===s?' selected':'')+'>'+s+'</option>').join('');
     let varHtml = '';
     if(v.actual && v.baseline){
       const diff = otDayDiff(v.baseline, v.actual);
@@ -7956,7 +7967,7 @@ function otdRender(){
     }
     const minDate = o.orderPlacedDate || '';
     return '<tr>'+
-      '<td><div class="otd-ms-name">'+_e(d.label)+'</div></td>'+
+      '<td><div class="otd-ms-name">'+_e(d.title)+'</div><div class="otd-ms-desc">'+_e(d.desc)+'</div></td>'+
       '<td><input type="date" class="otd-inp" value="'+_e(v.baseline)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'baseline\',this.value)"></td>'+
       '<td><input type="date" class="otd-inp" value="'+_e(v.actual)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'actual\',this.value)">'+varHtml+'</td>'+
       '<td><select class="otd-inp" onchange="otdEdit(\''+d.key+'\',\'status\',this.value)">'+opts+'</select></td>'+
