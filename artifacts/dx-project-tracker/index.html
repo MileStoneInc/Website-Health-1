@@ -2141,10 +2141,12 @@ function exportHealthToExcel() {
         'Experience': _healthNum(e.experience),
         'Functional': _healthPassFail(e.functional),
         'Technical': _healthPassFail(e.technical),
+        'Accessibility Score (%)': _healthPct(e.accessibility),
         'CDN Availability (%)': _healthPct(e.cdnAvailability),
         'Lumar Report URL': _healthLink(e.seoLink),
         'Functional Report URL': _healthLink(e.functionalLink),
         'Technical Report URL': _healthLink(e.technicalLink),
+        'Accessibility Report URL': _healthLink(e.accessibilityLink),
         'CDN Report URL': _healthLink(e.cdnLink),
         'Remarks': e.remark || ''
       };
@@ -2245,6 +2247,8 @@ async function _doHealthImport(rows) {
         functionalLink: _healthLink(r['Functional Report URL']) || null,
         technical: _vPF(r['Technical'], 'Technical'),
         technicalLink: _healthLink(r['Technical Report URL']) || null,
+        accessibility: _vPct01(r['Accessibility Score (%)'], 'Accessibility Score (%)'),
+        accessibilityLink: _healthLink(r['Accessibility Report URL']) || null,
         cdnAvailability: _vPct01(r['CDN Availability (%)'], 'CDN Availability (%)'),
         cdnLink: _healthLink(r['CDN Report URL']) || null,
         remark: (r['Remarks'] || '').toString().trim() || null
