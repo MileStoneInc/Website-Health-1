@@ -7391,6 +7391,16 @@ loadDB();
 .otd-inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:7px 9px;box-sizing:border-box;}
 .otd-inp:focus{outline:none;border-color:var(--accent);}
 .otd-comments{resize:vertical;min-height:38px;line-height:1.4;}
+.otd-tool-row td{background:rgba(2,132,199,.04);border-top:none;padding:10px 14px 14px;}
+.otd-tool-label{font-size:.72rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.otd-tool-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.otd-tool-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:16px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.28);color:#0369a1;font-size:.78rem;font-weight:600;}
+.otd-tool-rm{background:transparent;border:none;color:#0369a1;cursor:pointer;font-size:.72rem;opacity:.55;padding:0;line-height:1;}
+.otd-tool-rm:hover{opacity:1;color:#dc2626;}
+.otd-tool-empty{font-size:.78rem;color:var(--text3);font-style:italic;}
+.otd-tool-add{display:flex;gap:8px;max-width:480px;}
+.otd-tool-add .otd-inp{flex:1;}
+.otd-tool-btn{flex-shrink:0;white-space:nowrap;}
 .otd-foot{display:flex;align-items:center;gap:14px;margin-top:14px;padding:2px 2px;}
 .otd-save-status{font-size:.78rem;font-weight:600;min-width:70px;}
 .otd-save-status.saving{color:var(--text3);}
@@ -7651,9 +7661,9 @@ function otPhaseStatus(phase, completionISO){
 
 const OT_MS_DEFS = [
   {key:'mpc',        node:'Day 1',       title:'Day 1 — MCP Tooling',                            desc:'Blueprint + Complete MCP Tooling',
-    shortName:'MCP Tooling',                          longDesc:'Generate Blueprint + Complete MCP Tooling'},
+    shortName:'MCP Tooling',                          longDesc:'Generate Blueprint + Complete MCP Tooling', tooling:true},
   {key:'onboarding', node:'Week 1',      title:'Week 1 — Onboarding & Purchased Services Setup',  desc:'Onboard / Set up purchased features & services',
-    shortName:'Onboarding & Purchased Services Setup', longDesc:'Onboard / Set up purchased features & services'},
+    shortName:'Onboarding & Purchased Services Setup', longDesc:'Onboard / Set up purchased features & services', tooling:true},
   {key:'website',    node:'Week 2 to 9', title:'Week 2-9 — Website Development',                  desc:'Initiate website (kick-start) → website launched with purchased add-on features',
     shortName:'Website Development',                   longDesc:'Initiate website (kick-start) → website launched with purchased add-on features'}
 ];
@@ -7664,7 +7674,7 @@ function otMilestones(o){
   const out = {};
   OT_MS_DEFS.forEach(d => {
     const v = m[d.key] || {};
-    out[d.key] = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||'In Schedule', comments: v.comments||''};
+    out[d.key] = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||'In Schedule', comments: v.comments||'', tools: Array.isArray(v.tools)?v.tools.slice():[]};
   });
   return out;
 }
@@ -7966,14 +7976,53 @@ function otdRender(){
       else if(diff != null) varHtml = '<div class="ot-ms-ontimelbl">On time</div>';
     }
     const minDate = o.orderPlacedDate || '';
+    let toolRow = '';
+    if(d.tooling){
+      const tools = Array.isArray(v.tools) ? v.tools : [];
+      const chips = tools.length
+        ? tools.map((t,i) => '<span class="otd-tool-chip">'+_e(t)+'<button type="button" class="otd-tool-rm" title="Remove" onclick="otdToolRemove(\''+d.key+'\','+i+')">✕</button></span>').join('')
+        : '<span class="otd-tool-empty">No tooling added yet.</span>';
+      toolRow = '<tr class="otd-tool-row"><td colspan="5">'+
+        '<div class="otd-tool-label">🔧 Tooling enabled for</div>'+
+        '<div class="otd-tool-chips">'+chips+'</div>'+
+        '<div class="otd-tool-add">'+
+          '<input type="text" class="otd-inp" id="otdTool_'+d.key+'" placeholder="Enter tooling name…" onkeydown="if(event.key===\'Enter\'){event.preventDefault();otdToolAdd(\''+d.key+'\');}">'+
+          '<button type="button" class="ot-btn otd-tool-btn" onclick="otdToolAdd(\''+d.key+'\')">Add</button>'+
+        '</div>'+
+      '</td></tr>';
+    }
     return '<tr>'+
       '<td><div class="otd-ms-name">'+_e(d.title)+'</div><div class="otd-ms-desc">'+_e(d.desc)+'</div></td>'+
       '<td><input type="date" class="otd-inp" value="'+_e(v.baseline)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'baseline\',this.value)"></td>'+
       '<td><input type="date" class="otd-inp" value="'+_e(v.actual)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'actual\',this.value)">'+varHtml+'</td>'+
       '<td><select class="otd-inp" onchange="otdEdit(\''+d.key+'\',\'status\',this.value)">'+opts+'</select></td>'+
       '<td><textarea class="otd-inp otd-comments" rows="2" placeholder="Add comments…" onchange="otdEdit(\''+d.key+'\',\'comments\',this.value)">'+_e(v.comments)+'</textarea></td>'+
-    '</tr>';
+    '</tr>'+toolRow;
   }).join('');
+}
+
+function otdToolAdd(key){
+  const inp = document.getElementById('otdTool_' + key);
+  if(!inp) return;
+  const val = (inp.value || '').trim();
+  if(!val) return;
+  const o = otdCurrent();
+  if(!o) return;
+  if(!o.milestones) o.milestones = otMilestones(o);
+  if(!o.milestones[key]) o.milestones[key] = {baseline:'',actual:'',status:'In Schedule',comments:'',tools:[]};
+  if(!Array.isArray(o.milestones[key].tools)) o.milestones[key].tools = [];
+  o.milestones[key].tools.push(val);
+  otdRender();
+  otdSaveDebounced();
+  const again = document.getElementById('otdTool_' + key);
+  if(again) again.focus();
+}
+function otdToolRemove(key, idx){
+  const o = otdCurrent();
+  if(!o || !o.milestones || !o.milestones[key] || !Array.isArray(o.milestones[key].tools)) return;
+  o.milestones[key].tools.splice(idx, 1);
+  otdRender();
+  otdSaveDebounced();
 }
 
 function otdEdit(key, field, value){
