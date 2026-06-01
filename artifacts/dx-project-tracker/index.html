@@ -7664,6 +7664,9 @@ loadDB();
 .otd-sub-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
 .otd-sub-label{font-size:.8rem;font-weight:700;color:var(--text);}
 .otd-sub-status{max-width:150px;}
+.otd-sub-date{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.otd-sub-date-label{font-size:.72rem;font-weight:600;color:var(--text-muted,#64748b);white-space:nowrap;}
+.otd-sub-date-inp{max-width:170px;}
 .otd-rte-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface2);}
 .otd-rte-toolbar{display:flex;gap:2px;padding:4px 5px;border-bottom:1px solid var(--border);background:var(--surface);}
 .otd-rte-btn{min-width:28px;height:26px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:6px;cursor:pointer;font-size:.78rem;line-height:1;padding:0 7px;}
@@ -8042,8 +8045,10 @@ function otMilestones(o){
     if(d.subSetup){
       entry.localStatus = v.localStatus||'';
       entry.localComments = v.localComments||'';
+      entry.localDate = v.localDate||'';
       entry.paidStatus = v.paidStatus||'';
       entry.paidComments = v.paidComments||'';
+      entry.paidDate = v.paidDate||'';
     }
     out[d.key] = entry;
   });
@@ -8371,8 +8376,8 @@ function otdRender(){
     if(d.subSetup){
       subRow = '<tr class="otd-sub-row"><td colspan="5">'+
         '<div class="otd-sub-grid">'+
-          otdSubItem(d.key,'Local Set up','localStatus','localComments',v)+
-          otdSubItem(d.key,'Paid Set up','paidStatus','paidComments',v)+
+          otdSubItem(d.key,'Local Set up','localStatus','localComments','localDate',v)+
+          otdSubItem(d.key,'Paid Set up','paidStatus','paidComments','paidDate',v)+
         '</div>'+
       '</td></tr>';
     }
@@ -8462,13 +8467,17 @@ function otdRteCmd(cmd){
     otdEditNoRender(el.dataset.key, el.dataset.field, el.innerHTML);
   }
 }
-function otdSubItem(key, label, sf, cf, v){
+function otdSubItem(key, label, sf, cf, df, v){
   const cur = v[sf] || '';
   const opts = '<option value="">— Select —</option>' + OT_SUB_STATUSES.map(s => '<option'+(cur===s?' selected':'')+'>'+s+'</option>').join('');
   const comment = v[cf] || '';
+  const dval = (df && v[df]) ? v[df] : '';
+  const dateRow = df ? ('<div class="otd-sub-date"><label class="otd-sub-date-label">Completion date</label>'+
+      '<input type="date" class="otd-inp otd-sub-date-inp" value="'+otEscHtml(dval)+'" onchange="otdEdit(\''+key+'\',\''+df+'\',this.value)"></div>') : '';
   return '<div class="otd-sub-item">'+
     '<div class="otd-sub-head"><span class="otd-sub-label">'+otEscHtml(label)+'</span>'+
       '<select class="otd-inp otd-sub-status" onchange="otdEdit(\''+key+'\',\''+sf+'\',this.value)">'+opts+'</select></div>'+
+    dateRow+
     '<div class="otd-rte-wrap">'+
       '<div class="otd-rte-toolbar">'+
         '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'bold\')" title="Bold"><b>B</b></button>'+
