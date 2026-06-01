@@ -1864,8 +1864,12 @@ function _readImportFile(file) {
   reader.onload = function(e) {
     try {
       var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-      var sheet = wb.Sheets[wb.SheetNames[0]];
-      var rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+      var rows = [];
+      wb.SheetNames.forEach(function(sn) {
+        var sheet = wb.Sheets[sn];
+        if (!sheet) return;
+        rows = rows.concat(XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false }));
+      });
       if (!rows.length) { alert('No rows found in the file.'); return; }
       _doImport(rows);
     } catch (err) {
