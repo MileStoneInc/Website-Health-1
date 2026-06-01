@@ -1,2 +1,2 @@
-- [DX Project Tracker quirks](dx-project-tracker.md) — big single-file index.html; read-tool misreports its length (use sed/grep); orders API stores flexible JSON in `data` column.
-- [Orders API open writes are intentional](orders-open-writes.md) — frontend ships a hardcoded admin token; non-admin write access is by design, do not "fix" it.
+- [DX Tracker index.html](dx-tracker-index-html.md) — single ~8000-line vanilla HTML/JS app; `read` misreports length, multiple <script> blocks share global scope, page4 health UI lives in an iframe srcdoc.
+- [Website Health identity model](dx-health-identity.md) — HEALTH_EDITS and site records key on wrikeId; records without it are silently dropped from health UI/export.

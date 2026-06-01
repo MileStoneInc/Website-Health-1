@@ -1927,6 +1927,9 @@ async function _doImport(rows) {
     var r = rows[i];
     try {
       var weekStr = r['Site live Week'] || r['Site Live Week'] || '';
+      var _brandChk = (r['Brand Name'] || '').toString().trim();
+      var _domainChk = (r['Live domain name'] || r['Live Domain'] || '').toString().trim();
+      if (!_brandChk && !_domainChk) throw new Error('missing Brand Name and Live Domain');
       var dt = _parseImportDate(r['Site Live Date'] || '', weekStr);
       var monthKey = MONTHS[dt.month-1] + ' ' + dt.year;
       var formatted = _fmtImportDate(dt);
@@ -2005,7 +2008,7 @@ async function _doImport(rows) {
   }, 5000);
   if (errors.length) {
     console.error('Import errors:\n' + errors.join('\n'));
-    alert(summary + '\n\nSee browser console for failed-row details.');
+    alert(summary + '\n\nSkipped rows:\n' + errors.slice(0, 15).join('\n') + (errors.length > 15 ? '\n…and ' + (errors.length - 15) + ' more (see console).' : ''));
   }
 }
 
@@ -2032,7 +2035,7 @@ function doExport() {
     var data = rows.map(function(r) {
       return {
         'Site Live Date': fmtDate(r.siteLiveDate),
-        'Week': r.siteLiveWeek || '',
+        'Site Live Week': r.siteLiveWeek || '',
         'Main Cust ID': r.mainCustId || '',
         'Wrike ID': r.wrikeId || '',
         'Location ID': r.locationId || '',
@@ -2045,6 +2048,15 @@ function doExport() {
         'Actual Plan Type': r.actualPlanType || '',
         'New Plan Type': r.newPlanType || '',
         'CSM': r.csm || '',
+        'QA Team': (r.qaData && r.qaData['QA Team']) || '',
+        'Design Team': (r.qaData && r.qaData['Design Team']) || '',
+        'Content': (r.qaData && r.qaData['Content']) || '',
+        'Analytics': (r.qaData && r.qaData['Analytics']) || '',
+        'Technical SEO': (r.qaData && r.qaData['Technical SEO']) || '',
+        'MPC Tooling Team': (r.qaData && r.qaData['MPC Tooling Team']) || '',
+        'IT Team': (r.qaData && r.qaData['IT Team']) || '',
+        'Comments': (r.qaData && r.qaData['Comments']) || '',
+        'QA Checklist': r.qaChecklistUrl || r.qaChecklistNote || '',
         'Property Name': r.propertyName || '',
         'Overall Health': r.overallHealth != null ? r.overallHealth : '',
         'SEO Health': r.seoHealth != null ? r.seoHealth : '',
@@ -2064,6 +2076,230 @@ function doExport() {
     XLSX.utils.book_append_sheet(wb, ws, month);
   });
   XLSX.writeFile(wb, 'Site_Live_Requests_' + new Date().toISOString().slice(0,10) + '.xlsx');
+}
+
+/* ══════════════════════════════════════════
+   SHARED EXCEL HELPERS (multi-module)
+══════════════════════════════════════════ */
+function _withXLSX(cb) {
+  _ensureXLSX(function(err) {
+    if (err) { alert('Could not load the Excel library. Check your internet connection and try again.'); return; }
+    cb();
+  });
+}
+function _readFirstSheetRows(file, cb) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      var sheet = wb.Sheets[wb.SheetNames[0]];
+      var rows = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+      cb(null, rows);
+    } catch (err) { cb(err); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* ══════════════════════════════════════════
+   WEBSITE HEALTH — EXCEL EXPORT / IMPORT
+══════════════════════════════════════════ */
+function _healthPct(v) {
+  if (v === 'na') return 'N/A';
+  if (v == null || v === '') return '';
+  return Math.round(v * 1000) / 10;
+}
+function _healthPassFail(v) {
+  if (v === 'na') return 'N/A';
+  if (v === 1 || v === '1') return 'Pass';
+  if (v === 0 || v === '0') return 'Fail';
+  return '';
+}
+function _healthLink(v) {
+  return (typeof v === 'string' && /^https?:\/\//i.test(v)) ? v : '';
+}
+function _healthNum(v) {
+  return (v == null || v === '') ? '' : v;
+}
+function exportHealthToExcel() {
+  _withXLSX(function() {
+    var sites = collectOrderLiveSites();
+    var data = sites.map(function(s) {
+      var e = (typeof HEALTH_EDITS !== 'undefined' && HEALTH_EDITS[s.wrikeId]) || {};
+      return {
+        'Wrike ID': s.wrikeId || '',
+        'Project Name': s.projectName || '',
+        'Live Domain': s.url || '',
+        'CSM': s.csm || '',
+        'Site Live Date': s.siteLiveDate || '',
+        'Overall Health (%)': e.overall != null ? Math.round(e.overall) : '',
+        'SEO Score (%)': _healthPct(e.seoScore),
+        'Availability': _healthNum(e.availability),
+        'Indexability': _healthNum(e.indexability),
+        'Uniqueness': _healthNum(e.uniqueness),
+        'Discoverability': _healthNum(e.discoverability),
+        'Rankability': _healthNum(e.rankability),
+        'Experience': _healthNum(e.experience),
+        'Functional': _healthPassFail(e.functional),
+        'Technical': _healthPassFail(e.technical),
+        'CDN Availability (%)': _healthPct(e.cdnAvailability),
+        'Lumar Report URL': _healthLink(e.seoLink),
+        'Functional Report URL': _healthLink(e.functionalLink),
+        'Technical Report URL': _healthLink(e.technicalLink),
+        'CDN Report URL': _healthLink(e.cdnLink),
+        'Remarks': e.remark || ''
+      };
+    });
+    if (!data.length) { alert('No website health records to export.'); return; }
+    var wb = XLSX.utils.book_new();
+    var ws = XLSX.utils.json_to_sheet(data);
+    ws['!cols'] = Object.keys(data[0]).map(function(k) { return { wch: Math.max(k.length + 2, 14) }; });
+    XLSX.utils.book_append_sheet(wb, ws, 'Website Health');
+    XLSX.writeFile(wb, 'website-health-export_' + new Date().toISOString().slice(0,10) + '.xlsx');
+  });
+}
+function _parsePctTo01(raw) {
+  var s = (raw == null ? '' : String(raw)).trim();
+  if (!s) return null;
+  if (/^n\/?a$/i.test(s)) return 'na';
+  var n = parseFloat(s.replace('%',''));
+  if (isNaN(n)) return null;
+  return Math.max(0, Math.min(1, n / 100));
+}
+function _parsePassFail(raw) {
+  var s = (raw == null ? '' : String(raw)).trim().toLowerCase();
+  if (!s) return null;
+  if (s === 'na' || s === 'n/a') return 'na';
+  if (s === 'pass' || s === '1' || s === 'yes' || s === 'true') return 1;
+  if (s === 'fail' || s === '0' || s === 'no' || s === 'false') return 0;
+  return null;
+}
+function _parse0100(raw) {
+  var s = (raw == null ? '' : String(raw)).trim();
+  if (!s) return null;
+  var n = parseFloat(s.replace('%',''));
+  if (isNaN(n)) return null;
+  return Math.max(0, Math.min(100, n));
+}
+function _vPct01(raw, col) {
+  var s = (raw == null ? '' : String(raw)).trim();
+  if (!s) return null;
+  var v = _parsePctTo01(s);
+  if (v === null) throw new Error('invalid value in "' + col + '": "' + s + '"');
+  return v;
+}
+function _vNum(raw, col) {
+  var s = (raw == null ? '' : String(raw)).trim();
+  if (!s) return null;
+  var v = _parse0100(s);
+  if (v === null) throw new Error('invalid value in "' + col + '": "' + s + '"');
+  return v;
+}
+function _vPF(raw, col) {
+  var s = (raw == null ? '' : String(raw)).trim();
+  if (!s) return null;
+  var v = _parsePassFail(s);
+  if (v === null) throw new Error('invalid value in "' + col + '": "' + s + '" (use Pass, Fail or N/A)');
+  return v;
+}
+function _computeHealthOverall(e) {
+  var parts = [];
+  if (e.seoScore !== 'na' && e.seoScore != null) parts.push(e.seoScore * 100);
+  if (e.cdnAvailability !== 'na' && e.cdnAvailability != null) parts.push(e.cdnAvailability * 100);
+  if (e.functional !== 'na' && e.functional != null) parts.push(e.functional === 1 ? 100 : 0);
+  if (e.technical !== 'na' && e.technical != null) parts.push(e.technical === 1 ? 100 : 0);
+  if (!parts.length) return 0;
+  return parts.reduce(function(a,b){return a+b;},0) / parts.length;
+}
+function importHealthFromExcel(file) {
+  if (!file) return;
+  _withXLSX(function() {
+    _readFirstSheetRows(file, function(err, rows) {
+      if (err) { alert('Failed to read Excel file: ' + err.message); return; }
+      if (!rows || !rows.length) { alert('No rows found in the file.'); return; }
+      _doHealthImport(rows);
+    });
+  });
+}
+async function _doHealthImport(rows) {
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if (!confirm('Import ' + rows.length + ' website health row(s)?\n\nEach row is added as a new record. Existing records are not modified.')) return;
+  var toast = _showImportToast('Importing 0 / ' + rows.length + '…');
+  var ok = 0, fail = 0, errors = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    try {
+      var wrikeId = (r['Wrike ID'] || r['Wrike id'] || '').toString().trim();
+      var brand = (r['Project Name'] || r['Brand Name'] || '').toString().trim();
+      var domain = (r['Live Domain'] || '').toString().trim();
+      if (!wrikeId) throw new Error('missing Wrike ID (required to link health data to a site)');
+      var e = {
+        seoScore: _vPct01(r['SEO Score (%)'], 'SEO Score (%)'),
+        seoLink: _healthLink(r['Lumar Report URL']) || null,
+        availability: _vNum(r['Availability'], 'Availability'),
+        indexability: _vNum(r['Indexability'], 'Indexability'),
+        uniqueness: _vNum(r['Uniqueness'], 'Uniqueness'),
+        discoverability: _vNum(r['Discoverability'], 'Discoverability'),
+        rankability: _vNum(r['Rankability'], 'Rankability'),
+        experience: _vNum(r['Experience'], 'Experience'),
+        functional: _vPF(r['Functional'], 'Functional'),
+        functionalLink: _healthLink(r['Functional Report URL']) || null,
+        technical: _vPF(r['Technical'], 'Technical'),
+        technicalLink: _healthLink(r['Technical Report URL']) || null,
+        cdnAvailability: _vPct01(r['CDN Availability (%)'], 'CDN Availability (%)'),
+        cdnLink: _healthLink(r['CDN Report URL']) || null,
+        remark: (r['Remarks'] || '').toString().trim() || null
+      };
+      var ovRaw = (r['Overall Health (%)'] || '').toString().trim();
+      e.overall = ovRaw ? _vNum(ovRaw, 'Overall Health (%)') : _computeHealthOverall(e);
+
+      var dateStr = (r['Site Live Date'] || '').toString().trim();
+      var monthKey = 'Imported';
+      var formatted = dateStr;
+      if (dateStr) {
+        try { var dt = _parseImportDate(dateStr, ''); monthKey = MONTHS[dt.month-1] + ' ' + dt.year; formatted = _fmtImportDate(dt); } catch(_e) {}
+      }
+      var record = {
+        siteLiveWeek: '', siteLiveDate: formatted,
+        mainCustId: '', wrikeId: wrikeId, locationId: '',
+        testLink: '', liveDomain: domain, server: '', features: '',
+        websiteType: '', brandName: brand, propertyName: brand,
+        actualPlanType: '', newPlanType: '', csm: (r['CSM'] || '').toString().trim(),
+        qaData: {}, qaPass: 0, qaTotal: 7,
+        healthEdits: e,
+        overallHealth: e.overall != null ? Math.round(e.overall) : null,
+        seoHealth: (e.seoScore === 'na' || e.seoScore == null) ? null : Math.round(e.seoScore * 100),
+        funcHealth: (e.functional === 'na' || e.functional == null) ? null : (e.functional === 1 ? 100 : 0),
+        techHealth: (e.technical === 'na' || e.technical == null) ? null : (e.technical === 1 ? 100 : 0),
+        seoCategories: {
+          Availability: e.availability, Indexability: e.indexability, Uniqueness: e.uniqueness,
+          Discoverability: e.discoverability, Rankability: e.rankability, Experience: e.experience
+        }
+      };
+      var resp = await fetch('/api/sites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
+        body: JSON.stringify({ month: monthKey, data: record })
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      ok++;
+    } catch (err2) {
+      fail++;
+      errors.push('Row ' + (i+1) + ' (' + ((r['Project Name'] || r['Live Domain'] || r['Wrike ID'] || '')) + '): ' + err2.message);
+    }
+    toast.textContent = 'Importing ' + (i+1) + ' / ' + rows.length + '… (' + ok + ' ok' + (fail ? ', ' + fail + ' failed' : '') + ')';
+  }
+  await loadDB();
+  buildMonthButtons();
+  renderPage2();
+  pushHealthEditsToIframe(true);
+  toast.remove();
+  var summary = 'Health import finished: ' + ok + ' added' + (fail ? ', ' + fail + ' failed' : '') + '.';
+  _showImportToast(summary, fail ? '#b91c1c' : '#065f46');
+  setTimeout(function() { var el = document.getElementById('importProgressToast'); if (el) el.remove(); }, 5000);
+  if (errors.length) {
+    console.error('Health import errors:\n' + errors.join('\n'));
+    alert(summary + '\n\nSkipped rows:\n' + errors.slice(0,15).join('\n') + (errors.length > 15 ? '\n…and ' + (errors.length-15) + ' more (see console).' : ''));
+  }
 }
 
 /* ══════════════════════════════════════════
@@ -2905,6 +3141,11 @@ function loadSiteReport(month, idx) {
 
 <!-- ════════════════ PAGE 4: WEBSITE HEALTH DASHBOARD ════════════════ -->
 <div id="page4" class="page" style="padding:0;overflow:hidden;height:calc(100vh - 58px);width:100%;position:relative;">
+  <div style="position:absolute;top:13px;right:20px;z-index:60;display:flex;gap:8px;">
+    <button onclick="document.getElementById('healthImportInput').click()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);">📤 Import</button>
+    <input type="file" id="healthImportInput" accept=".xlsx,.xls" style="display:none" onchange="importHealthFromExcel(this.files[0]); this.value='';">
+    <button onclick="exportHealthToExcel()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);">📥 Export</button>
+  </div>
   <iframe
     id="healthFrame"
     srcdoc="<!DOCTYPE html>
@@ -7417,6 +7658,9 @@ loadDB();
       </div>
       <div class="ot-actions">
         <button class="ot-btn ot-btn-ghost" onclick="otRefresh()">↻ Refresh</button>
+        <button class="ot-btn ot-btn-ghost" onclick="document.getElementById('otImportInput').click()">📤 Import</button>
+        <input type="file" id="otImportInput" accept=".xlsx,.xls" style="display:none" onchange="otImportFromExcel(this.files[0]); this.value='';">
+        <button class="ot-btn ot-btn-ghost" onclick="otExportToExcel()">📥 Export</button>
         <button class="ot-btn" onclick="otOpenNewOrder()">+ Add Order</button>
       </div>
     </div>
@@ -7558,6 +7802,97 @@ async function otLoad(){
   otRender();
 }
 function otRefresh(){ otLoad(); }
+
+/* ══════════════════════════════════════════
+   NEW ORDER — EXCEL EXPORT / IMPORT
+══════════════════════════════════════════ */
+function _otParseDate(raw){
+  var s = (raw == null ? '' : String(raw)).trim();
+  if(!s) return '';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  var d = new Date(s);
+  if(isNaN(d.getTime())) throw new Error('bad date "' + s + '"');
+  var mm = String(d.getMonth()+1).padStart(2,'0');
+  var dd = String(d.getDate()).padStart(2,'0');
+  return d.getFullYear() + '-' + mm + '-' + dd;
+}
+function otExportToExcel(){
+  _withXLSX(function(){
+    var data = (OT_ORDERS||[]).map(function(o){
+      var ms = otMilestones(o);
+      var row = {
+        'Project / Customer Name': o.customerName || '',
+        'Order Placed Date': o.orderPlacedDate || ''
+      };
+      OT_MS_DEFS.forEach(function(d){
+        var v = ms[d.key] || {};
+        row[d.node + ' Baseline'] = v.baseline || '';
+        row[d.node + ' Actual']   = v.actual || '';
+        row[d.node + ' Status']   = v.status || '';
+        row[d.node + ' Comments'] = v.comments || '';
+        row[d.node + ' Tooling']  = (Array.isArray(v.tools) ? v.tools.join('; ') : '');
+      });
+      return row;
+    });
+    if(!data.length){ alert('No orders to export.'); return; }
+    var wb = XLSX.utils.book_new();
+    var ws = XLSX.utils.json_to_sheet(data);
+    ws['!cols'] = Object.keys(data[0]).map(function(k){ return { wch: Math.max(k.length + 2, 14) }; });
+    XLSX.utils.book_append_sheet(wb, ws, 'New Orders');
+    XLSX.writeFile(wb, 'new-order-export_' + new Date().toISOString().slice(0,10) + '.xlsx');
+  });
+}
+function otImportFromExcel(file){
+  if(!file) return;
+  _withXLSX(function(){
+    _readFirstSheetRows(file, function(err, rows){
+      if(err){ alert('Failed to read Excel file: ' + err.message); return; }
+      if(!rows || !rows.length){ alert('No rows found in the file.'); return; }
+      _otDoImport(rows);
+    });
+  });
+}
+async function _otDoImport(rows){
+  if(!confirm('Import ' + rows.length + ' order(s)?\n\nEach row is added as a new order. Existing orders are not modified.')) return;
+  var toast = _showImportToast('Importing 0 / ' + rows.length + '…');
+  var ok = 0, fail = 0, errors = [];
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    try {
+      var name = (r['Project / Customer Name'] || r['Customer Name'] || '').toString().trim();
+      if(!name) throw new Error('missing Project / Customer Name');
+      var orderPlacedDate = _otParseDate(r['Order Placed Date']);
+      if(!orderPlacedDate) throw new Error('missing Order Placed Date');
+      var ms = {};
+      OT_MS_DEFS.forEach(function(d){
+        var baseline = _otParseDate(r[d.node + ' Baseline']);
+        var actual = _otParseDate(r[d.node + ' Actual']);
+        var status = (r[d.node + ' Status'] || '').toString().trim();
+        if(OT_MS_STATUSES.indexOf(status) < 0) status = 'In Schedule';
+        var comments = (r[d.node + ' Comments'] || '').toString().trim();
+        var toolStr = (r[d.node + ' Tooling'] || '').toString().trim();
+        var tools = toolStr ? toolStr.split(/[;|]/).map(function(t){ return t.trim(); }).filter(Boolean) : [];
+        ms[d.key] = { baseline: baseline, actual: actual, status: status, comments: comments, tools: tools };
+      });
+      var resp = await otFetch('/orders', { method:'POST', body: JSON.stringify({ customerName: name, data: { orderPlacedDate: orderPlacedDate, milestones: ms } }) });
+      void resp;
+      ok++;
+    } catch(err2){
+      fail++;
+      errors.push('Row ' + (i+1) + ' (' + ((r['Project / Customer Name'] || '')) + '): ' + err2.message);
+    }
+    toast.textContent = 'Importing ' + (i+1) + ' / ' + rows.length + '… (' + ok + ' ok' + (fail ? ', ' + fail + ' failed' : '') + ')';
+  }
+  await otLoad();
+  toast.remove();
+  var summary = 'Order import finished: ' + ok + ' added' + (fail ? ', ' + fail + ' failed' : '') + '.';
+  _showImportToast(summary, fail ? '#b91c1c' : '#065f46');
+  setTimeout(function(){ var el = document.getElementById('importProgressToast'); if(el) el.remove(); }, 5000);
+  if(errors.length){
+    console.error('Order import errors:\n' + errors.join('\n'));
+    alert(summary + '\n\nSkipped rows:\n' + errors.slice(0,15).join('\n') + (errors.length > 15 ? '\n…and ' + (errors.length-15) + ' more (see console).' : ''));
+  }
+}
 
 function otCalcProgress(order){
   const tasks = (order.tasks||[]).filter(t => t.status !== 'N/A');
