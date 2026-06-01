@@ -7610,7 +7610,7 @@ loadDB();
 .ot-cust-link{cursor:pointer;}
 .ot-cust-link:hover{color:var(--accent);text-decoration:underline;}
 /* ───── Order Detail page ───── */
-.otd-wrap{padding:24px 32px;max-width:1200px;margin:0 auto;font-family:'DM Sans',sans-serif;}
+.otd-wrap{padding:24px 20px;max-width:1600px;margin:0 auto;font-family:'DM Sans',sans-serif;}
 .otd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;margin-bottom:8px;}
 .otd-title{font-family:'Open Sans',sans-serif;font-weight:700;font-size:1.35rem;color:var(--text);}
 .otd-sub{font-size:.82rem;color:var(--text3);margin-top:4px;}
@@ -7658,8 +7658,7 @@ loadDB();
 .otd-tool-add .otd-inp{flex:1;}
 .otd-tool-btn{flex-shrink:0;white-space:nowrap;}
 .otd-sub-row td{background:rgba(2,132,199,.04);border-top:none;padding:6px 14px 14px;}
-.otd-sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-@media(max-width:760px){.otd-sub-grid{grid-template-columns:1fr;}}
+.otd-sub-grid{display:grid;grid-template-columns:1fr;gap:14px;}
 .otd-sub-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
 .otd-sub-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
 .otd-sub-label{font-size:.8rem;font-weight:700;color:var(--text);}
@@ -7673,6 +7672,12 @@ loadDB();
 .otd-rte-btn:hover{border-color:var(--accent);color:var(--accent);}
 .otd-rte{min-height:60px;max-height:200px;overflow-y:auto;padding:8px 10px;font-size:.82rem;line-height:1.45;color:var(--text);outline:none;}
 .otd-rte:empty:before{content:attr(data-ph);color:var(--text3);}
+.otd-rte-md{min-height:90px;}
+.otd-rte-lg{min-height:120px;max-height:340px;}
+.otd-desc-row td{background:var(--surface2);}
+.otd-desc-wrap{padding:6px 2px 4px;}
+.otd-desc-label{font-size:.72rem;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.otd-remarks-cell{min-width:300px;width:32%;vertical-align:top;}
 .otd-foot{display:flex;align-items:center;gap:14px;margin-top:14px;padding:2px 2px;}
 .otd-save-status{font-size:.78rem;font-weight:600;min-width:70px;}
 .otd-save-status.saving{color:var(--text3);}
@@ -7748,7 +7753,7 @@ loadDB();
           <th>Baseline Date</th>
           <th>Actual Date</th>
           <th>Status</th>
-          <th>Comments</th>
+          <th>Remarks</th>
         </tr></thead>
         <tbody id="otdTbody"></tbody>
       </table>
@@ -7787,7 +7792,7 @@ loadDB();
       <div class="ot-field"><label>Project / Customer Name *</label><input id="otFldName" type="text" placeholder="e.g. Acme Hotels" /></div>
       <div class="ot-field"><label>Order Placed Date *</label><input id="otFldOrderPlacedDate" type="date" oninput="otSyncMinDates()" /></div>
       <div id="otMsSections"></div>
-      <div style="font-size:.72rem;color:var(--text3);margin-top:10px;"><b>Status</b> and <b>Comments</b> are managed on the order's <b>Detail</b> page (open an order to update them). Actual dates cannot be earlier than the Order Placed Date.</div>
+      <div style="font-size:.72rem;color:var(--text3);margin-top:10px;"><b>Status</b> and <b>Remarks</b> are managed on the order's <b>Detail</b> page (open an order to update them). Actual dates cannot be earlier than the Order Placed Date.</div>
     </div>
     <div class="ot-modal-actions">
       <button class="ot-btn ot-btn-ghost" onclick="closeModalId('otNewModal')">Cancel</button>
@@ -7860,7 +7865,7 @@ function otExportToExcel(){
         row[d.node + ' Baseline'] = v.baseline || '';
         row[d.node + ' Actual']   = v.actual || '';
         row[d.node + ' Status']   = v.status || '';
-        row[d.node + ' Comments'] = v.comments || '';
+        row[d.node + ' Remarks'] = v.comments || '';
         row[d.node + ' Services Purchased'] = (Array.isArray(v.tools) ? v.tools.join('; ') : '');
       });
       return row;
@@ -7900,7 +7905,7 @@ async function _otDoImport(rows){
         var actual = _otParseDate(r[d.node + ' Actual']);
         var status = (r[d.node + ' Status'] || '').toString().trim();
         if(OT_MS_STATUSES.indexOf(status) < 0) status = 'In Schedule';
-        var comments = (r[d.node + ' Comments'] || '').toString().trim();
+        var comments = (r[d.node + ' Remarks'] || r[d.node + ' Comments'] || '').toString().trim();
         var toolStr = (r[d.node + ' Services Purchased'] || r[d.node + ' Tooling'] || '').toString().trim();
         var tools = toolStr ? toolStr.split(/[;|]/).map(function(t){ return t.trim(); }).filter(Boolean) : [];
         ms[d.key] = { baseline: baseline, actual: actual, status: status, comments: comments, tools: tools };
@@ -8027,11 +8032,11 @@ function otPhaseStatus(phase, completionISO){
 
 const OT_MS_DEFS = [
   {key:'mpc',        node:'Day 1',       title:'Day 1 — MCP Tooling',                            desc:'Blueprint + Complete MCP Tooling',
-    shortName:'MCP Tooling',                          longDesc:'Generate Blueprint + Complete MCP Tooling', tooling:true},
+    shortName:'MCP Tooling',                          longDesc:'Generate Blueprint + Complete MCP Tooling', descRte:true},
   {key:'onboarding', node:'Week 1',      title:'Week 1 — Local and Paid Set up',  desc:'Onboard / Set up purchased features & services',
     shortName:'Local and Paid Set up', longDesc:'', subSetup:true},
   {key:'website',    node:'Week 2 to 9', title:'Week 2-9 — Website Development',                  desc:'Initiate website (kick-start) → website launched with purchased add-on features',
-    shortName:'Website Development',                   longDesc:'Initiate website (kick-start) → website launched with purchased add-on features', tooling:true, toolingLabel:'Add ons feature enabled for', toolingEmpty:'No Add on features enabled'}
+    shortName:'Website Development',                   longDesc:'Initiate website (kick-start) → website launched with purchased add-on features', descRte:true}
 ];
 const OT_MS_STATUSES = ['In Schedule','In Progress','Complete'];
 const OT_SUB_STATUSES = ['Completed','In Progress','N/A'];
@@ -8042,6 +8047,9 @@ function otMilestones(o){
   OT_MS_DEFS.forEach(d => {
     const v = m[d.key] || {};
     const entry = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||'In Schedule', comments: v.comments||'', tools: Array.isArray(v.tools)?v.tools.slice():[]};
+    if(d.descRte){
+      entry.description = v.description||'';
+    }
     if(d.subSetup){
       entry.localStatus = v.localStatus||'';
       entry.localComments = v.localComments||'';
@@ -8049,6 +8057,9 @@ function otMilestones(o){
       entry.paidStatus = v.paidStatus||'';
       entry.paidComments = v.paidComments||'';
       entry.paidDate = v.paidDate||'';
+      entry.otherStatus = v.otherStatus||'';
+      entry.otherComments = v.otherComments||'';
+      entry.otherDate = v.otherDate||'';
     }
     out[d.key] = entry;
   });
@@ -8357,18 +8368,11 @@ function otdRender(){
       else if(diff != null) varHtml = '<div class="ot-ms-ontimelbl">On time</div>';
     }
     const minDate = o.orderPlacedDate || '';
-    let toolRow = '';
-    if(d.tooling){
-      const tools = Array.isArray(v.tools) ? v.tools : [];
-      const chips = tools.length
-        ? tools.map((t,i) => '<span class="otd-tool-chip">'+_e(t)+'<button type="button" class="otd-tool-rm" title="Remove" onclick="otdToolRemove(\''+d.key+'\','+i+')">✕</button></span>').join('')
-        : '<span class="otd-tool-empty">'+_e(d.toolingEmpty || 'No tooling added yet.')+'</span>';
-      toolRow = '<tr class="otd-tool-row"><td colspan="5">'+
-        '<div class="otd-tool-label">🔧 '+_e(d.toolingLabel || 'Tooling enabled for')+'</div>'+
-        '<div class="otd-tool-chips">'+chips+'</div>'+
-        '<div class="otd-tool-add">'+
-          '<input type="text" class="otd-inp" id="otdTool_'+d.key+'" placeholder="Enter tooling name…" onkeydown="if(event.key===\'Enter\'){event.preventDefault();otdToolAdd(\''+d.key+'\');}">'+
-          '<button type="button" class="ot-btn otd-tool-btn" onclick="otdToolAdd(\''+d.key+'\')">Add</button>'+
+    let descRow = '';
+    if(d.descRte){
+      descRow = '<tr class="otd-desc-row"><td colspan="5">'+
+        '<div class="otd-desc-wrap"><div class="otd-desc-label">Description</div>'+
+          otdRteHtml(d.key,'description',v.description,'Add a detailed description…','otd-rte-lg')+
         '</div>'+
       '</td></tr>';
     }
@@ -8378,6 +8382,7 @@ function otdRender(){
         '<div class="otd-sub-grid">'+
           otdSubItem(d.key,'Local Set up','localStatus','localComments','localDate',v)+
           otdSubItem(d.key,'Paid Set up','paidStatus','paidComments','paidDate',v)+
+          otdSubItem(d.key,'Any Other Services','otherStatus','otherComments','otherDate',v)+
         '</div>'+
       '</td></tr>';
     }
@@ -8386,33 +8391,9 @@ function otdRender(){
       '<td><input type="date" class="otd-inp" value="'+_e(v.baseline)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'baseline\',this.value)"></td>'+
       '<td><input type="date" class="otd-inp" value="'+_e(v.actual)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'actual\',this.value)">'+varHtml+'</td>'+
       '<td><select class="otd-inp" onchange="otdEdit(\''+d.key+'\',\'status\',this.value)">'+opts+'</select></td>'+
-      '<td><textarea class="otd-inp otd-comments" rows="2" placeholder="Add comments…" onchange="otdEdit(\''+d.key+'\',\'comments\',this.value)">'+_e(v.comments)+'</textarea></td>'+
-    '</tr>'+toolRow+subRow;
+      '<td class="otd-remarks-cell">'+otdRteHtml(d.key,'comments',v.comments,'Add remarks…','otd-rte-md')+'</td>'+
+    '</tr>'+descRow+subRow;
   }).join('');
-}
-
-function otdToolAdd(key){
-  const inp = document.getElementById('otdTool_' + key);
-  if(!inp) return;
-  const val = (inp.value || '').trim();
-  if(!val) return;
-  const o = otdCurrent();
-  if(!o) return;
-  if(!o.milestones) o.milestones = otMilestones(o);
-  if(!o.milestones[key]) o.milestones[key] = {baseline:'',actual:'',status:'In Schedule',comments:'',tools:[]};
-  if(!Array.isArray(o.milestones[key].tools)) o.milestones[key].tools = [];
-  o.milestones[key].tools.push(val);
-  otdRender();
-  otdSaveDebounced();
-  const again = document.getElementById('otdTool_' + key);
-  if(again) again.focus();
-}
-function otdToolRemove(key, idx){
-  const o = otdCurrent();
-  if(!o || !o.milestones || !o.milestones[key] || !Array.isArray(o.milestones[key].tools)) return;
-  o.milestones[key].tools.splice(idx, 1);
-  otdRender();
-  otdSaveDebounced();
 }
 
 function otdEdit(key, field, value){
@@ -8467,6 +8448,53 @@ function otdRteCmd(cmd){
     otdEditNoRender(el.dataset.key, el.dataset.field, el.innerHTML);
   }
 }
+function otdRtePaste(e){
+  e.preventDefault();
+  const cb = (e.clipboardData || window.clipboardData);
+  if(!cb) return;
+  let html = cb.getData('text/html') || '';
+  if(html){
+    html = otSanitizeHtml(html);
+  } else {
+    html = otEscHtml(cb.getData('text/plain') || '').replace(/\r?\n/g, '<br>');
+  }
+  document.execCommand('insertHTML', false, html);
+  const el = document.activeElement;
+  if(el && el.classList && el.classList.contains('otd-rte')){
+    otdEditNoRender(el.dataset.key, el.dataset.field, el.innerHTML);
+  }
+}
+function otdRteDrop(e){
+  e.preventDefault();
+  const dt = e.dataTransfer;
+  if(!dt) return;
+  let html = dt.getData('text/html') || '';
+  if(html){ html = otSanitizeHtml(html); }
+  else { html = otEscHtml(dt.getData('text/plain') || '').replace(/\r?\n/g, '<br>'); }
+  const el = e.currentTarget;
+  if(el && el.focus) el.focus();
+  const sel = window.getSelection();
+  if(document.caretRangeFromPoint){
+    const r = document.caretRangeFromPoint(e.clientX, e.clientY);
+    if(r && sel){ sel.removeAllRanges(); sel.addRange(r); }
+  }
+  document.execCommand('insertHTML', false, html);
+  if(el && el.classList && el.classList.contains('otd-rte')){
+    otdEditNoRender(el.dataset.key, el.dataset.field, el.innerHTML);
+  }
+}
+function otdRteHtml(key, field, html, ph, extraCls){
+  const cls = 'otd-rte' + (extraCls ? ' ' + extraCls : '');
+  return '<div class="otd-rte-wrap">'+
+    '<div class="otd-rte-toolbar">'+
+      '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'bold\')" title="Bold"><b>B</b></button>'+
+      '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'italic\')" title="Italic"><i>I</i></button>'+
+      '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'underline\')" title="Underline"><u>U</u></button>'+
+      '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'insertUnorderedList\')" title="Bullet list">&bull; List</button>'+
+    '</div>'+
+    '<div class="'+cls+'" contenteditable="true" data-ph="'+otEscHtml(ph||'')+'" data-key="'+key+'" data-field="'+field+'" onpaste="otdRtePaste(event)" ondrop="otdRteDrop(event)" oninput="otdEditNoRender(\''+key+'\',\''+field+'\',this.innerHTML)">'+otSanitizeHtml(html||'')+'</div>'+
+  '</div>';
+}
 function otdSubItem(key, label, sf, cf, df, v){
   const cur = v[sf] || '';
   const opts = '<option value="">— Select —</option>' + OT_SUB_STATUSES.map(s => '<option'+(cur===s?' selected':'')+'>'+s+'</option>').join('');
@@ -8478,15 +8506,7 @@ function otdSubItem(key, label, sf, cf, df, v){
     '<div class="otd-sub-head"><span class="otd-sub-label">'+otEscHtml(label)+'</span>'+
       '<select class="otd-inp otd-sub-status" onchange="otdEdit(\''+key+'\',\''+sf+'\',this.value)">'+opts+'</select></div>'+
     dateRow+
-    '<div class="otd-rte-wrap">'+
-      '<div class="otd-rte-toolbar">'+
-        '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'bold\')" title="Bold"><b>B</b></button>'+
-        '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'italic\')" title="Italic"><i>I</i></button>'+
-        '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'underline\')" title="Underline"><u>U</u></button>'+
-        '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'insertUnorderedList\')" title="Bullet list">&bull; List</button>'+
-      '</div>'+
-      '<div class="otd-rte" contenteditable="true" data-ph="Add comments…" data-key="'+key+'" data-field="'+cf+'" oninput="otdEditNoRender(\''+key+'\',\''+cf+'\',this.innerHTML)">'+otSanitizeHtml(comment)+'</div>'+
-    '</div>'+
+    otdRteHtml(key, cf, comment, 'Add remarks…')+
   '</div>';
 }
 
