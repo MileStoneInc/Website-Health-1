@@ -7686,7 +7686,7 @@ loadDB();
           <th>Project</th>
           <th>Order Placed</th>
           <th><div class="ot-th-title">Day 1 — MCP Tooling</div><div class="ot-th-sub">Blueprint + Complete MCP Tooling</div></th>
-          <th><div class="ot-th-title">Week 1 — Onboarding &amp; Purchased Services Setup</div><div class="ot-th-sub">Onboard / Set up purchased features &amp; services</div></th>
+          <th><div class="ot-th-title">Week 1 — Local and Paid Set up</div><div class="ot-th-sub">Onboard / Set up purchased features &amp; services</div></th>
           <th><div class="ot-th-title">Week 2-9 — Website Development</div><div class="ot-th-sub">Initiate website (kick-start) → website launched with purchased add-on features</div></th>
           <th>Progress</th>
           <th style="text-align:right">Actions</th>
@@ -7973,7 +7973,7 @@ function otAddDays(d, n){
 }
 const OT_PHASE_DEFS = [
   {key:'Day 1',       title:'Day 1 — MCP Tooling',                            startOffset:0,  endOffset:0,  desc:'Generate Blueprint + Complete MCP Tooling'},
-  {key:'Week 1',      title:'Week 1 — Onboarding & Purchased Services Setup', startOffset:1,  endOffset:7,  desc:'Onboard / Set up purchased features & services'},
+  {key:'Week 1',      title:'Week 1 — Local and Paid Set up', startOffset:1,  endOffset:7,  desc:'Onboard / Set up purchased features & services'},
   {key:'Week 2 to 9', title:'Week 2-9 — Website Development',                  startOffset:8,  endOffset:63, desc:'Initiate website (kick-start) → website launched with purchased add-on features'}
 ];
 const OT_TIMELINE_PHASES = ['Order Placed', 'Day 1', 'Week 1', 'Week 2 to 9'];
@@ -8012,8 +8012,8 @@ function otPhaseStatus(phase, completionISO){
 const OT_MS_DEFS = [
   {key:'mpc',        node:'Day 1',       title:'Day 1 — MCP Tooling',                            desc:'Blueprint + Complete MCP Tooling',
     shortName:'MCP Tooling',                          longDesc:'Generate Blueprint + Complete MCP Tooling', tooling:true},
-  {key:'onboarding', node:'Week 1',      title:'Week 1 — Onboarding & Purchased Services Setup',  desc:'Onboard / Set up purchased features & services',
-    shortName:'Onboarding & Purchased Services Setup', longDesc:'Onboard / Set up purchased features & services', tooling:true, toolingLabel:'Onboarding & Purchased Services Setup Completed for', toolingEmpty:'None of the services onboarded'},
+  {key:'onboarding', node:'Week 1',      title:'Week 1 — Local and Paid Set up',  desc:'Onboard / Set up purchased features & services',
+    shortName:'Local and Paid Set up', longDesc:'', tooling:true, toolingLabel:'Local and Paid Set up Completed for', toolingEmpty:'None of the services onboarded'},
   {key:'website',    node:'Week 2 to 9', title:'Week 2-9 — Website Development',                  desc:'Initiate website (kick-start) → website launched with purchased add-on features',
     shortName:'Website Development',                   longDesc:'Initiate website (kick-start) → website launched with purchased add-on features', tooling:true, toolingLabel:'Add ons feature enabled for', toolingEmpty:'No Add on features enabled'}
 ];
@@ -8077,15 +8077,17 @@ function otRender(){
   const stats = document.getElementById('otStats');
   if(!tbody) return;
 
-  let tMs=0, tComplete=0, tInprog=0, tDelayed=0;
+  let pCompleted=0, pInprog=0, pDelayed=0;
   OT_ORDERS.forEach(o => {
     const s = otProjStats(o);
-    tMs += s.total; tComplete += s.complete; tInprog += s.inprog; tDelayed += s.delayed;
+    const done = s.total > 0 && s.complete === s.total;
+    if(done) pCompleted++; else pInprog++;
+    if(!done && s.delayed > 0) pDelayed++;
   });
   stats.innerHTML = [
-    {l:'Completed', v: tComplete},
-    {l:'In Progress', v: tInprog},
-    {l:'Delayed', v: tDelayed}
+    {l:'Completed', v: pCompleted},
+    {l:'In Progress', v: pInprog},
+    {l:'Delayed', v: pDelayed}
   ].map(s => '<div class="ot-stat"><div class="ot-stat-lbl">'+s.l+'</div><div class="ot-stat-val">'+s.v+'</div></div>').join('');
 
   if(OT_ORDERS.length === 0){
@@ -8307,7 +8309,7 @@ function otdRender(){
       const def = OT_MS_DEFS[idx];
       tlHtml += '<div class="otd-pseg">'+
           '<div class="otd-pline'+(segDone?' done':'')+'"></div>'+
-          '<div class="otd-pdesc"><div class="otd-pdesc-name">'+_e(def.shortName)+'</div><div class="otd-pdesc-sub">'+_e(def.longDesc)+'</div></div>'+
+          '<div class="otd-pdesc"><div class="otd-pdesc-name">'+_e(def.shortName)+'</div>'+(def.longDesc?'<div class="otd-pdesc-sub">'+_e(def.longDesc)+'</div>':'')+'</div>'+
         '</div>';
     }
   });
