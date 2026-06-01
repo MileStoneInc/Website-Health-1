@@ -7349,7 +7349,42 @@ loadDB();
 .ot-ms-section{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:12px;}
 .ot-ms-section h4{margin:0 0 10px;font-size:.84rem;color:var(--text);font-weight:700;}
 .ot-ms-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.ot-ms-grid.two{grid-template-columns:1fr 1fr;}
 @media(max-width:640px){.ot-ms-grid{grid-template-columns:1fr;}}
+.ot-cust-link{cursor:pointer;}
+.ot-cust-link:hover{color:var(--accent);text-decoration:underline;}
+/* ───── Order Detail page ───── */
+.otd-wrap{padding:24px 32px;max-width:1200px;margin:0 auto;font-family:'DM Sans',sans-serif;}
+.otd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;margin-bottom:8px;}
+.otd-title{font-family:'Open Sans',sans-serif;font-weight:700;font-size:1.35rem;color:var(--text);}
+.otd-sub{font-size:.82rem;color:var(--text3);margin-top:4px;}
+.otd-overall{min-width:280px;flex:1;max-width:420px;}
+.otd-overall-sub{font-size:.72rem;color:var(--text3);margin-top:6px;}
+.otd-section-title{font-size:.74rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:22px 2px 10px;}
+.otd-timeline{display:flex;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;overflow-x:auto;}
+.otd-node{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:120px;flex:1;}
+.otd-node-dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--border);background:var(--surface2);}
+.otd-node-dot.st-done{background:#10b981;box-shadow:0 0 0 2px #10b981;}
+.otd-node-dot.st-active{background:#f59e0b;box-shadow:0 0 0 2px #f59e0b;}
+.otd-node-dot.st-upcoming{background:var(--surface2);box-shadow:0 0 0 2px var(--border);}
+.otd-node-label{font-size:.74rem;font-weight:700;color:var(--text);margin-top:8px;line-height:1.25;}
+.otd-node-date{font-size:.7rem;color:var(--text3);margin-top:3px;}
+.otd-node-status{font-size:.64rem;font-weight:700;margin-top:5px;padding:1px 7px;border-radius:9px;}
+.otd-node-status.st-done{background:rgba(16,185,129,.15);color:#10b981;}
+.otd-node-status.st-active{background:rgba(245,158,11,.15);color:#f59e0b;}
+.otd-node-status.st-upcoming{background:rgba(107,114,128,.14);color:var(--text3);}
+.otd-connector{flex:0 0 28px;height:2px;background:var(--border);margin-top:8px;align-self:flex-start;min-width:20px;}
+.otd-tbl td{vertical-align:top;}
+.otd-ms-name{font-weight:700;color:var(--text);font-size:.86rem;}
+.otd-inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:7px 9px;box-sizing:border-box;}
+.otd-inp:focus{outline:none;border-color:var(--accent);}
+.otd-comments{resize:vertical;min-height:38px;line-height:1.4;}
+.otd-foot{display:flex;align-items:center;gap:14px;margin-top:14px;padding:2px 2px;}
+.otd-save-status{font-size:.78rem;font-weight:600;min-width:70px;}
+.otd-save-status.saving{color:var(--text3);}
+.otd-save-status.saved{color:#10b981;}
+.otd-save-status.failed{color:#ef4444;}
+.otd-hint{font-size:.74rem;color:var(--text3);}
 </style>
 <div id="page7" class="page">
   <div class="ot-wrap">
@@ -7393,33 +7428,44 @@ loadDB();
   </div>
 </div>
 
-<!-- ════════════════ PAGE 8: CLIENT DETAIL DASHBOARD ════════════════ -->
+<!-- ════════════════ PAGE 8: ORDER DETAIL ════════════════ -->
 <div id="page8" class="page">
-  <div class="cd-wrap">
-    <button class="cd-back" onclick="showPage(7)">← Back to Orders</button>
-    <div class="cd-header">
-      <div class="cd-header-row">
-        <div>
-          <div class="cd-cust-name" id="cdCustName">—</div>
-          <div class="cd-cust-meta" id="cdCustMeta"></div>
+  <div class="otd-wrap">
+    <button class="ot-btn ot-btn-ghost" onclick="showPage(7)" style="margin-bottom:18px;">← Back to Orders</button>
+    <div class="otd-head">
+      <div>
+        <div class="otd-title" id="otdName">—</div>
+        <div class="otd-sub" id="otdSub"></div>
+      </div>
+      <div class="otd-overall">
+        <div class="ot-overall-top">
+          <span class="ot-overall-lbl">Project Progress</span>
+          <span class="ot-overall-pct" id="otdPct">0%</span>
         </div>
-        <div class="cd-header-stats" id="cdHeaderStats"></div>
+        <div class="ot-overall-bar"><div class="ot-overall-fill" id="otdFill" style="width:0%"></div></div>
+        <div class="otd-overall-sub" id="otdOverallSub"></div>
       </div>
     </div>
-    <div class="cd-grid">
-      <div class="cd-card">
-        <div class="cd-card-title"><span class="icon">📈</span>Phase Schedule<span class="badge" id="cdPhaseBadge"></span></div>
-        <div class="cd-timeline" id="cdTimeline"></div>
-        <div class="cd-schedule" id="cdSchedule"></div>
-      </div>
-      <div class="cd-card">
-        <div class="cd-card-title"><span class="icon">✅</span>Task Tracker<span class="badge" id="cdTasksBadge"></span></div>
-        <div class="cd-tasks" id="cdTasks"></div>
-        <div class="cd-add-task-row">
-          <input id="cdNewTaskName" type="text" placeholder="Add new service / task (e.g. Reputation Management)" onkeydown="if(event.key==='Enter'){event.preventDefault();cdAddTask();}" />
-          <button type="button" class="ot-btn" onclick="cdAddTask()">+ Add</button>
-        </div>
-      </div>
+
+    <div class="otd-section-title">Milestone Timeline</div>
+    <div class="otd-timeline" id="otdTimeline"></div>
+
+    <div class="otd-section-title">Milestone Details</div>
+    <div class="ot-tbl-wrap" style="overflow-x:auto;">
+      <table class="ot-tbl otd-tbl">
+        <thead><tr>
+          <th>Milestone</th>
+          <th>Baseline Date</th>
+          <th>Actual Date</th>
+          <th>Status</th>
+          <th>Comments</th>
+        </tr></thead>
+        <tbody id="otdTbody"></tbody>
+      </table>
+    </div>
+    <div class="otd-foot">
+      <span class="otd-save-status" id="otdSaveStatus"></span>
+      <span class="otd-hint">Changes save automatically and update the main Order page.</span>
     </div>
   </div>
 </div>
@@ -7451,7 +7497,7 @@ loadDB();
       <div class="ot-field"><label>Project / Customer Name *</label><input id="otFldName" type="text" placeholder="e.g. Acme Hotels" /></div>
       <div class="ot-field"><label>Order Placed Date *</label><input id="otFldOrderPlacedDate" type="date" oninput="otSyncMinDates()" /></div>
       <div id="otMsSections"></div>
-      <div style="font-size:.72rem;color:var(--text3);margin-top:10px;">Selecting an <b>Actual Completion Date</b> requires a status. Actual dates cannot be earlier than the Order Placed Date.</div>
+      <div style="font-size:.72rem;color:var(--text3);margin-top:10px;"><b>Status</b> and <b>Comments</b> are managed on the order's <b>Detail</b> page (open an order to update them). Actual dates cannot be earlier than the Order Placed Date.</div>
     </div>
     <div class="ot-modal-actions">
       <button class="ot-btn ot-btn-ghost" onclick="closeModalId('otNewModal')">Cancel</button>
@@ -7610,7 +7656,7 @@ function otMilestones(o){
   const out = {};
   OT_MS_DEFS.forEach(d => {
     const v = m[d.key] || {};
-    out[d.key] = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||''};
+    out[d.key] = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||'', comments: v.comments||''};
   });
   return out;
 }
@@ -7695,12 +7741,13 @@ function otRender(){
     const placed = o.orderPlacedDate ? otFmtDate(o.orderPlacedDate) : '—';
     const cells = OT_MS_DEFS.map(d => otMsCellHtml(ms[d.key])).join('');
     return '<tr>'+
-      '<td><div class="ot-cust">'+_e(o.customerName||'')+'</div></td>'+
+      '<td><div class="ot-cust ot-cust-link" title="Open details" onclick="otOpenDetail('+o._id+')">'+_e(o.customerName||'')+'</div></td>'+
       '<td><span class="ot-date">'+placed+'</span></td>'+
       cells+
       '<td><div class="ot-prog-row"><div class="ot-prog-bar"><div class="ot-prog-fill" style="width:'+ps.pct+'%"></div></div><div class="ot-prog-pct">'+ps.pct+'%</div></div><div style="font-size:.7rem;color:var(--text3);margin-top:3px;">'+ps.complete+' / '+ps.total+' complete</div></td>'+
       '<td><div class="ot-row-actions">'+
-        '<button class="ot-icon-btn" title="Edit" onclick="otEditOrder('+o._id+')">✎</button>'+
+        '<button class="ot-icon-btn" title="Open details" onclick="otOpenDetail('+o._id+')">🔍</button>'+
+        '<button class="ot-icon-btn" title="Edit dates" onclick="otEditOrder('+o._id+')">✎</button>'+
         '<button class="ot-icon-btn danger" title="Delete" onclick="otDeleteOrder('+o._id+')">✕</button>'+
       '</div></td>'+
     '</tr>';
@@ -7746,15 +7793,11 @@ function otRenderMsSections(values){
   if(!wrap) return;
   wrap.innerHTML = OT_MS_DEFS.map(d => {
     const v = values[d.key] || {};
-    const opts = ['<option value="">— Select status —</option>'].concat(
-      OT_MS_STATUSES.map(s => '<option'+(v.status===s?' selected':'')+'>'+s+'</option>')
-    ).join('');
     return '<div class="ot-ms-section">'+
       '<h4>'+_e(d.label)+'</h4>'+
-      '<div class="ot-ms-grid">'+
+      '<div class="ot-ms-grid two">'+
         '<div class="ot-field"><label>Baseline Completion</label><input type="date" id="otMs_'+d.key+'_baseline" value="'+_e(v.baseline||'')+'"></div>'+
         '<div class="ot-field"><label>Actual Completion</label><input type="date" id="otMs_'+d.key+'_actual" value="'+_e(v.actual||'')+'"></div>'+
-        '<div class="ot-field"><label>Status</label><select id="otMs_'+d.key+'_status">'+opts+'</select></div>'+
       '</div>'+
     '</div>';
   }).join('');
@@ -7774,8 +7817,7 @@ function otReadMsForm(){
   OT_MS_DEFS.forEach(d => {
     ms[d.key] = {
       baseline: document.getElementById('otMs_'+d.key+'_baseline').value || '',
-      actual:   document.getElementById('otMs_'+d.key+'_actual').value || '',
-      status:   document.getElementById('otMs_'+d.key+'_status').value || ''
+      actual:   document.getElementById('otMs_'+d.key+'_actual').value || ''
     };
   });
   return ms;
@@ -7804,19 +7846,25 @@ async function otSaveOrder(){
   const orderPlacedDate = document.getElementById('otFldOrderPlacedDate').value;
   if(!name){ alert('Project / Customer name is required'); return; }
   if(!orderPlacedDate){ alert('Order Placed Date is required'); return; }
-  const ms = otReadMsForm();
-  // Validation: actual requires status, and actual cannot precede order placed date.
+  const formMs = otReadMsForm();
+  // Preserve Status & Comments (managed on the Detail page) when editing baseline/actual here.
+  const existingMs = OT_EDITING_ID ? otMilestones(OT_ORDERS.find(x => x._id === OT_EDITING_ID)) : {};
+  const ms = {};
+  OT_MS_DEFS.forEach(d => {
+    const ex = existingMs[d.key] || {};
+    ms[d.key] = {
+      baseline: formMs[d.key].baseline,
+      actual:   formMs[d.key].actual,
+      status:   ex.status || '',
+      comments: ex.comments || ''
+    };
+  });
+  // Validation: actual cannot precede order placed date.
   for(const d of OT_MS_DEFS){
     const v = ms[d.key];
-    if(v.actual){
-      if(otDayDiff(orderPlacedDate, v.actual) < 0){
-        alert(d.label + ': Actual Completion Date cannot be before the Order Placed Date.');
-        return;
-      }
-      if(!v.status){
-        alert(d.label + ': Please select a status for the entered Actual Completion Date.');
-        return;
-      }
+    if(v.actual && otDayDiff(orderPlacedDate, v.actual) < 0){
+      alert(d.label + ': Actual Completion Date cannot be before the Order Placed Date.');
+      return;
     }
   }
   const btn = document.getElementById('otSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
@@ -7844,200 +7892,136 @@ async function otDeleteOrder(id){
   catch(e){ alert('Delete failed: ' + e.message); }
 }
 
+function otdCurrent(){ return OT_ORDERS.find(o => o._id === OT_CURRENT_ID); }
+
 function otOpenDetail(id){
+  // Flush any pending edit for the order we're leaving before switching context.
+  clearTimeout(_otdSaveTimer);
+  if(_otdPendingId != null){ const pid = _otdPendingId; _otdPendingId = null; otdSave(pid); }
   OT_CURRENT_ID = id;
+  const o = otdCurrent();
+  if(o) o.milestones = otMilestones(o);
   showPage(8);
-  cdRender();
+  otdRender();
 }
 
-/* ═══════════════ CLIENT DETAIL ═══════════════ */
-function cdCurrent(){ return OT_ORDERS.find(o => o._id === OT_CURRENT_ID); }
-
-async function cdSave(){
-  const o = cdCurrent(); if(!o) return;
-  const data = Object.assign({}, o);
-  delete data._id; delete data.customerName; delete data.industry; delete data.phase; delete data.createdAt; delete data.updatedAt;
-  try {
-    await otFetch('/orders/'+o._id, {method:'PUT', body: JSON.stringify({phase: o.phase, data})});
-  } catch(e){ console.error('Auto-save failed', e); }
+function otdTimelineNodeClass(v){
+  if(!v) return 'st-upcoming';
+  if(v.status === 'Complete') return 'st-done';
+  if(v.status === 'In Progress') return 'st-active';
+  return 'st-upcoming';
 }
 
-function cdRender(){
-  const o = cdCurrent(); if(!o) return;
-  document.getElementById('cdCustName').textContent = o.customerName || '—';
+function otdRender(){
+  const o = otdCurrent();
+  if(!o) return;
+  const _e = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+  const ms = otMilestones(o);
+  const ps = otProjStats(o);
 
-  const created = o.createdAt ? new Date(o.createdAt).toLocaleDateString() : '—';
-  const _esc = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
-  document.getElementById('cdCustMeta').innerHTML =
-    '<div class="cd-meta-item"><b>Industry:</b> '+_esc(o.industry||'—')+'</div>'+
-    '<div class="cd-meta-item"><b>Created:</b> '+_esc(created)+'</div>'+
-    '<div class="cd-meta-item"><b>Order ID:</b> #'+Number(o._id)+'</div>';
+  document.getElementById('otdName').textContent = o.customerName || '—';
+  const placed = o.orderPlacedDate ? otFmtDate(o.orderPlacedDate) : '—';
+  document.getElementById('otdSub').innerHTML = 'Order Placed: <b>'+placed+'</b>';
 
-  const p = otCalcProgress(o);
-  const h = otCalcHealth(o);
-  const hc = otHealthClass(h);
-  const days = otDaysSinceSign(o);
-  const daysStr = days == null ? '—' : days;
-  document.getElementById('cdHeaderStats').innerHTML =
-    '<div class="cd-hs"><div class="cd-hs-lbl">Progress</div><div class="cd-hs-val">'+p.pct+'%</div></div>'+
-    '<div class="cd-hs"><div class="cd-hs-lbl">Tasks</div><div class="cd-hs-val">'+p.done+'/'+p.total+'</div></div>'+
-    '<div class="cd-hs"><div class="cd-hs-lbl">Days Since Sign</div><div class="cd-hs-val">'+daysStr+'</div></div>'+
-    '<div class="cd-hs"><div class="cd-hs-lbl">Health</div><div class="cd-hs-val '+hc+'">'+h+'</div></div>';
+  document.getElementById('otdPct').textContent = ps.pct + '%';
+  document.getElementById('otdFill').style.width = ps.pct + '%';
+  document.getElementById('otdOverallSub').textContent = ps.complete + ' of ' + ps.total + ' milestones complete' + (ps.delayed ? ' · ' + ps.delayed + ' delayed' : '');
 
-  // Phase timeline (compact pill bar) — Order Placed is always done (index 0)
-  const curPhase = o.phase || 'Day 1';
-  const curIdx = Math.max(1, OT_TIMELINE_PHASES.indexOf(curPhase));
-  document.getElementById('cdPhaseBadge').textContent = 'Currently: ' + curPhase;
-  const tl = document.getElementById('cdTimeline');
-  const fillPct = OT_TIMELINE_PHASES.length>1 ? (curIdx/(OT_TIMELINE_PHASES.length-1))*100 : 0;
-  tl.innerHTML = '<div class="cd-timeline-fill" style="width:calc('+fillPct+'% - '+(fillPct>0?0:0)+'px)"></div>' +
-    OT_TIMELINE_PHASES.map((ph,i) => {
-      const cls = i < curIdx ? 'done' : (i === curIdx ? 'active' : '');
-      const dot = i < curIdx ? '✓' : i;
-      const clickable = (i > 0) ? ' onclick="cdSetPhase(\''+ph+'\')"' : '';
-      const cursor = (i > 0) ? '' : ' style="cursor:default;"';
-      return '<div class="cd-tl-step '+cls+'"'+clickable+cursor+'>'+
-        '<div class="cd-tl-dot">'+dot+'</div>'+
-        '<div class="cd-tl-lbl">'+ph+'</div>'+
-      '</div>';
-    }).join('');
+  // Timeline: Order Placed node + one node per milestone, each showing its Baseline Date.
+  const nodes = [{label:'Order Placed', date:o.orderPlacedDate, cls:'st-done'}];
+  OT_MS_DEFS.forEach(d => {
+    const v = ms[d.key];
+    nodes.push({label:d.label, date:v.baseline, cls:otdTimelineNodeClass(v), status:v.status});
+  });
+  document.getElementById('otdTimeline').innerHTML = nodes.map(n =>
+    '<div class="otd-node">'+
+      '<div class="otd-node-dot '+n.cls+'"></div>'+
+      '<div class="otd-node-label">'+_e(n.label)+'</div>'+
+      '<div class="otd-node-date">'+(n.date ? otFmtDate(n.date) : 'No baseline')+'</div>'+
+      (n.status ? '<div class="otd-node-status '+n.cls+'">'+_e(n.status)+'</div>' : '')+
+    '</div>'
+  ).join('<div class="otd-connector"></div>');
 
-  // Phase Schedule (planned dates, status, completion tracking)
-  const sched = otPhaseSchedule(o);
-  const schedEl = document.getElementById('cdSchedule');
-  if(!sched){
-    schedEl.innerHTML = '<div class="cd-sched-empty">Set the Order Placed Date to view the phase schedule.</div>';
-  } else {
-    const placedDate = otOrderPlacedDate(o);
-    const completion = (o.phaseCompletion || {});
-    schedEl.innerHTML =
-      '<div class="cd-sched-header">Order Placed: <b>'+otFmtDate(placedDate)+'</b></div>' +
-      sched.map(ph => {
-        const compISO = completion[ph.key] || '';
-        const st = otPhaseStatus(ph, compISO);
-        const range = (ph.start.getTime() === ph.end.getTime())
-          ? otFmtDate(ph.start)
-          : otFmtDate(ph.start)+' → '+otFmtDate(ph.end);
-        const compInput = '<input type="date" class="cd-sched-comp" value="'+(compISO||'')+'" onchange="cdSetPhaseCompletion(\''+ph.key+'\', this.value)" title="Actual completion date" />';
-        const markBtn = compISO
-          ? '<button type="button" class="cd-sched-clear" onclick="cdSetPhaseCompletion(\''+ph.key+'\', \'\')" title="Clear completion">Clear</button>'
-          : '<button type="button" class="cd-sched-mark" onclick="cdSetPhaseCompletion(\''+ph.key+'\', otTodayISO())">✓ Mark Done</button>';
-        return '<div class="cd-sched-row '+st.cls+'">'+
-          '<div class="cd-sched-main">'+
-            '<div class="cd-sched-title">'+ph.title+'</div>'+
-            (ph.desc ? '<div class="cd-sched-desc">'+ph.desc+'</div>' : '')+
-            '<div class="cd-sched-range">📅 Planned: '+range+'</div>'+
-            '<div class="cd-sched-detail">'+st.detail+'</div>'+
-          '</div>'+
-          '<div class="cd-sched-side">'+
-            '<span class="cd-sched-badge '+st.cls+'">'+st.label+'</span>'+
-            '<div class="cd-sched-comp-row"><label>Completed:</label>'+compInput+markBtn+'</div>'+
-          '</div>'+
-        '</div>';
-      }).join('');
-  }
-
-  // Tasks
-  const tasks = o.tasks || [];
-  document.getElementById('cdTasksBadge').textContent = p.done + ' of ' + p.total + ' complete';
-  const tasksEl = document.getElementById('cdTasks');
-  if(tasks.length === 0){
-    tasksEl.innerHTML = '<div style="color:var(--text3);text-align:center;padding:18px;font-size:.85rem;">No tasks yet — add one below.</div>';
-  } else {
-    tasksEl.innerHTML = tasks.map((t,i) => {
-      const stCls = 'cd-st-' + (t.status||'Upcoming').replace(/[\s\/]/g,'').replace('NA','NA');
-      const opts = OT_STATUSES.map(s => '<option'+(s===t.status?' selected':'')+'>'+s+'</option>').join('');
-      const safeName = (t.name||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-      const safeArea = (t.area||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-      return '<div class="cd-task-row">'+
-        '<div><div class="cd-task-name">'+safeName+'</div><div class="cd-task-owner">'+(safeArea||'General')+'</div></div>'+
-        '<select class="cd-task-status '+stCls+'" onchange="cdUpdateTask('+i+',\'status\',this.value)">'+opts+'</select>'+
-        '<input class="cd-task-date" type="date" value="'+(t.dueDate||'')+'" onchange="cdUpdateTask('+i+',\'dueDate\',this.value)" />'+
-        '<button class="cd-task-del" title="Remove" onclick="cdDeleteTask('+i+')">✕</button>'+
-      '</div>';
-    }).join('');
-  }
-
-}
-
-function cdSetPhase(phase){
-  const o = cdCurrent(); if(!o) return;
-  if(OT_PHASES.indexOf(phase) < 0) return;
-  o.phase = phase;
-  cdRender();
-  cdSave();
-}
-function cdSetPhaseCompletion(phaseKey, isoDate){
-  const o = cdCurrent(); if(!o) return;
-  if(!o.phaseCompletion) o.phaseCompletion = {};
-  if(isoDate) o.phaseCompletion[phaseKey] = isoDate;
-  else delete o.phaseCompletion[phaseKey];
-  cdRender();
-  cdSave();
-}
-function cdUpdateTask(idx, field, value){
-  const o = cdCurrent(); if(!o || !o.tasks || !o.tasks[idx]) return;
-  o.tasks[idx][field] = value;
-  cdRender();
-  cdSave();
-}
-function cdDeleteTask(idx){
-  const o = cdCurrent(); if(!o || !o.tasks) return;
-  if(!confirm('Remove this task?')) return;
-  o.tasks.splice(idx,1);
-  cdRender();
-  cdSave();
-}
-function cdAddTask(){
-  const o = cdCurrent();
-  if(!o){ alert('Please open a customer first.'); return; }
-  const inp = document.getElementById('cdNewTaskName');
-  const name = (inp && inp.value || '').trim();
-  if(!name){
-    if(inp){ inp.focus(); inp.style.borderColor = '#ef4444'; setTimeout(()=>{ inp.style.borderColor=''; }, 1200); }
-    return;
-  }
-  if(!o.tasks) o.tasks = [];
-  if(o.tasks.some(t => (t.name||'').toLowerCase() === name.toLowerCase())){
-    alert('"'+name+'" already exists for this customer.');
-    return;
-  }
-  o.tasks.push({name, area:'Custom', status:'Upcoming', dueDate:''});
-  inp.value = '';
-  cdRender();
-  cdSave();
-  // Highlight newly added row briefly
-  setTimeout(()=>{
-    const rows = document.querySelectorAll('#cdTasks .cd-task-row');
-    const last = rows[rows.length-1];
-    if(last){
-      last.style.transition = 'background-color .6s ease';
-      last.style.backgroundColor = 'rgba(16,185,129,.18)';
-      setTimeout(()=>{ last.style.backgroundColor=''; }, 900);
+  // Milestone details table rows
+  document.getElementById('otdTbody').innerHTML = OT_MS_DEFS.map(d => {
+    const v = ms[d.key];
+    const opts = ['<option value="">— Select —</option>'].concat(
+      OT_MS_STATUSES.map(s => '<option'+(v.status===s?' selected':'')+'>'+s+'</option>')
+    ).join('');
+    let varHtml = '';
+    if(v.actual && v.baseline){
+      const diff = otDayDiff(v.baseline, v.actual);
+      if(diff != null && diff > 0) varHtml = '<div class="ot-ms-delay">'+diff+' day'+(diff===1?'':'s')+' late</div>';
+      else if(diff != null) varHtml = '<div class="ot-ms-ontimelbl">On time</div>';
     }
-  }, 30);
+    const minDate = o.orderPlacedDate || '';
+    return '<tr>'+
+      '<td><div class="otd-ms-name">'+_e(d.label)+'</div></td>'+
+      '<td><input type="date" class="otd-inp" value="'+_e(v.baseline)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'baseline\',this.value)"></td>'+
+      '<td><input type="date" class="otd-inp" value="'+_e(v.actual)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'actual\',this.value)">'+varHtml+'</td>'+
+      '<td><select class="otd-inp" onchange="otdEdit(\''+d.key+'\',\'status\',this.value)">'+opts+'</select></td>'+
+      '<td><textarea class="otd-inp otd-comments" rows="2" placeholder="Add comments…" onchange="otdEdit(\''+d.key+'\',\'comments\',this.value)">'+_e(v.comments)+'</textarea></td>'+
+    '</tr>';
+  }).join('');
 }
-function cdAddService(){
-  const o = cdCurrent(); if(!o) return;
-  const inp = document.getElementById('cdNewSvcName');
-  const name = inp.value.trim();
-  if(!name) return;
-  if(!o.tasks) o.tasks = [];
-  if(o.tasks.some(t => (t.name||'').toLowerCase() === name.toLowerCase())){
-    alert('That service already exists for this customer.');
-    return;
+
+function otdEdit(key, field, value){
+  const o = otdCurrent();
+  if(!o) return;
+  if(!o.milestones) o.milestones = otMilestones(o);
+  if(!o.milestones[key]) o.milestones[key] = {baseline:'',actual:'',status:'',comments:''};
+  // Date validation: cannot be before Order Placed Date.
+  if((field === 'baseline' || field === 'actual') && value && o.orderPlacedDate){
+    if(otDayDiff(o.orderPlacedDate, value) < 0){
+      alert('Date cannot be before the Order Placed Date (' + otFmtDate(o.orderPlacedDate) + ').');
+      otdRender();
+      return;
+    }
   }
-  o.tasks.push({name, area:'Custom', status:'Upcoming', dueDate:'', isService:true});
-  inp.value = '';
-  cdRender();
-  cdSave();
+  o.milestones[key][field] = value;
+  otdRender();
+  otdSaveDebounced();
 }
-function cdRemoveService(idx){
-  const o = cdCurrent(); if(!o || !o.tasks || !o.tasks[idx]) return;
-  if(!confirm('Remove "'+(o.tasks[idx].name||'this service')+'" from purchased services? This will also remove its task tracking.')) return;
-  o.tasks.splice(idx,1);
-  cdRender();
-  cdSave();
+
+let _otdSaveTimer = null;   // pending debounce timer
+let _otdPendingId = null;   // order id with an unsaved/queued edit
+let _otdSaving = false;     // a PUT is currently in flight
+function otdSetSaveStatus(txt, cls){
+  const el = document.getElementById('otdSaveStatus');
+  if(!el) return;
+  el.textContent = txt;
+  el.className = 'otd-save-status' + (cls ? ' ' + cls : '');
+}
+function otdSaveDebounced(){
+  clearTimeout(_otdSaveTimer);
+  _otdPendingId = OT_CURRENT_ID;          // remember which order has the pending edit
+  otdSetSaveStatus('Saving…', 'saving');
+  _otdSaveTimer = setTimeout(otdFlushSave, 500);
+}
+function otdFlushSave(){
+  if(_otdSaving) return;                   // in-flight save's finally{} will pick up the pending id
+  const id = _otdPendingId; _otdPendingId = null;
+  if(id != null) otdSave(id);
+}
+async function otdSave(id){
+  if(id == null) id = OT_CURRENT_ID;
+  const o = OT_ORDERS.find(x => x._id === id);
+  if(!o) return;
+  _otdSaving = true;
+  const data = Object.assign({}, o);
+  delete data._id; delete data.customerName; delete data.industry;
+  delete data.phase; delete data.createdAt; delete data.updatedAt;
+  data.milestones = o.milestones;
+  try {
+    await otFetch('/orders/' + id, {method:'PUT', body: JSON.stringify({customerName:o.customerName, data})});
+    if(OT_CURRENT_ID === id) otdSetSaveStatus('Saved ✓', 'saved');
+  } catch(e){
+    console.error('Detail save failed', e);
+    if(OT_CURRENT_ID === id) otdSetSaveStatus('Save failed', 'failed');
+  } finally {
+    _otdSaving = false;
+    if(_otdPendingId != null){ const nid = _otdPendingId; _otdPendingId = null; otdSave(nid); }
+  }
 }
 
 /* hook into showPage to lazy-load on first visit */
