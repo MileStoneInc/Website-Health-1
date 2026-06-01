@@ -8350,7 +8350,7 @@ function otdRender(){
     if(!curLabel && state !== 'done') curLabel = d.node;
     pnodes.push({label:d.node, date:v.baseline, state:state, sym: state==='done' ? '✓' : String(i+1)});
   });
-  let tlHtml = '<div class="otd-phase-head"><div class="otd-phase-current">Currently <b>'+_e(curLabel || 'Complete')+'</b></div></div><div class="otd-track">';
+  let tlHtml = '<div class="otd-track">';
   pnodes.forEach((n, idx) => {
     tlHtml += '<div class="otd-pnode">'+
         '<div class="otd-circle '+n.state+'">'+n.sym+'</div>'+
