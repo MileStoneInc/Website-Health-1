@@ -21,6 +21,13 @@ serving the static file).
   (e.g. a toolbar), add an absolutely-positioned element in page4 OUTSIDE the
   iframe with a higher z-index.
 
+- Order detail (OT module) data round-trips through `order.data` (incl.
+  `milestones`) which the API stores as jsonb **wholesale** — it does not strip
+  unknown fields. The ONLY place that drops unknown milestone fields is the
+  frontend `otMilestones()` normalizer, which rebuilds each milestone from a
+  fixed field list. So when you add a new per-milestone field, you MUST also add
+  it in `otMilestones()` or it silently vanishes on the next reload/render.
+
 **How to apply:** when editing, locate code with `rg`/`sed`, and to
 syntax-check only your own changes, filter inline script blocks to the ones
 containing your new identifiers before running `new Function(code)`.

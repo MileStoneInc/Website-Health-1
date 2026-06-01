@@ -7657,6 +7657,19 @@ loadDB();
 .otd-tool-add{display:flex;gap:8px;max-width:480px;}
 .otd-tool-add .otd-inp{flex:1;}
 .otd-tool-btn{flex-shrink:0;white-space:nowrap;}
+.otd-sub-row td{background:rgba(2,132,199,.04);border-top:none;padding:6px 14px 14px;}
+.otd-sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:760px){.otd-sub-grid{grid-template-columns:1fr;}}
+.otd-sub-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.otd-sub-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.otd-sub-label{font-size:.8rem;font-weight:700;color:var(--text);}
+.otd-sub-status{max-width:150px;}
+.otd-rte-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface2);}
+.otd-rte-toolbar{display:flex;gap:2px;padding:4px 5px;border-bottom:1px solid var(--border);background:var(--surface);}
+.otd-rte-btn{min-width:28px;height:26px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:6px;cursor:pointer;font-size:.78rem;line-height:1;padding:0 7px;}
+.otd-rte-btn:hover{border-color:var(--accent);color:var(--accent);}
+.otd-rte{min-height:60px;max-height:200px;overflow-y:auto;padding:8px 10px;font-size:.82rem;line-height:1.45;color:var(--text);outline:none;}
+.otd-rte:empty:before{content:attr(data-ph);color:var(--text3);}
 .otd-foot{display:flex;align-items:center;gap:14px;margin-top:14px;padding:2px 2px;}
 .otd-save-status{font-size:.78rem;font-weight:600;min-width:70px;}
 .otd-save-status.saving{color:var(--text3);}
@@ -8013,18 +8026,26 @@ const OT_MS_DEFS = [
   {key:'mpc',        node:'Day 1',       title:'Day 1 — MCP Tooling',                            desc:'Blueprint + Complete MCP Tooling',
     shortName:'MCP Tooling',                          longDesc:'Generate Blueprint + Complete MCP Tooling', tooling:true},
   {key:'onboarding', node:'Week 1',      title:'Week 1 — Local and Paid Set up',  desc:'Onboard / Set up purchased features & services',
-    shortName:'Local and Paid Set up', longDesc:'', tooling:true, toolingLabel:'Local and Paid Set up Completed for', toolingEmpty:'None of the services onboarded'},
+    shortName:'Local and Paid Set up', longDesc:'', subSetup:true},
   {key:'website',    node:'Week 2 to 9', title:'Week 2-9 — Website Development',                  desc:'Initiate website (kick-start) → website launched with purchased add-on features',
     shortName:'Website Development',                   longDesc:'Initiate website (kick-start) → website launched with purchased add-on features', tooling:true, toolingLabel:'Add ons feature enabled for', toolingEmpty:'No Add on features enabled'}
 ];
 const OT_MS_STATUSES = ['In Schedule','In Progress','Complete'];
+const OT_SUB_STATUSES = ['Completed','In Progress','N/A'];
 
 function otMilestones(o){
   const m = (o && o.milestones) || {};
   const out = {};
   OT_MS_DEFS.forEach(d => {
     const v = m[d.key] || {};
-    out[d.key] = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||'In Schedule', comments: v.comments||'', tools: Array.isArray(v.tools)?v.tools.slice():[]};
+    const entry = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||'In Schedule', comments: v.comments||'', tools: Array.isArray(v.tools)?v.tools.slice():[]};
+    if(d.subSetup){
+      entry.localStatus = v.localStatus||'';
+      entry.localComments = v.localComments||'';
+      entry.paidStatus = v.paidStatus||'';
+      entry.paidComments = v.paidComments||'';
+    }
+    out[d.key] = entry;
   });
   return out;
 }
@@ -8346,13 +8367,22 @@ function otdRender(){
         '</div>'+
       '</td></tr>';
     }
+    let subRow = '';
+    if(d.subSetup){
+      subRow = '<tr class="otd-sub-row"><td colspan="5">'+
+        '<div class="otd-sub-grid">'+
+          otdSubItem(d.key,'Local Set up','localStatus','localComments',v)+
+          otdSubItem(d.key,'Paid Set up','paidStatus','paidComments',v)+
+        '</div>'+
+      '</td></tr>';
+    }
     return '<tr>'+
       '<td><div class="otd-ms-name">'+_e(d.title)+'</div><div class="otd-ms-desc">'+_e(d.desc)+'</div></td>'+
       '<td><input type="date" class="otd-inp" value="'+_e(v.baseline)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'baseline\',this.value)"></td>'+
       '<td><input type="date" class="otd-inp" value="'+_e(v.actual)+'" min="'+_e(minDate)+'" onchange="otdEdit(\''+d.key+'\',\'actual\',this.value)">'+varHtml+'</td>'+
       '<td><select class="otd-inp" onchange="otdEdit(\''+d.key+'\',\'status\',this.value)">'+opts+'</select></td>'+
       '<td><textarea class="otd-inp otd-comments" rows="2" placeholder="Add comments…" onchange="otdEdit(\''+d.key+'\',\'comments\',this.value)">'+_e(v.comments)+'</textarea></td>'+
-    '</tr>'+toolRow;
+    '</tr>'+toolRow+subRow;
   }).join('');
 }
 
@@ -8396,6 +8426,59 @@ function otdEdit(key, field, value){
   o.milestones[key][field] = value;
   otdRender();
   otdSaveDebounced();
+}
+
+function otEscHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function otSanitizeHtml(html){
+  const allowed = {B:1,STRONG:1,I:1,EM:1,U:1,UL:1,OL:1,LI:1,BR:1,P:1,DIV:1,SPAN:1};
+  const drop = {SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1};
+  const tmp = document.createElement('div');
+  tmp.innerHTML = String(html==null?'':html);
+  (function walk(node){
+    Array.prototype.slice.call(node.childNodes).forEach(function(ch){
+      if(ch.nodeType === 1){
+        const tag = ch.tagName;
+        if(drop[tag]){ node.removeChild(ch); return; }
+        if(ch.attributes){ for(let i=ch.attributes.length-1;i>=0;i--){ ch.removeAttribute(ch.attributes[i].name); } }
+        walk(ch);
+        if(!allowed[tag]){ while(ch.firstChild){ node.insertBefore(ch.firstChild, ch); } node.removeChild(ch); }
+      } else if(ch.nodeType === 8){ node.removeChild(ch); }
+    });
+  })(tmp);
+  return tmp.innerHTML;
+}
+function otdEditNoRender(key, field, value){
+  const o = otdCurrent();
+  if(!o) return;
+  if(!o.milestones) o.milestones = otMilestones(o);
+  if(!o.milestones[key]) o.milestones[key] = {};
+  o.milestones[key][field] = otSanitizeHtml(value);
+  otdSaveDebounced();
+}
+function otdRteCmd(cmd){
+  document.execCommand(cmd, false, null);
+  const el = document.activeElement;
+  if(el && el.classList && el.classList.contains('otd-rte')){
+    otdEditNoRender(el.dataset.key, el.dataset.field, el.innerHTML);
+  }
+}
+function otdSubItem(key, label, sf, cf, v){
+  const cur = v[sf] || '';
+  const opts = '<option value="">— Select —</option>' + OT_SUB_STATUSES.map(s => '<option'+(cur===s?' selected':'')+'>'+s+'</option>').join('');
+  const comment = v[cf] || '';
+  return '<div class="otd-sub-item">'+
+    '<div class="otd-sub-head"><span class="otd-sub-label">'+otEscHtml(label)+'</span>'+
+      '<select class="otd-inp otd-sub-status" onchange="otdEdit(\''+key+'\',\''+sf+'\',this.value)">'+opts+'</select></div>'+
+    '<div class="otd-rte-wrap">'+
+      '<div class="otd-rte-toolbar">'+
+        '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'bold\')" title="Bold"><b>B</b></button>'+
+        '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'italic\')" title="Italic"><i>I</i></button>'+
+        '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'underline\')" title="Underline"><u>U</u></button>'+
+        '<button type="button" class="otd-rte-btn" onmousedown="event.preventDefault()" onclick="otdRteCmd(\'insertUnorderedList\')" title="Bullet list">&bull; List</button>'+
+      '</div>'+
+      '<div class="otd-rte" contenteditable="true" data-ph="Add comments…" data-key="'+key+'" data-field="'+cf+'" oninput="otdEditNoRender(\''+key+'\',\''+cf+'\',this.innerHTML)">'+otSanitizeHtml(comment)+'</div>'+
+    '</div>'+
+  '</div>';
 }
 
 let _otdSaveTimer = null;   // pending debounce timer
