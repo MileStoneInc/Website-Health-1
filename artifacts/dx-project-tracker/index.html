@@ -7658,14 +7658,22 @@ loadDB();
 .otd-tool-add .otd-inp{flex:1;}
 .otd-tool-btn{flex-shrink:0;white-space:nowrap;}
 .otd-sub-row td{background:rgba(2,132,199,.04);border-top:none;padding:6px 14px 14px;}
-.otd-sub-grid{display:grid;grid-template-columns:1fr;gap:14px;}
-.otd-sub-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
-.otd-sub-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
-.otd-sub-label{font-size:.8rem;font-weight:700;color:var(--text);}
-.otd-sub-status{max-width:150px;}
-.otd-sub-date{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
-.otd-sub-date-label{font-size:.72rem;font-weight:600;color:var(--text-muted,#64748b);white-space:nowrap;}
-.otd-sub-date-inp{max-width:170px;}
+.otd-sub-grid{display:flex;flex-direction:column;gap:12px;}
+.otd-sub-item{display:flex;align-items:flex-start;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.otd-sub-cell{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.otd-sub-flabel{font-size:.66rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text3);}
+.otd-sub-namecell{width:150px;flex-shrink:0;}
+.otd-sub-datecell{width:160px;flex-shrink:0;}
+.otd-sub-statuscell{width:150px;flex-shrink:0;}
+.otd-sub-rtecell{flex:1;min-width:200px;}
+.otd-sub-label{font-size:.82rem;font-weight:700;color:var(--text);padding-top:6px;}
+.otd-svc-name{width:100%;}
+.otd-sub-status{width:100%;}
+.otd-sub-date-inp{width:100%;}
+.otd-svc-rm{flex-shrink:0;align-self:center;background:transparent;border:none;color:var(--text3);font-size:1.25rem;line-height:1;cursor:pointer;padding:4px 8px;border-radius:6px;}
+.otd-svc-rm:hover{color:#dc2626;background:rgba(220,38,38,.08);}
+.otd-svc-add{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:rgba(2,132,199,.08);border:1px dashed var(--accent);color:var(--accent);font-size:.78rem;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer;}
+.otd-svc-add:hover{background:rgba(2,132,199,.14);}
 .otd-rte-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface2);}
 .otd-rte-toolbar{display:flex;gap:2px;padding:4px 5px;border-bottom:1px solid var(--border);background:var(--surface);}
 .otd-rte-btn{min-width:28px;height:26px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:6px;cursor:pointer;font-size:.78rem;line-height:1;padding:0 7px;}
@@ -8057,9 +8065,15 @@ function otMilestones(o){
       entry.paidStatus = v.paidStatus||'';
       entry.paidComments = v.paidComments||'';
       entry.paidDate = v.paidDate||'';
-      entry.otherStatus = v.otherStatus||'';
-      entry.otherComments = v.otherComments||'';
-      entry.otherDate = v.otherDate||'';
+      let svcs = Array.isArray(v.services) ? v.services : [];
+      if(!svcs.length && (v.otherStatus || v.otherComments || v.otherDate)){
+        svcs = [{name:'Other Services', status:v.otherStatus||'', comments:v.otherComments||'', date:v.otherDate||''}];
+      }
+      entry.services = svcs.map(function(s){
+        let id = (typeof s.id === 'string' && /^[A-Za-z0-9_-]+$/.test(s.id)) ? s.id : '';
+        if(!id) id = 'svc_'+Math.random().toString(36).slice(2,9);
+        return { id: id, name: s.name||'', status: s.status||'', comments: s.comments||'', date: s.date||'' };
+      });
     }
     out[d.key] = entry;
   });
@@ -8382,7 +8396,8 @@ function otdRender(){
         '<div class="otd-sub-grid">'+
           otdSubItem(d.key,'Local Set up','localStatus','localComments','localDate',v)+
           otdSubItem(d.key,'Paid Set up','paidStatus','paidComments','paidDate',v)+
-          otdSubItem(d.key,'Any Other Services','otherStatus','otherComments','otherDate',v)+
+          (Array.isArray(v.services)?v.services:[]).map(function(s){ return otdServiceItem(d.key, s); }).join('')+
+          '<button type="button" class="otd-svc-add" onclick="otdAddService(\''+d.key+'\')">+ Add new service</button>'+
         '</div>'+
       '</td></tr>';
     }
@@ -8401,6 +8416,14 @@ function otdEdit(key, field, value){
   if(!o) return;
   if(!o.milestones) o.milestones = otMilestones(o);
   if(!o.milestones[key]) o.milestones[key] = {baseline:'',actual:'',status:'',comments:''};
+  const svc = otSvcParse(field);
+  if(svc){
+    const s = otFindSvc(o, key, svc.sid);
+    if(s){ s[svc.prop] = value; }
+    otdRender();
+    otdSaveDebounced();
+    return;
+  }
   // Date validation: cannot be before Order Placed Date.
   if((field === 'baseline' || field === 'actual') && value && o.orderPlacedDate){
     if(otDayDiff(o.orderPlacedDate, value) < 0){
@@ -8438,6 +8461,13 @@ function otdEditNoRender(key, field, value){
   if(!o) return;
   if(!o.milestones) o.milestones = otMilestones(o);
   if(!o.milestones[key]) o.milestones[key] = {};
+  const svc = otSvcParse(field);
+  if(svc){
+    const s = otFindSvc(o, key, svc.sid);
+    if(s){ s[svc.prop] = otSanitizeHtml(value); }
+    otdSaveDebounced();
+    return;
+  }
   o.milestones[key][field] = otSanitizeHtml(value);
   otdSaveDebounced();
 }
@@ -8495,19 +8525,68 @@ function otdRteHtml(key, field, html, ph, extraCls){
     '<div class="'+cls+'" contenteditable="true" data-ph="'+otEscHtml(ph||'')+'" data-key="'+key+'" data-field="'+field+'" onpaste="otdRtePaste(event)" ondrop="otdRteDrop(event)" oninput="otdEditNoRender(\''+key+'\',\''+field+'\',this.innerHTML)">'+otSanitizeHtml(html||'')+'</div>'+
   '</div>';
 }
+function otdSubStatusOpts(cur){
+  return '<option value="">— Select —</option>' + OT_SUB_STATUSES.map(s => '<option'+(cur===s?' selected':'')+'>'+s+'</option>').join('');
+}
 function otdSubItem(key, label, sf, cf, df, v){
   const cur = v[sf] || '';
-  const opts = '<option value="">— Select —</option>' + OT_SUB_STATUSES.map(s => '<option'+(cur===s?' selected':'')+'>'+s+'</option>').join('');
   const comment = v[cf] || '';
   const dval = (df && v[df]) ? v[df] : '';
-  const dateRow = df ? ('<div class="otd-sub-date"><label class="otd-sub-date-label">Completion date</label>'+
-      '<input type="date" class="otd-inp otd-sub-date-inp" value="'+otEscHtml(dval)+'" onchange="otdEdit(\''+key+'\',\''+df+'\',this.value)"></div>') : '';
   return '<div class="otd-sub-item">'+
-    '<div class="otd-sub-head"><span class="otd-sub-label">'+otEscHtml(label)+'</span>'+
-      '<select class="otd-inp otd-sub-status" onchange="otdEdit(\''+key+'\',\''+sf+'\',this.value)">'+opts+'</select></div>'+
-    dateRow+
-    otdRteHtml(key, cf, comment, 'Add remarks…')+
+    '<div class="otd-sub-cell otd-sub-namecell"><label class="otd-sub-flabel">Service</label>'+
+      '<div class="otd-sub-label">'+otEscHtml(label)+'</div></div>'+
+    '<div class="otd-sub-cell otd-sub-datecell"><label class="otd-sub-flabel">Completion date</label>'+
+      '<input type="date" class="otd-inp otd-sub-date-inp" value="'+otEscHtml(dval)+'" onchange="otdEdit(\''+key+'\',\''+df+'\',this.value)"></div>'+
+    '<div class="otd-sub-cell otd-sub-statuscell"><label class="otd-sub-flabel">Status</label>'+
+      '<select class="otd-inp otd-sub-status" onchange="otdEdit(\''+key+'\',\''+sf+'\',this.value)">'+otdSubStatusOpts(cur)+'</select></div>'+
+    '<div class="otd-sub-cell otd-sub-rtecell"><label class="otd-sub-flabel">Remarks</label>'+
+      otdRteHtml(key, cf, comment, 'Add remarks…')+'</div>'+
   '</div>';
+}
+function otdServiceItem(key, s){
+  const cf = 'svc:'+s.id+':comments';
+  return '<div class="otd-sub-item otd-svc-item">'+
+    '<div class="otd-sub-cell otd-sub-namecell"><label class="otd-sub-flabel">Service</label>'+
+      '<input type="text" class="otd-inp otd-svc-name" value="'+otEscHtml(s.name||'')+'" placeholder="Service name" onchange="otdEdit(\''+key+'\',\'svc:'+s.id+':name\',this.value)"></div>'+
+    '<div class="otd-sub-cell otd-sub-datecell"><label class="otd-sub-flabel">Completion date</label>'+
+      '<input type="date" class="otd-inp otd-sub-date-inp" value="'+otEscHtml(s.date||'')+'" onchange="otdEdit(\''+key+'\',\'svc:'+s.id+':date\',this.value)"></div>'+
+    '<div class="otd-sub-cell otd-sub-statuscell"><label class="otd-sub-flabel">Status</label>'+
+      '<select class="otd-inp otd-sub-status" onchange="otdEdit(\''+key+'\',\'svc:'+s.id+':status\',this.value)">'+otdSubStatusOpts(s.status||'')+'</select></div>'+
+    '<div class="otd-sub-cell otd-sub-rtecell"><label class="otd-sub-flabel">Remarks</label>'+
+      otdRteHtml(key, cf, s.comments||'', 'Add remarks…')+'</div>'+
+    '<button type="button" class="otd-svc-rm" title="Remove service" onclick="otdRemoveService(\''+key+'\',\''+s.id+'\')">&times;</button>'+
+  '</div>';
+}
+function otSvcParse(field){
+  if(typeof field === 'string' && field.indexOf('svc:') === 0){
+    const parts = field.split(':');
+    return {sid: parts[1], prop: parts.slice(2).join(':')};
+  }
+  return null;
+}
+function otFindSvc(o, key, sid){
+  const ms = o.milestones && o.milestones[key];
+  if(!ms || !Array.isArray(ms.services)) return null;
+  return ms.services.find(s => s.id === sid) || null;
+}
+function otdAddService(key){
+  const o = otdCurrent();
+  if(!o) return;
+  if(!o.milestones) o.milestones = otMilestones(o);
+  if(!o.milestones[key]) o.milestones[key] = {};
+  if(!Array.isArray(o.milestones[key].services)) o.milestones[key].services = [];
+  o.milestones[key].services.push({id:'svc_'+Math.random().toString(36).slice(2,9), name:'', status:'', comments:'', date:''});
+  otdRender();
+  otdSaveDebounced();
+}
+function otdRemoveService(key, sid){
+  const o = otdCurrent();
+  if(!o) return;
+  const ms = o.milestones && o.milestones[key];
+  if(!ms || !Array.isArray(ms.services)) return;
+  ms.services = ms.services.filter(s => s.id !== sid);
+  otdRender();
+  otdSaveDebounced();
 }
 
 let _otdSaveTimer = null;   // pending debounce timer
