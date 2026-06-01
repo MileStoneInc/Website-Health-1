@@ -1,0 +1,2 @@
+- [DX Project Tracker quirks](dx-project-tracker.md) — big single-file index.html; read-tool misreports its length (use sed/grep); orders API stores flexible JSON in `data` column.
+- [Orders API open writes are intentional](orders-open-writes.md) — frontend ships a hardcoded admin token; non-admin write access is by design, do not "fix" it.

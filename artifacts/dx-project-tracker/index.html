@@ -7326,31 +7326,60 @@ loadDB();
 .ot-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
 </style>
 
+<style>
+.ot-overall{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:22px;}
+.ot-overall-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.ot-overall-lbl{font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;font-weight:700;}
+.ot-overall-pct{font-size:1.1rem;font-weight:700;color:var(--text);}
+.ot-overall-bar{width:100%;height:12px;background:var(--surface2);border-radius:6px;overflow:hidden;}
+.ot-overall-fill{height:100%;background:linear-gradient(90deg,#0ea5e9,#10b981);border-radius:6px;transition:width .4s;}
+.ot-ms-tbl tbody td{vertical-align:top;}
+.ot-ms-cell{display:flex;flex-direction:column;gap:4px;min-width:150px;border-radius:8px;padding:8px 10px;border:1px solid transparent;}
+.ot-ms-late{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.28);}
+.ot-ms-ontime{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.24);}
+.ot-ms-line{display:flex;gap:6px;font-size:.76rem;color:var(--text2);}
+.ot-ms-k{color:var(--text3);min-width:54px;font-weight:600;}
+.ot-ms-status{display:inline-flex;align-self:flex-start;font-size:.66rem;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:2px;}
+.ot-ms-st-complete{background:rgba(16,185,129,.15);color:#10b981;}
+.ot-ms-st-progress{background:rgba(245,158,11,.16);color:#f59e0b;}
+.ot-ms-st-schedule{background:rgba(59,130,246,.16);color:#3b82f6;}
+.ot-ms-delay{font-size:.68rem;font-weight:700;color:#ef4444;}
+.ot-ms-ontimelbl{font-size:.68rem;font-weight:700;color:#10b981;}
+.ot-ms-empty{color:var(--text3);font-size:.82rem;}
+.ot-ms-section{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:12px;}
+.ot-ms-section h4{margin:0 0 10px;font-size:.84rem;color:var(--text);font-weight:700;}
+.ot-ms-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+@media(max-width:640px){.ot-ms-grid{grid-template-columns:1fr;}}
+</style>
 <div id="page7" class="page">
   <div class="ot-wrap">
     <div class="ot-head">
       <div>
         <div class="ot-title">📦 New Order</div>
-        <div class="ot-sub">Customer onboarding pipeline — track every project from contract signed to ongoing.</div>
+        <div class="ot-sub">Track project milestones, schedule variance, and overall delivery progress.</div>
       </div>
       <div class="ot-actions">
         <button class="ot-btn ot-btn-ghost" onclick="otRefresh()">↻ Refresh</button>
-        <button class="ot-btn" onclick="otOpenNewOrder()">+ New Order</button>
+        <button class="ot-btn" onclick="otOpenNewOrder()">+ Add Order</button>
       </div>
     </div>
     <div class="ot-stats" id="otStats"></div>
-    <div class="ot-tbl-wrap">
-      <table class="ot-tbl">
+    <div class="ot-overall">
+      <div class="ot-overall-top">
+        <span class="ot-overall-lbl">Overall Completion</span>
+        <span class="ot-overall-pct" id="otOverallPct">0%</span>
+      </div>
+      <div class="ot-overall-bar"><div class="ot-overall-fill" id="otOverallFill" style="width:0%"></div></div>
+    </div>
+    <div class="ot-tbl-wrap" style="overflow-x:auto;">
+      <table class="ot-tbl ot-ms-tbl">
         <thead><tr>
-          <th>Customer</th>
+          <th>Project</th>
           <th>Order Placed</th>
-          <th>Sales Order</th>
-          <th>Customer ID</th>
-          <th>Wrike ID</th>
-          <th>Current Phase</th>
-          <th>Overall Progress</th>
-          <th>Tasks</th>
-          <th>Health</th>
+          <th>MPC Tooling</th>
+          <th>Onboarding &amp; Purchased Services Setup</th>
+          <th>Website Development</th>
+          <th>Progress</th>
           <th style="text-align:right">Actions</th>
         </tr></thead>
         <tbody id="otTbody"></tbody>
@@ -7358,7 +7387,7 @@ loadDB();
       <div id="otEmpty" class="ot-empty" style="display:none;">
         <div class="ot-empty-icon">📭</div>
         <div style="font-weight:600;color:var(--text2);margin-bottom:4px;">No orders yet</div>
-        <div style="font-size:.82rem;">Click <b>+ New Order</b> to start tracking your first customer.</div>
+        <div style="font-size:.82rem;">Click <b>+ Add Order</b> to start tracking project milestones.</div>
       </div>
     </div>
   </div>
@@ -7419,34 +7448,10 @@ loadDB();
   <div class="ot-modal-card lg">
     <div class="ot-modal-title" id="otModalTitle">Create New Order</div>
     <div class="ot-modal-body">
-      <div class="ot-field"><label>Customer Name *</label><input id="otFldName" type="text" placeholder="e.g. Acme Hotels" /></div>
-      <div class="ot-field"><label>Industry</label><input id="otFldIndustry" type="text" placeholder="e.g. Hospitality" /></div>
-      <div class="ot-field"><label>Customer ID</label><input id="otFldCustomerId" type="text" placeholder="e.g. C-12345" /></div>
-      <div class="ot-field"><label>Order Placed Date *</label><input id="otFldOrderPlacedDate" type="date" /></div>
-      <div class="ot-field-row" style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;">
-        <div class="ot-field"><label>Sales Order #</label><input id="otFldSalesOrderId" type="text" placeholder="e.g. SO-9981" /></div>
-        <div class="ot-field"><label>Sales Order Link</label><input id="otFldSalesOrderUrl" type="url" placeholder="https://..." /></div>
-      </div>
-      <div class="ot-field-row" style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;">
-        <div class="ot-field"><label>Wrike ID</label><input id="otFldWrikeId" type="text" placeholder="e.g. WR-4421" /></div>
-        <div class="ot-field"><label>Wrike Link</label><input id="otFldWrikeUrl" type="url" placeholder="https://www.wrike.com/..." /></div>
-      </div>
-      <div class="ot-field"><label>Current Phase</label>
-        <select id="otFldPhase">
-          <option>Day 1</option>
-          <option>Week 1</option>
-          <option>Week 2 to 9</option>
-        </select>
-      </div>
-      <div class="ot-field" id="otFldFeaturesWrap">
-        <label>Purchased Features / Services</label>
-        <div id="otFldFeatures" class="ot-features-grid"></div>
-        <div class="ot-add-feat-row">
-          <input id="otNewFeatName" type="text" placeholder="Add custom service (e.g. Reputation Management)" onkeydown="if(event.key==='Enter'){event.preventDefault();otAddCustomFeature();}" />
-          <button class="ot-btn ot-btn-ghost" type="button" onclick="otAddCustomFeature()">+ Add</button>
-        </div>
-        <div style="font-size:.72rem;color:var(--text3);margin-top:6px;" id="otFeatHint">Selected services will appear as trackable tasks in the order detail page.</div>
-      </div>
+      <div class="ot-field"><label>Project / Customer Name *</label><input id="otFldName" type="text" placeholder="e.g. Acme Hotels" /></div>
+      <div class="ot-field"><label>Order Placed Date *</label><input id="otFldOrderPlacedDate" type="date" oninput="otSyncMinDates()" /></div>
+      <div id="otMsSections"></div>
+      <div style="font-size:.72rem;color:var(--text3);margin-top:10px;">Selecting an <b>Actual Completion Date</b> requires a status. Actual dates cannot be earlier than the Order Placed Date.</div>
     </div>
     <div class="ot-modal-actions">
       <button class="ot-btn ot-btn-ghost" onclick="closeModalId('otNewModal')">Cancel</button>
@@ -7593,23 +7598,88 @@ function otPhaseStatus(phase, completionISO){
   return {label:'Upcoming', cls:'st-upcoming', detail:'Starts in '+until+' day'+(until===1?'':'s')};
 }
 
+const OT_MS_DEFS = [
+  {key:'mpc',        label:'MPC Tooling'},
+  {key:'onboarding', label:'Onboarding & Purchased Services Setup'},
+  {key:'website',    label:'Website Development'}
+];
+const OT_MS_STATUSES = ['In Schedule','In Progress','Complete'];
+
+function otMilestones(o){
+  const m = (o && o.milestones) || {};
+  const out = {};
+  OT_MS_DEFS.forEach(d => {
+    const v = m[d.key] || {};
+    out[d.key] = {baseline: v.baseline||'', actual: v.actual||'', status: v.status||''};
+  });
+  return out;
+}
+function otDayDiff(aISO, bISO){
+  const a = new Date(aISO), b = new Date(bISO);
+  if(isNaN(a.getTime())||isNaN(b.getTime())) return null;
+  a.setHours(0,0,0,0); b.setHours(0,0,0,0);
+  return Math.round((b.getTime()-a.getTime())/86400000);
+}
+function otProjStats(o){
+  const ms = otMilestones(o);
+  let complete=0, inprog=0, delayed=0;
+  OT_MS_DEFS.forEach(d => {
+    const v = ms[d.key];
+    if(v.status==='Complete') complete++;
+    else if(v.status==='In Progress') inprog++;
+    if(v.actual && v.baseline){
+      const diff = otDayDiff(v.baseline, v.actual);
+      if(diff!=null && diff>0) delayed++;
+    }
+  });
+  const total = OT_MS_DEFS.length;
+  return {total, complete, inprog, delayed, pct: Math.round(complete/total*100)};
+}
+function otMsCellHtml(v){
+  if(!v || (!v.baseline && !v.actual && !v.status)){
+    return '<td><span class="ot-ms-empty">—</span></td>';
+  }
+  let cls='', tag='';
+  if(v.actual && v.baseline){
+    const diff = otDayDiff(v.baseline, v.actual);
+    if(diff!=null && diff>0){ cls='ot-ms-late'; tag='<span class="ot-ms-delay">'+diff+' day'+(diff===1?'':'s')+' late</span>'; }
+    else if(diff!=null){ cls='ot-ms-ontime'; tag='<span class="ot-ms-ontimelbl">On time</span>'; }
+  }
+  let st='';
+  if(v.status){
+    const stc = v.status==='Complete'?'ot-ms-st-complete': v.status==='In Progress'?'ot-ms-st-progress':'ot-ms-st-schedule';
+    st='<span class="ot-ms-status '+stc+'">'+v.status+'</span>';
+  }
+  return '<td><div class="ot-ms-cell '+cls+'">'+
+    '<div class="ot-ms-line"><span class="ot-ms-k">Baseline</span><span>'+(v.baseline?otFmtDate(v.baseline):'—')+'</span></div>'+
+    '<div class="ot-ms-line"><span class="ot-ms-k">Actual</span><span>'+(v.actual?otFmtDate(v.actual):'—')+'</span></div>'+
+    st + tag +
+  '</div></td>';
+}
+
 function otRender(){
   const tbody = document.getElementById('otTbody');
   const empty = document.getElementById('otEmpty');
   const stats = document.getElementById('otStats');
   if(!tbody) return;
 
-  // stats
-  const total = OT_ORDERS.length;
-  const ongoing = OT_ORDERS.filter(o => o.phase === 'Week 2 to 9').length;
-  const inFlight = OT_ORDERS.filter(o => OT_PHASES.indexOf(o.phase) >= 0).length;
-  const avgProg = total ? Math.round(OT_ORDERS.reduce((s,o)=> s+otCalcProgress(o).pct, 0)/total) : 0;
+  let tMs=0, tComplete=0, tInprog=0, tDelayed=0;
+  OT_ORDERS.forEach(o => {
+    const s = otProjStats(o);
+    tMs += s.total; tComplete += s.complete; tInprog += s.inprog; tDelayed += s.delayed;
+  });
+  const overallPct = tMs ? Math.round(tComplete/tMs*100) : 0;
   stats.innerHTML = [
-    {l:'Total Orders', v: total},
-    {l:'In Flight', v: inFlight},
-    {l:'In Week 2-9', v: ongoing},
-    {l:'Avg Progress', v: avgProg + '%'}
+    {l:'Total Milestones', v: tMs},
+    {l:'Completed', v: tComplete},
+    {l:'In Progress', v: tInprog},
+    {l:'Delayed', v: tDelayed},
+    {l:'Overall Completion', v: overallPct + '%'}
   ].map(s => '<div class="ot-stat"><div class="ot-stat-lbl">'+s.l+'</div><div class="ot-stat-val">'+s.v+'</div></div>').join('');
+  const ofill = document.getElementById('otOverallFill');
+  const opct = document.getElementById('otOverallPct');
+  if(ofill) ofill.style.width = overallPct+'%';
+  if(opct) opct.textContent = overallPct+'%';
 
   if(OT_ORDERS.length === 0){
     tbody.innerHTML = '';
@@ -7617,40 +7687,19 @@ function otRender(){
     return;
   }
   empty.style.display = 'none';
+  const _e = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');};
 
   tbody.innerHTML = OT_ORDERS.map(o => {
-    const p = otCalcProgress(o);
-    const h = otCalcHealth(o);
-    const hc = otHealthClass(h);
-    const phaseCls = otPhaseClass(o.phase);
-    const _e = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');};
-    const safeName = _e(o.customerName||'');
-    const safeInd = _e(o.industry||'');
-    const soId = _e(o.salesOrderId||'');
-    const soUrl = _e(o.salesOrderUrl||'');
-    const custId = _e(o.customerId||'');
-    const wrId = _e(o.wrikeId||'');
-    const wrUrl = _e(o.wrikeUrl||'');
-    const soCell = soId
-      ? (soUrl ? '<a class="ot-link" href="'+soUrl+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+soId+' ↗</a>' : soId)
-      : '<span class="ot-dash">—</span>';
-    const wrCell = wrId
-      ? (wrUrl ? '<a class="ot-link" href="'+wrUrl+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+wrId+' ↗</a>' : wrId)
-      : '<span class="ot-dash">—</span>';
-    const custCell = custId ? custId : '<span class="ot-dash">—</span>';
-    const placed = otOrderPlacedDate(o);
-    const placedCell = placed ? '<span class="ot-date">'+otFmtDate(placed)+'</span>' : '<span class="ot-dash">—</span>';
-    return '<tr onclick="otOpenDetail('+o._id+')">'+
-      '<td><div class="ot-cust">'+safeName+'</div><div class="ot-ind">'+(safeInd||'—')+'</div></td>'+
-      '<td>'+placedCell+'</td>'+
-      '<td>'+soCell+'</td>'+
-      '<td>'+custCell+'</td>'+
-      '<td>'+wrCell+'</td>'+
-      '<td><span class="ot-phase-pill ot-phase-'+phaseCls+'">'+(o.phase||'Day 1')+'</span></td>'+
-      '<td><div class="ot-prog-row"><div class="ot-prog-bar"><div class="ot-prog-fill" style="width:'+p.pct+'%"></div></div><div class="ot-prog-pct">'+p.pct+'%</div></div></td>'+
-      '<td><span class="ot-tasks-cnt">'+p.done+' / '+p.total+'</span></td>'+
-      '<td><span class="ot-health ot-health-'+hc+'"><span class="ot-health-dot"></span>'+h+'</span></td>'+
-      '<td onclick="event.stopPropagation()"><div class="ot-row-actions">'+
+    const ms = otMilestones(o);
+    const ps = otProjStats(o);
+    const placed = o.orderPlacedDate ? otFmtDate(o.orderPlacedDate) : '—';
+    const cells = OT_MS_DEFS.map(d => otMsCellHtml(ms[d.key])).join('');
+    return '<tr>'+
+      '<td><div class="ot-cust">'+_e(o.customerName||'')+'</div></td>'+
+      '<td><span class="ot-date">'+placed+'</span></td>'+
+      cells+
+      '<td><div class="ot-prog-row"><div class="ot-prog-bar"><div class="ot-prog-fill" style="width:'+ps.pct+'%"></div></div><div class="ot-prog-pct">'+ps.pct+'%</div></div><div style="font-size:.7rem;color:var(--text3);margin-top:3px;">'+ps.complete+' / '+ps.total+' complete</div></td>'+
+      '<td><div class="ot-row-actions">'+
         '<button class="ot-icon-btn" title="Edit" onclick="otEditOrder('+o._id+')">✎</button>'+
         '<button class="ot-icon-btn danger" title="Delete" onclick="otDeleteOrder('+o._id+')">✕</button>'+
       '</div></td>'+
@@ -7690,21 +7739,54 @@ function otRemoveCustomFeature(i){
   otRenderModalFeatures();
 }
 
+function otRenderMsSections(values){
+  values = values || {};
+  const _e = function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');};
+  const wrap = document.getElementById('otMsSections');
+  if(!wrap) return;
+  wrap.innerHTML = OT_MS_DEFS.map(d => {
+    const v = values[d.key] || {};
+    const opts = ['<option value="">— Select status —</option>'].concat(
+      OT_MS_STATUSES.map(s => '<option'+(v.status===s?' selected':'')+'>'+s+'</option>')
+    ).join('');
+    return '<div class="ot-ms-section">'+
+      '<h4>'+_e(d.label)+'</h4>'+
+      '<div class="ot-ms-grid">'+
+        '<div class="ot-field"><label>Baseline Completion</label><input type="date" id="otMs_'+d.key+'_baseline" value="'+_e(v.baseline||'')+'"></div>'+
+        '<div class="ot-field"><label>Actual Completion</label><input type="date" id="otMs_'+d.key+'_actual" value="'+_e(v.actual||'')+'"></div>'+
+        '<div class="ot-field"><label>Status</label><select id="otMs_'+d.key+'_status">'+opts+'</select></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  otSyncMinDates();
+}
+function otSyncMinDates(){
+  const placed = document.getElementById('otFldOrderPlacedDate').value;
+  OT_MS_DEFS.forEach(d => {
+    const a = document.getElementById('otMs_'+d.key+'_actual');
+    const b = document.getElementById('otMs_'+d.key+'_baseline');
+    if(a) a.min = placed || '';
+    if(b) b.min = placed || '';
+  });
+}
+function otReadMsForm(){
+  const ms = {};
+  OT_MS_DEFS.forEach(d => {
+    ms[d.key] = {
+      baseline: document.getElementById('otMs_'+d.key+'_baseline').value || '',
+      actual:   document.getElementById('otMs_'+d.key+'_actual').value || '',
+      status:   document.getElementById('otMs_'+d.key+'_status').value || ''
+    };
+  });
+  return ms;
+}
+
 function otOpenNewOrder(){
   OT_EDITING_ID = null;
   document.getElementById('otModalTitle').textContent = 'Create New Order';
   document.getElementById('otFldName').value = '';
-  document.getElementById('otFldIndustry').value = '';
-  document.getElementById('otFldCustomerId').value = '';
-  document.getElementById('otFldSalesOrderId').value = '';
-  document.getElementById('otFldSalesOrderUrl').value = '';
-  document.getElementById('otFldWrikeId').value = '';
-  document.getElementById('otFldWrikeUrl').value = '';
   document.getElementById('otFldOrderPlacedDate').value = otTodayISO();
-  document.getElementById('otFldPhase').value = 'Day 1';
-  document.getElementById('otFldFeaturesWrap').style.display = '';
-  OT_MODAL_FEATURES = OT_DEFAULT_TASKS.map(t => Object.assign({}, t, {selected: true, custom: false}));
-  otRenderModalFeatures();
+  otRenderMsSections({});
   openModalId('otNewModal');
   setTimeout(()=>document.getElementById('otFldName').focus(), 50);
 }
@@ -7713,89 +7795,42 @@ function otEditOrder(id){
   OT_EDITING_ID = id;
   document.getElementById('otModalTitle').textContent = 'Edit Order';
   document.getElementById('otFldName').value = o.customerName||'';
-  document.getElementById('otFldIndustry').value = o.industry||'';
-  document.getElementById('otFldCustomerId').value = o.customerId||'';
-  document.getElementById('otFldSalesOrderId').value = o.salesOrderId||'';
-  document.getElementById('otFldSalesOrderUrl').value = o.salesOrderUrl||'';
-  document.getElementById('otFldWrikeId').value = o.wrikeId||'';
-  document.getElementById('otFldWrikeUrl').value = o.wrikeUrl||'';
-  const placedISO = otOrderPlacedDate(o);
-  document.getElementById('otFldOrderPlacedDate').value = placedISO ? otToISODateStr(placedISO) : otTodayISO();
-  const phaseSel = document.getElementById('otFldPhase');
-  phaseSel.value = (OT_PHASES.indexOf(o.phase)>=0 ? o.phase : 'Day 1');
-  document.getElementById('otFldFeaturesWrap').style.display = '';
-  // Build features list: defaults (checked if order has them) + any custom services already on order
-  const existingTasks = o.tasks || [];
-  const existingNames = existingTasks.map(t => (t.name||'').toLowerCase());
-  const list = OT_DEFAULT_TASKS.map(d => {
-    const has = existingNames.indexOf(d.name.toLowerCase()) >= 0;
-    return Object.assign({}, d, {selected: has, custom: false});
-  });
-  existingTasks.forEach(t => {
-    const isDefault = OT_DEFAULT_TASKS.some(d => d.name.toLowerCase() === (t.name||'').toLowerCase());
-    if(!isDefault){
-      list.push({name: t.name, area: t.area || 'Custom', status: t.status || 'Upcoming', selected: true, custom: true});
-    }
-  });
-  OT_MODAL_FEATURES = list;
-  otRenderModalFeatures();
+  document.getElementById('otFldOrderPlacedDate').value = o.orderPlacedDate || otTodayISO();
+  otRenderMsSections(otMilestones(o));
   openModalId('otNewModal');
 }
 async function otSaveOrder(){
   const name = document.getElementById('otFldName').value.trim();
-  const industry = document.getElementById('otFldIndustry').value.trim();
-  const phase = document.getElementById('otFldPhase').value;
-  const customerId = document.getElementById('otFldCustomerId').value.trim();
-  const salesOrderId = document.getElementById('otFldSalesOrderId').value.trim();
-  const salesOrderUrl = document.getElementById('otFldSalesOrderUrl').value.trim();
-  const wrikeId = document.getElementById('otFldWrikeId').value.trim();
-  const wrikeUrl = document.getElementById('otFldWrikeUrl').value.trim();
   const orderPlacedDate = document.getElementById('otFldOrderPlacedDate').value;
-  if(!name){ alert('Customer name is required'); return; }
+  if(!name){ alert('Project / Customer name is required'); return; }
   if(!orderPlacedDate){ alert('Order Placed Date is required'); return; }
+  const ms = otReadMsForm();
+  // Validation: actual requires status, and actual cannot precede order placed date.
+  for(const d of OT_MS_DEFS){
+    const v = ms[d.key];
+    if(v.actual){
+      if(otDayDiff(orderPlacedDate, v.actual) < 0){
+        alert(d.label + ': Actual Completion Date cannot be before the Order Placed Date.');
+        return;
+      }
+      if(!v.status){
+        alert(d.label + ': Please select a status for the entered Actual Completion Date.');
+        return;
+      }
+    }
+  }
   const btn = document.getElementById('otSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
   try {
+    const existing = OT_EDITING_ID ? OT_ORDERS.find(x => x._id === OT_EDITING_ID) : null;
+    const dataPayload = Object.assign({}, existing || {});
+    delete dataPayload._id; delete dataPayload.customerName; delete dataPayload.industry;
+    delete dataPayload.phase; delete dataPayload.createdAt; delete dataPayload.updatedAt;
+    dataPayload.orderPlacedDate = orderPlacedDate;
+    dataPayload.milestones = ms;
     if(OT_EDITING_ID){
-      const existing = OT_ORDERS.find(x => x._id === OT_EDITING_ID);
-      const prevTasks = (existing && existing.tasks) || [];
-      const selected = OT_MODAL_FEATURES.filter(f => f.selected);
-      // Merge: keep status/dueDate from existing tasks for services that remain; add new ones as Upcoming.
-      const mergedTasks = selected.map(f => {
-        const prev = prevTasks.find(t => (t.name||'').toLowerCase() === f.name.toLowerCase());
-        if(prev) return prev;
-        return {name: f.name, area: f.area || 'General', status: 'Upcoming', dueDate: ''};
-      });
-      // Keep any one-off non-service tasks the user added in the detail page that aren't in the picker
-      // (These are tasks not matching any feature in the modal list at all.)
-      const modalNames = OT_MODAL_FEATURES.map(f => f.name.toLowerCase());
-      prevTasks.forEach(t => {
-        if(modalNames.indexOf((t.name||'').toLowerCase()) < 0){
-          mergedTasks.push(t);
-        }
-      });
-      // Build complete data payload to preserve any other fields on data jsonb
-      const dataPayload = Object.assign({}, existing || {});
-      delete dataPayload._id; delete dataPayload.customerName; delete dataPayload.industry;
-      delete dataPayload.phase; delete dataPayload.createdAt; delete dataPayload.updatedAt;
-      dataPayload.tasks = mergedTasks;
-      dataPayload.customerId = customerId;
-      dataPayload.salesOrderId = salesOrderId;
-      dataPayload.salesOrderUrl = salesOrderUrl;
-      dataPayload.wrikeId = wrikeId;
-      dataPayload.wrikeUrl = wrikeUrl;
-      dataPayload.orderPlacedDate = orderPlacedDate;
-      await otFetch('/orders/'+OT_EDITING_ID, {method:'PUT', body: JSON.stringify({customerName:name, industry, phase, data: dataPayload})});
+      await otFetch('/orders/'+OT_EDITING_ID, {method:'PUT', body: JSON.stringify({customerName:name, data: dataPayload})});
     } else {
-      const selected = OT_MODAL_FEATURES.filter(f => f.selected);
-      if(selected.length === 0){
-        if(!confirm('No features selected. Create order anyway?')){
-          btn.disabled = false; btn.textContent = 'Save Order';
-          return;
-        }
-      }
-      const tasks = selected.map(f => ({name: f.name, area: f.area || 'General', status: 'Upcoming', dueDate: ''}));
-      const data = {tasks, customerId, salesOrderId, salesOrderUrl, wrikeId, wrikeUrl, orderPlacedDate};
-      await otFetch('/orders', {method:'POST', body: JSON.stringify({customerName:name, industry, phase, data})});
+      await otFetch('/orders', {method:'POST', body: JSON.stringify({customerName:name, data: dataPayload})});
     }
     closeModalId('otNewModal');
     await otLoad();
