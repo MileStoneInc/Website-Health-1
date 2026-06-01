@@ -8058,6 +8058,9 @@ function otMsCellHtml(v){
     const diff = otDayDiff(v.baseline, v.actual);
     if(diff!=null && diff>0){ cls='ot-ms-late'; tag='<span class="ot-ms-delay">'+diff+' day'+(diff===1?'':'s')+' late</span>'; }
     else if(diff!=null){ cls='ot-ms-ontime'; tag='<span class="ot-ms-ontimelbl">On time</span>'; }
+  } else if(v.status==='In Progress' && v.baseline){
+    const diff = otDayDiff(v.baseline, new Date());
+    if(diff!=null && diff>0){ cls='ot-ms-late'; tag='<span class="ot-ms-delay">⚠ '+diff+' Day'+(diff===1?'':'s')+' Delayed</span>'; }
   }
   let st='';
   if(v.status){
