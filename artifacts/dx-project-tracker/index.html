@@ -2468,6 +2468,7 @@ function renderUpcoming() {
   var range = getUpcomingWeeks();
   var today = new Date(); today.setHours(0,0,0,0);
   var upcoming = allRows.filter(function(r) {
+    if (isHiddenFromOrderLive(r)) return false;
     var ws = parseWeekStart(r.siteLiveWeek);
     if (ws < range.start || ws > range.end) return false;
     var ld = parseDateVal(r.siteLiveDate);
@@ -2519,7 +2520,7 @@ function parseWeekStart(w) {
 }
 
 function renderSidebar() {
-  const rows  = (DB[activeMonth] || []).filter(passesLaunchedFilter);
+  const rows  = (DB[activeMonth] || []).filter(function(r){ return !isHiddenFromOrderLive(r) && passesLaunchedFilter(r); });
   const weeks = [...new Set(rows.map(r => r.siteLiveWeek))];
   weeks.sort(function(a,b){ return parseWeekStart(b) - parseWeekStart(a); });
   const list  = document.getElementById('weekList');
@@ -2592,6 +2593,20 @@ function isUpcomingRow(r) {
   return ld && ld >= today;
 }
 
+// Sites that must NOT appear on the Order Live screen. Health-origin sites
+// (added from the Website Health page) and a manual domain hide-list are
+// excluded here only; they remain available to the Website Health screen.
+var OL_HIDE_DOMAINS = {
+  'atriumhospitality.com': true, 'www.atriumhospitality.com': true,
+  'soleibeachclub.com': true, 'www.soleibeachclub.com': true
+};
+function isHiddenFromOrderLive(r) {
+  if (!r) return false;
+  if (r.source === 'health') return true;
+  var dom = (r.liveDomain || r.url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase();
+  return !!OL_HIDE_DOMAINS[dom];
+}
+
 function getFiltered() {
   var combined = (DB[activeMonth] || []).slice();
   var prior = getPriorMonthKey(activeMonth);
@@ -2604,6 +2619,7 @@ function getFiltered() {
   _viewRows = combined;
   var hideUpcomingInMain = !launchedFilter && isCurrentMonth(activeMonth) && activeWeek === 'all';
   let rows = combined.filter(function(r) {
+    if (isHiddenFromOrderLive(r)) return false;
     if (!passesLaunchedFilter(r)) return false;
     if (hideUpcomingInMain && isUpcomingRow(r)) return false;
     return true;
@@ -6726,6 +6742,7 @@ function addWebsiteFromIframe(site, callback) {
   var week = (mon.getMonth()+1) + '/' + mon.getDate() + '/' + mon.getFullYear() + ' to ' + (fri.getMonth()+1) + '/' + fri.getDate() + '/' + fri.getFullYear();
 
   var record = {
+    source: 'health',
     siteLiveWeek: week,
     siteLiveDate: formatted,
     mainCustId: site.mainCustId || '',
