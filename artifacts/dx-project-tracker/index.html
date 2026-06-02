@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Full Order Live</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
 /* ═══════════════════════════════════════════
    DESIGN SYSTEM
 ═══════════════════════════════════════════ */
 :root {
-  --bg:        #f0fdf9;
+  --bg:        #f8fafc;
   --surface:   #ffffff;
-  --surface2:  #f0f9ff;
-  --border:    #e0f2fe;
-  --accent:    #0284c7;
-  --accent2:   #075985;
+  --surface2:  #f1f5f9;
+  --border:    #e2e8f0;
+  --accent:    #2563eb;
+  --accent2:   #4f46e5;
   --gold:      #f59e0b;
   --success:   #10b981;
   --danger:    #ef4444;
@@ -26,13 +26,13 @@
   --text2:     #334155;
   --text3:     #64748b;
   --radius:    10px;
-  --shadow:    0 4px 24px rgba(2,132,199,.10);
+  --shadow:    0 4px 24px rgba(15,23,42,.08);
   --transition:all .2s ease;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{font-size:15px;scroll-behavior:smooth}
 body{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   background:var(--bg);
   color:var(--text);
   min-height:100vh;
@@ -49,7 +49,7 @@ body{
   padding:0 28px;height:58px;gap:8px;
 }
 .g-nav .brand{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-weight:800;font-size:1.05rem;
   color:var(--text);letter-spacing:-.5px;
   margin-right:auto;
@@ -58,7 +58,7 @@ body{
 .g-nav .brand svg{color:var(--accent)}
 .nav-btn{
   background:transparent;border:none;
-  color:var(--text2);font-family:'Open Sans',sans-serif;
+  color:var(--text2);font-family:'Inter',sans-serif;
   font-size:.82rem;font-weight:500;
   padding:6px 14px;border-radius:6px;
   cursor:pointer;transition:var(--transition);
@@ -77,10 +77,10 @@ body{
 .page-header{
   padding:36px 32px 24px;
   border-bottom:1px solid var(--border);
-  background:linear-gradient(135deg,#f0f9ff 0%,#e6fffa 100%);
+  background:linear-gradient(135deg,#f1f5f9 0%,#e6fffa 100%);
 }
 .page-header h1{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-weight:800;font-size:1.7rem;
   color:var(--text);letter-spacing:-1px;
 }
@@ -93,7 +93,7 @@ body{
   padding:12px 32px;
   border-bottom:1px solid var(--border);
 }
-.breadcrumb a{color:#0284c7;cursor:pointer;text-decoration:none}
+.breadcrumb a{color:#2563eb;cursor:pointer;text-decoration:none}
 .breadcrumb a:hover{text-decoration:underline}
 .breadcrumb span{color:var(--text3)}
 
@@ -105,7 +105,7 @@ body{
   text-align:center;
 }
 #page1 .hero h2{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-weight:800;font-size:2.2rem;
   letter-spacing:-1.5px;
   background:linear-gradient(135deg,#0f172a 0%,var(--accent) 100%);
@@ -134,12 +134,12 @@ body{
 }
 .dashboard-card::before{
   content:'';position:absolute;inset:0;
-  background:radial-gradient(ellipse at top left,rgba(2,132,199,.08) 0%,transparent 60%);
+  background:radial-gradient(ellipse at top left,rgba(37,99,235,.08) 0%,transparent 60%);
   opacity:0;transition:opacity .3s ease;
 }
 .dashboard-card:hover{
   transform:translateY(-4px);
-  box-shadow:0 16px 48px rgba(2,132,199,.18);
+  box-shadow:0 16px 48px rgba(37,99,235,.18);
   border-color:var(--accent);
 }
 .dashboard-card:hover::before{opacity:1}
@@ -148,11 +148,11 @@ body{
 .card-icon{
   width:52px;height:52px;border-radius:12px;
   display:grid;place-items:center;
-  background:linear-gradient(135deg,#0284c7,#075985);
+  background:linear-gradient(135deg,#2563eb,#1e40af);
   margin-bottom:20px;font-size:1.5rem;
 }
 .dashboard-card h3{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-weight:700;font-size:1.2rem;
   color:var(--text);margin-bottom:8px;
 }
@@ -209,7 +209,7 @@ body{
   background:transparent;
   border:1px solid var(--border);
   color:var(--text2);
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-size:.8rem;font-weight:500;
   padding:5px 14px;border-radius:20px;
   cursor:pointer;transition:var(--transition);
@@ -239,7 +239,7 @@ body{
 .week-btn{
   display:block;width:100%;text-align:left;
   background:transparent;border:none;
-  color:var(--text2);font-family:'Open Sans',sans-serif;
+  color:var(--text2);font-family:'Inter',sans-serif;
   font-size:.8rem;padding:10px 16px;
   border-left:3px solid transparent;
   cursor:pointer;transition:var(--transition);
@@ -247,7 +247,7 @@ body{
 }
 .week-btn:hover{background:var(--surface2);color:var(--text)}
 .week-btn.active{
-  background:rgba(2,132,199,.10);
+  background:rgba(37,99,235,.10);
   border-left-color:var(--accent);
   color:var(--accent);font-weight:500;
 }
@@ -266,23 +266,23 @@ body{
   border-radius:14px;
   margin:0 0 20px;
   overflow:hidden;
-  box-shadow:0 2px 12px rgba(2,132,199,.06);
+  box-shadow:0 2px 12px rgba(37,99,235,.06);
 }
 .upcoming-header{
   padding:16px 20px 12px;
   border-bottom:1px solid var(--border);
-  background:linear-gradient(135deg,rgba(2,132,199,.06),rgba(56,189,248,.04));
+  background:linear-gradient(135deg,rgba(37,99,235,.06),rgba(56,189,248,.04));
 }
 .upcoming-title-row{
   display:flex;align-items:center;gap:10px;
 }
 .upcoming-icon{font-size:1.2rem;}
 .upcoming-title{
-  font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;color:var(--text1);margin:0;
+  font-family:'Inter',sans-serif;font-size:1rem;font-weight:700;color:var(--text1);margin:0;
 }
 .upcoming-count{
   font-size:.72rem;font-weight:600;
-  background:rgba(2,132,199,.12);color:#0284c7;
+  background:rgba(37,99,235,.12);color:#2563eb;
   padding:3px 10px;border-radius:20px;
 }
 .upcoming-sub{
@@ -292,24 +292,24 @@ body{
 .upcoming-section table{font-size:.78rem;}
 .upcoming-section th{font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;background:#f8fafc;color:var(--text2);white-space:nowrap;}
 .table-section-label{
-  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:700;color:var(--text1);white-space:nowrap;
+  font-family:'Inter',sans-serif;font-size:.82rem;font-weight:700;color:var(--text1);white-space:nowrap;
 }
 
 /* PAGE 6 – Pre-Production */
 #page6{padding:0;overflow-y:auto;background:var(--bg);}
 .pp-header{
-  background:linear-gradient(135deg,#0c4a6e,#0369a1);
+  background:linear-gradient(135deg,#1e3a8a,#1d4ed8);
   padding:20px 28px 16px;color:#fff;
 }
 .pp-header-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
-.pp-domain{font-family:'DM Sans',sans-serif;font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+.pp-domain{font-family:'Inter',sans-serif;font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px;}
 .pp-domain a{color:#fff;text-decoration:none;}
 .pp-domain a:hover{text-decoration:underline;}
 .pp-domain .ext-icon{font-size:.8rem;opacity:.7;}
 .pp-back-btn{
   background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;
   border-radius:8px;padding:6px 14px;font-size:.78rem;font-weight:600;cursor:pointer;
-  font-family:'DM Sans',sans-serif;
+  font-family:'Inter',sans-serif;
 }
 .pp-back-btn:hover{background:rgba(255,255,255,.25);}
 .pp-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:.75rem;opacity:.85;}
@@ -322,22 +322,22 @@ body{
   padding:20px;text-align:center;position:relative;
   box-shadow:0 1px 6px rgba(0,0,0,.04);
 }
-.pp-card-value{font-family:'DM Sans',sans-serif;font-size:2rem;font-weight:800;margin:0 0 2px;}
+.pp-card-value{font-family:'Inter',sans-serif;font-size:2rem;font-weight:800;margin:0 0 2px;}
 .pp-card-label{font-size:.78rem;font-weight:600;color:var(--text1);margin:0 0 4px;}
 .pp-card-target{font-size:.68rem;color:var(--text3);margin:0 0 2px;}
 .pp-card-measured{font-size:.62rem;color:var(--text3);font-style:italic;margin:0 0 10px;}
 .pp-card-links{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
 .pp-report-link{
-  font-size:.72rem;font-weight:600;color:#0284c7;cursor:pointer;
+  font-size:.72rem;font-weight:600;color:#2563eb;cursor:pointer;
   display:inline-flex;align-items:center;gap:5px;text-decoration:none;
 }
-.pp-report-link:hover{text-decoration:underline;color:#0369a1;}
+.pp-report-link:hover{text-decoration:underline;color:#1d4ed8;}
 .pp-report-link .ricon{font-size:.8rem;}
 .pp-seo-section{
   background:var(--surface);border:1px solid var(--border);border-radius:12px;
   padding:24px;box-shadow:0 1px 6px rgba(0,0,0,.04);
 }
-.pp-seo-title{font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;color:var(--text1);margin:0 0 18px;}
+.pp-seo-title{font-family:'Inter',sans-serif;font-size:.95rem;font-weight:700;color:var(--text1);margin:0 0 18px;}
 .pp-seo-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);}
 .pp-seo-row:last-child{border-bottom:none;}
 .pp-seo-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
@@ -351,7 +351,7 @@ body{
 }
 .pp-overall-ring{transform:rotate(-90deg);}
 .pp-overall-value{
-  position:absolute;font-family:'DM Sans',sans-serif;font-size:1.4rem;font-weight:800;
+  position:absolute;font-family:'Inter',sans-serif;font-size:1.4rem;font-weight:800;
 }
 .pp-overall-label{font-size:.65rem;color:var(--text3);margin-top:2px;}
 @media(max-width:900px){.pp-cards{grid-template-columns:repeat(2,1fr);}}
@@ -368,7 +368,7 @@ body{
   flex:1;max-width:320px;
   background:var(--surface2);border:1px solid var(--border);
   border-radius:8px;padding:7px 14px;
-  color:var(--text);font-family:'Open Sans',sans-serif;font-size:.83rem;
+  color:var(--text);font-family:'Inter',sans-serif;font-size:.83rem;
   outline:none;transition:var(--transition);
 }
 .search-box:focus{border-color:var(--accent)}
@@ -399,9 +399,9 @@ td{
   border-bottom:1px solid var(--border);
   color:var(--text2);vertical-align:middle;
 }
-tr:hover td{background:rgba(2,132,199,.04)}
+tr:hover td{background:rgba(37,99,235,.04)}
 .td-link a{
-  color:#075985;text-decoration:none;
+  color:#1e40af;text-decoration:none;
   font-size:.75rem;
   max-width:160px;display:inline-block;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -411,17 +411,17 @@ tr:hover td{background:rgba(2,132,199,.04)}
 
 /* action buttons */
 .btn-sm{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-size:.72rem;font-weight:600;
   padding:5px 12px;border-radius:6px;
   border:none;cursor:pointer;
   transition:var(--transition);letter-spacing:.3px;
   white-space:nowrap;
 }
-.btn-view{background:rgba(2,132,199,.12);color:#0284c7}
-.btn-view:hover{background:rgba(2,132,199,.22)}
-.btn-qa{background:linear-gradient(135deg,rgba(2,132,199,.15),rgba(8,145,178,.12));color:#0284c7;border:1px solid rgba(2,132,199,.25);font-weight:600}
-.btn-qa:hover{background:linear-gradient(135deg,rgba(2,132,199,.25),rgba(8,145,178,.20));border-color:rgba(2,132,199,.55);color:#0369a1}
+.btn-view{background:rgba(37,99,235,.12);color:#2563eb}
+.btn-view:hover{background:rgba(37,99,235,.22)}
+.btn-qa{background:linear-gradient(135deg,rgba(37,99,235,.15),rgba(8,145,178,.12));color:#2563eb;border:1px solid rgba(37,99,235,.25);font-weight:600}
+.btn-qa:hover{background:linear-gradient(135deg,rgba(37,99,235,.25),rgba(8,145,178,.20));border-color:rgba(37,99,235,.55);color:#1d4ed8}
 
 /* qa status badges */
 .qa-badge{
@@ -467,7 +467,7 @@ tr:hover td{background:rgba(2,132,199,.04)}
   max-height:85vh;overflow-y:auto;
   transform:translateY(20px) scale(.97);
   transition:transform .25s ease;
-  box-shadow:0 24px 80px rgba(2,132,199,.15), 0 4px 24px rgba(0,0,0,.10);
+  box-shadow:0 24px 80px rgba(37,99,235,.15), 0 4px 24px rgba(0,0,0,.10);
 }
 .modal-overlay.open .modal{transform:none}
 .modal-header{
@@ -478,7 +478,7 @@ tr:hover td{background:rgba(2,132,199,.04)}
   background:var(--surface);z-index:2;
 }
 .modal-header h3{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-weight:700;font-size:1rem;
   color:var(--text);
 }
@@ -538,15 +538,15 @@ tr:hover td{background:rgba(2,132,199,.04)}
   position:sticky;bottom:0;
 }
 .btn-primary{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   background:var(--accent);color:#fff;
   border:none;border-radius:8px;
   padding:8px 20px;font-size:.83rem;font-weight:600;
   cursor:pointer;transition:var(--transition);
 }
-.btn-primary:hover{background:#0369a1}
+.btn-primary:hover{background:#1d4ed8}
 .btn-secondary{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   background:var(--surface2);color:var(--text2);
   border:1px solid var(--border);border-radius:8px;
   padding:8px 16px;font-size:.83rem;
@@ -554,8 +554,8 @@ tr:hover td{background:rgba(2,132,199,.04)}
 }
 .btn-secondary:hover{color:var(--text);border-color:var(--text3)}
 .btn-report{
-  font-family:'Open Sans',sans-serif;
-  background:linear-gradient(135deg,#0284c7,#075985);
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(135deg,#2563eb,#1e40af);
   color:#fff;border:none;border-radius:8px;
   padding:8px 20px;font-size:.83rem;font-weight:600;
   cursor:pointer;transition:var(--transition);
@@ -576,7 +576,7 @@ tr:hover td{background:rgba(2,132,199,.04)}
 .ring-text{
   position:absolute;inset:0;display:flex;
   align-items:center;justify-content:center;
-  font-family:'Open Sans',sans-serif;font-weight:700;
+  font-family:'Inter',sans-serif;font-weight:700;
   font-size:.95rem;color:var(--text);
 }
 .ring-label{font-size:.72rem;color:var(--text3)}
@@ -600,7 +600,7 @@ tr:hover td{background:rgba(2,132,199,.04)}
 .report-score-big svg{transform:rotate(-90deg)}
 .report-info{flex:1}
 .report-info h2{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-weight:700;font-size:1.3rem;
   color:var(--text);margin-bottom:4px;
 }
@@ -620,7 +620,7 @@ tr:hover td{background:rgba(2,132,199,.04)}
 .report-section-title{
   padding:14px 20px;
   border-bottom:1px solid var(--border);
-  font-family:'Open Sans',sans-serif;font-weight:700;
+  font-family:'Inter',sans-serif;font-weight:700;
   font-size:.88rem;color:var(--text);
   display:flex;align-items:center;gap:8px;
 }
@@ -640,31 +640,31 @@ tr:hover td{background:rgba(2,132,199,.04)}
   display:flex;gap:12px;flex-wrap:wrap;
 }
 .report-link-btn{
-  font-family:'Open Sans',sans-serif;
-  background:rgba(2,132,199,.10);color:#0284c7;
-  border:1px solid rgba(2,132,199,.25);
+  font-family:'Inter',sans-serif;
+  background:rgba(37,99,235,.10);color:#2563eb;
+  border:1px solid rgba(37,99,235,.25);
   border-radius:8px;padding:8px 16px;
   font-size:.8rem;font-weight:500;
   cursor:pointer;text-decoration:none;
   display:inline-flex;align-items:center;gap:6px;
   transition:var(--transition);
 }
-.report-link-btn:hover{background:rgba(2,132,199,.20)}
+.report-link-btn:hover{background:rgba(37,99,235,.20)}
 .report-link-btn.disabled{opacity:.35;pointer-events:none}
 
 .btn-add-site{
-  background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;border:none;border-radius:10px;
-  padding:10px 20px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;
+  background:linear-gradient(135deg,#2563eb,#0e7490);color:#fff;border:none;border-radius:10px;
+  padding:10px 20px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;
   box-shadow:0 2px 8px rgba(8,145,178,.25);transition:all .2s;
 }
 .btn-add-site:hover{background:linear-gradient(135deg,#0e7490,#155e75);box-shadow:0 4px 16px rgba(8,145,178,.35);transform:translateY(-1px)}
 .btn-launched-toggle{
-  background:#fff;color:#0e4d6e;border:1px solid #cbd5e1;border-radius:8px;
-  padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;
+  background:#fff;color:#1e40af;border:1px solid #cbd5e1;border-radius:8px;
+  padding:7px 14px;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;
   display:inline-flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap;
 }
-.btn-launched-toggle:hover{background:#f0f9ff;border-color:#0e4d6e}
-.btn-launched-toggle.active{background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;border-color:#0e4d6e}
+.btn-launched-toggle:hover{background:#f1f5f9;border-color:#1e40af}
+.btn-launched-toggle.active{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;border-color:#1e40af}
 .btn-launched-toggle.active:hover{filter:brightness(1.08)}
 
 .add-site-overlay{
@@ -678,7 +678,7 @@ tr:hover td{background:rgba(2,132,199,.04)}
 }
 .add-site-modal-header{
   display:flex;align-items:center;justify-content:space-between;padding:18px 24px;
-  border-bottom:1px solid var(--border);background:linear-gradient(135deg,#0c4a6e,#155e75);
+  border-bottom:1px solid var(--border);background:linear-gradient(135deg,#1e3a8a,#155e75);
   border-radius:16px 16px 0 0;color:#fff;
 }
 .add-site-modal-header h2{font-size:1.05rem;font-weight:700;margin:0}
@@ -690,7 +690,7 @@ tr:hover td{background:rgba(2,132,199,.04)}
 .form-group label{font-size:.75rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
 .form-group input,.form-group select{
   padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:.85rem;
-  font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);transition:border .2s;
+  font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);transition:border .2s;
 }
 .form-group input:focus,.form-group select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(8,145,178,.12)}
 .form-section-title{grid-column:1/-1;font-size:.8rem;font-weight:700;color:var(--accent);padding-top:8px;border-top:1px solid var(--border);margin-top:4px}
@@ -699,12 +699,12 @@ tr:hover td{background:rgba(2,132,199,.04)}
 }
 .btn-cancel{
   padding:9px 20px;border:1px solid var(--border);border-radius:8px;background:var(--surface);
-  color:var(--text2);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;
+  color:var(--text2);font-family:'Inter',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;
 }
 .btn-cancel:hover{background:var(--bg)}
 .btn-submit-site{
-  padding:9px 24px;border:none;border-radius:8px;background:linear-gradient(135deg,#0891b2,#0e7490);
-  color:#fff;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;
+  padding:9px 24px;border:none;border-radius:8px;background:linear-gradient(135deg,#2563eb,#0e7490);
+  color:#fff;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;
   box-shadow:0 2px 8px rgba(8,145,178,.25);
 }
 .btn-submit-site:hover{background:linear-gradient(135deg,#0e7490,#155e75)}
@@ -724,23 +724,23 @@ body.is-admin button.admin-only{display:inline-flex!important}
 body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .wh-hide-btn:hover{background:rgba(239,68,68,.22);}
 .wh-hidden-footer{margin:8px 12px 4px;padding:6px 10px;font-size:.72rem;color:#64748b;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;cursor:pointer;font-weight:600;}
-.wh-hidden-footer:hover{background:#e2e8f0;color:#0e4d6e;}
-.btn-edit{background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.2);border-radius:6px;padding:4px 10px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.wh-hidden-footer:hover{background:#e2e8f0;color:#1e40af;}
+.btn-edit{background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.2);border-radius:6px;padding:4px 10px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
 .btn-edit:hover{background:rgba(59,130,246,.22)}
-.btn-del{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:4px 10px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-del{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:4px 10px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
 .btn-del:hover{background:rgba(239,68,68,.2)}
-.btn-signoff{background:transparent;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;transition:background .15s}
+.btn-signoff{background:transparent;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;font-family:'Inter',sans-serif;font-size:.72rem;font-weight:600;transition:background .15s}
 .btn-signoff:hover{background:rgba(0,0,0,.05)}
 .signoff-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;white-space:nowrap}
 .signoff-trigger:hover .signoff-badge{filter:brightness(.95)}
 @keyframes soPopFade { from { opacity:0; transform:translateY(-4px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
-.sop-popover{position:fixed;z-index:9999;width:560px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.08);font-family:'DM Sans',sans-serif;display:flex;flex-direction:column;overflow:hidden;animation:soPopFade .15s ease}
-.sop-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;flex-shrink:0}
+.sop-popover{position:fixed;z-index:9999;width:560px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.08);font-family:'Inter',sans-serif;display:flex;flex-direction:column;overflow:hidden;animation:soPopFade .15s ease}
+.sop-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;flex-shrink:0}
 .sop-title{font-weight:700;font-size:.85rem;letter-spacing:-.2px}
 .sop-close{background:rgba(255,255,255,.15);border:none;color:#fff;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:background .15s}
 .sop-close:hover{background:rgba(255,255,255,.28)}
 .sop-progress{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-shrink:0}
-.sop-progress-text{font-size:.7rem;font-weight:700;color:#0e4d6e;white-space:nowrap}
+.sop-progress-text{font-size:.7rem;font-weight:700;color:#1e40af;white-space:nowrap}
 .sop-progress-bar{flex:1;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}
 .sop-progress-fill{height:100%;background:linear-gradient(90deg,#10b981,#059669);transition:width .3s}
 .sop-progress-pct{font-size:.7rem;color:#64748b;font-weight:700;min-width:32px;text-align:right}
@@ -751,14 +751,14 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .sop-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:background .2s}
 .sop-icon{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0}
 .sop-label{font-size:.72rem;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sop-select,.sop-input{padding:4px 6px;border:1px solid #e2e8f0;border-radius:5px;font-size:.7rem;font-family:'DM Sans',sans-serif;background:#fff;color:#0f172a;width:100%;box-sizing:border-box;min-width:0}
+.sop-select,.sop-input{padding:4px 6px;border:1px solid #e2e8f0;border-radius:5px;font-size:.7rem;font-family:'Inter',sans-serif;background:#fff;color:#0f172a;width:100%;box-sizing:border-box;min-width:0}
 .sop-select{cursor:pointer;font-weight:600}
-.sop-select:focus,.sop-input:focus{outline:none;border-color:#0e4d6e}
+.sop-select:focus,.sop-input:focus{outline:none;border-color:#1e40af}
 .sop-footer{display:flex;justify-content:flex-end;gap:6px;padding:8px 12px;border-top:1px solid #e2e8f0;background:#f8fafc;flex-shrink:0}
-.sop-btn{padding:6px 14px;border-radius:6px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;border:none;transition:filter .15s}
+.sop-btn{padding:6px 14px;border-radius:6px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;border:none;transition:filter .15s}
 .sop-btn-secondary{background:#e2e8f0;color:#475569}
 .sop-btn-secondary:hover{background:#cbd5e1}
-.sop-btn-primary{background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff}
+.sop-btn-primary{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff}
 .sop-btn-primary:hover{filter:brightness(1.08)}
 @media (max-width:580px){
   .sop-popover{width:calc(100vw - 16px)}
@@ -768,7 +768,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .signoff-badge.so-complete{background:rgba(16,185,129,.12);color:#047857;border:1px solid rgba(16,185,129,.25)}
 /* Collapsible per-row Sign-Off cell */
 .so-collapsible{display:block;min-width:240px;max-width:340px}
-.so-collapsible>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:18px;background:rgba(245,158,11,.1);color:#b45309;border:1px solid rgba(245,158,11,.28);font-size:.72rem;font-weight:700;user-select:none;transition:filter .15s, background .15s, color .15s, border-color .15s;font-family:'DM Sans',sans-serif}
+.so-collapsible>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:18px;background:rgba(245,158,11,.1);color:#b45309;border:1px solid rgba(245,158,11,.28);font-size:.72rem;font-weight:700;user-select:none;transition:filter .15s, background .15s, color .15s, border-color .15s;font-family:'Inter',sans-serif}
 .so-collapsible>summary::-webkit-details-marker{display:none}
 .so-collapsible>summary::marker{display:none}
 .so-collapsible>summary:hover{filter:brightness(.96)}
@@ -779,7 +779,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .so-collapsible-body{margin-top:8px;padding:8px 8px 6px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:0 1px 3px rgba(15,23,42,.04)}
 /* Month dropdown */
 .month-select-wrap{display:inline-flex;align-items:center;gap:8px}
-.month-select{appearance:none;-webkit-appearance:none;background:var(--surface) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='%230e4d6e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;padding:7px 30px 7px 14px;border:1px solid var(--border);border-radius:20px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;color:var(--text1);cursor:pointer;min-width:160px;transition:border-color .15s, box-shadow .15s}
+.month-select{appearance:none;-webkit-appearance:none;background:var(--surface) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='%230e4d6e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;padding:7px 30px 7px 14px;border:1px solid var(--border);border-radius:20px;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;color:var(--text1);cursor:pointer;min-width:160px;transition:border-color .15s, box-shadow .15s}
 .month-select:hover{border-color:var(--accent)}
 .month-select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,77,110,.12)}
 .iso-wrap{display:flex;flex-direction:column;gap:3px;min-width:220px;padding:2px 0}
@@ -790,12 +790,12 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .iso-dot-good{background:#10b981}
 .iso-dot-na{background:#9ca3af}
 .iso-label{font-weight:600;color:var(--text2);font-size:.64rem;white-space:nowrap;min-width:62px}
-.iso-sel{padding:2px 4px;border:1px solid var(--border);border-radius:5px;font-size:.62rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);cursor:pointer;width:88px;flex-shrink:0}
+.iso-sel{padding:2px 4px;border:1px solid var(--border);border-radius:5px;font-size:.62rem;font-family:Inter,sans-serif;background:var(--surface1);color:var(--text1);cursor:pointer;width:88px;flex-shrink:0}
 .iso-sel:focus{outline:1px solid var(--accent);outline-offset:1px}
 .iso-sel.iso-good{background:rgba(16,185,129,.12);color:#047857;font-weight:600;border-color:rgba(16,185,129,.35)}
 .iso-sel.iso-na{background:rgba(107,114,128,.08);color:#6b7280;border-color:rgba(107,114,128,.25)}
 .iso-sel.iso-await{background:rgba(245,158,11,.08);color:#b45309;border-color:rgba(245,158,11,.25)}
-.iso-name{padding:2px 5px;border:1px solid var(--border);border-radius:5px;font-size:.6rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);width:72px;flex-shrink:0}
+.iso-name{padding:2px 5px;border:1px solid var(--border);border-radius:5px;font-size:.6rem;font-family:Inter,sans-serif;background:var(--surface1);color:var(--text1);width:72px;flex-shrink:0}
 .iso-name::placeholder{color:var(--text3);font-size:.57rem}
 .so-team-row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
 .so-team-row:last-child{border-bottom:none}
@@ -803,23 +803,23 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .so-team-info{flex:1;min-width:0}
 .so-team-name{font-weight:700;font-size:.82rem;color:var(--text1);margin-bottom:6px}
 .so-team-fields{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.so-team-fields select{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'DM Sans',sans-serif;background:var(--surface1);color:var(--text1);min-width:160px}
-.so-team-fields select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
-.so-team-fields textarea{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'DM Sans',sans-serif;background:var(--surface1);color:var(--text1);flex:1;min-width:200px;min-height:36px;resize:vertical}
-.so-team-fields textarea:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
-.so-team-fields input[type="email"]{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'DM Sans',sans-serif;background:var(--surface1);color:var(--text1);min-width:200px;flex:1}
-.so-team-fields input[type="email"]:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(2,132,199,.15)}
-.so-signedby-display{font-size:.72rem;color:#0284c7;margin-top:4px;font-weight:500;display:flex;align-items:center;gap:4px}
+.so-team-fields select{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'Inter',sans-serif;background:var(--surface1);color:var(--text1);min-width:160px}
+.so-team-fields select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.so-team-fields textarea{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'Inter',sans-serif;background:var(--surface1);color:var(--text1);flex:1;min-width:200px;min-height:36px;resize:vertical}
+.so-team-fields textarea:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.so-team-fields input[type="email"]{padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:'Inter',sans-serif;background:var(--surface1);color:var(--text1);min-width:200px;flex:1}
+.so-team-fields input[type="email"]:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.so-signedby-display{font-size:.72rem;color:#2563eb;margin-top:4px;font-weight:500;display:flex;align-items:center;gap:4px}
 .so-signedby-display::before{content:'✉';font-size:.7rem}
 .so-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--border)}
 .so-summary-chip{padding:4px 10px;border-radius:16px;font-size:.68rem;font-weight:600}
 .so-summary-chip.good{background:rgba(16,185,129,.12);color:#047857}
 .so-summary-chip.awaiting{background:rgba(239,68,68,.12);color:#dc2626}
-.btn-primary{background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-primary{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
 .btn-primary:hover{opacity:.9}
 
 .back-btn{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   background:var(--surface2);color:var(--text2);
   border:1px solid var(--border);border-radius:8px;
   padding:8px 18px;font-size:.83rem;
@@ -844,7 +844,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   background:var(--surface2);
 }
 .cl-tab{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-size:.75rem;font-weight:500;
   background:transparent;border:none;
   color:var(--text3);padding:7px 14px;
@@ -878,7 +878,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   color:var(--text3);letter-spacing:.7px;
   text-transform:uppercase;
   padding:10px 16px 6px;
-  background:rgba(2,132,199,.03);
+  background:rgba(37,99,235,.03);
   border-bottom:1px solid var(--border);
 }
 .cl-items{padding:6px 8px}
@@ -888,7 +888,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   margin-bottom:2px;
   transition:background .15s;
 }
-.cl-item:hover{background:rgba(2,132,199,.04)}
+.cl-item:hover{background:rgba(37,99,235,.04)}
 .cl-item-fail{background:rgba(239,68,68,.04)}
 .cl-item-pass{background:transparent}
 .cl-item-point{
@@ -905,7 +905,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 /* scrollbar */
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#bae6fd;border-radius:3px}
+::-webkit-scrollbar-thumb{background:#bfdbfe;border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:var(--text3)}
 
 /* ─── RESPONSIVE ─── */
@@ -926,13 +926,13 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 #page3{ padding:0; overflow-y:auto; }
 
 .p3-page-header{
-  background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%);
+  background:linear-gradient(135deg,#f1f5f9 0%,#e2e8f0 100%);
   border-bottom:1px solid var(--border);
   padding:20px 32px 16px;
   display:flex; align-items:center; gap:16px;
 }
 .p3-page-header h1{
-  font-family:'Open Sans',sans-serif; font-weight:700;
+  font-family:'Inter',sans-serif; font-weight:700;
   font-size:1.35rem; color:var(--text); margin:0;
 }
 .p3-page-header p{ font-size:.8rem; color:var(--text3); margin:2px 0 0; }
@@ -963,10 +963,10 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   text-transform:uppercase; margin-bottom:8px;
 }
 .p3-search{
-  width:100%; background:#f0fdf9;
+  width:100%; background:#f8fafc;
   border:1px solid var(--border); border-radius:6px;
   padding:7px 10px; color:var(--text);
-  font-family:'Open Sans',sans-serif; font-size:.78rem;
+  font-family:'Inter',sans-serif; font-size:.78rem;
   outline:none; transition:border-color .2s;
 }
 .p3-search:focus{ border-color:var(--accent); }
@@ -985,7 +985,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 }
 .p3-site-btn:hover{ background:var(--surface2); }
 .p3-site-btn.active{
-  background:rgba(2,132,199,.08);
+  background:rgba(37,99,235,.08);
   border-left-color:var(--accent);
 }
 .p3-site-url{
@@ -1024,18 +1024,18 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .p3-project-card-top{
   display:flex; align-items:flex-start; gap:20px;
   padding:20px 24px;
-  background:linear-gradient(135deg,rgba(2,132,199,.06) 0%,transparent 60%);
+  background:linear-gradient(135deg,rgba(37,99,235,.06) 0%,transparent 60%);
   border-bottom:1px solid var(--border);
 }
 .p3-project-card-icon{
   width:52px; height:52px; border-radius:10px; flex-shrink:0;
-  background:linear-gradient(135deg,#0284c7,#075985);
+  background:linear-gradient(135deg,#2563eb,#1e40af);
   display:grid; place-items:center;
   font-size:1.4rem;
 }
 .p3-project-card-info{ flex:1; min-width:0; }
 .p3-project-card-name{
-  font-family:'Open Sans',sans-serif; font-weight:700;
+  font-family:'Inter',sans-serif; font-weight:700;
   font-size:1.1rem; color:var(--text); margin-bottom:3px;
 }
 .p3-project-card-domain a{
@@ -1044,12 +1044,12 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .p3-project-card-domain a:hover{ text-decoration:underline; }
 .p3-project-card-links{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
 .p3-card-link{
-  background:rgba(2,132,199,.10); border:1px solid rgba(2,132,199,.25);
-  color:#0284c7; border-radius:20px; padding:4px 12px;
+  background:rgba(37,99,235,.10); border:1px solid rgba(37,99,235,.25);
+  color:#2563eb; border-radius:20px; padding:4px 12px;
   font-size:.72rem; text-decoration:none;
   transition:background .15s;
 }
-.p3-card-link:hover{ background:rgba(2,132,199,.20); }
+.p3-card-link:hover{ background:rgba(37,99,235,.20); }
 
 .p3-score-ring{ flex-shrink:0; text-align:center; }
 .p3-ring-svg{ position:relative; display:inline-block; }
@@ -1060,7 +1060,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   align-items:center; justify-content:center;
 }
 .p3-ring-pct{
-  font-family:'Open Sans',sans-serif; font-weight:800;
+  font-family:'Inter',sans-serif; font-weight:800;
   font-size:1.1rem;
 }
 .p3-ring-sub{ font-size:.6rem; color:var(--text3); }
@@ -1080,11 +1080,11 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .p3-meta-key{ color:var(--text3); }
 .p3-meta-val{ color:var(--text); font-weight:600; }
 .p3-meta-link{
-  background:rgba(2,132,199,.10); border:1px solid rgba(2,132,199,.25);
-  color:#0284c7; border-radius:20px; padding:4px 12px;
+  background:rgba(37,99,235,.10); border:1px solid rgba(37,99,235,.25);
+  color:#2563eb; border-radius:20px; padding:4px 12px;
   font-size:.75rem; text-decoration:none; transition:background .15s;
 }
-.p3-meta-link:hover{ background:rgba(2,132,199,.20); }
+.p3-meta-link:hover{ background:rgba(37,99,235,.20); }
 
 /* Team sign-off section */
 .p3-so-section{
@@ -1118,8 +1118,8 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   display:flex; align-items:flex-start; gap:10px;
   margin:14px 24px 0;
   padding:11px 16px;
-  background:rgba(2,132,199,.07);
-  border:1px solid rgba(2,132,199,.25);
+  background:rgba(37,99,235,.07);
+  border:1px solid rgba(37,99,235,.25);
   border-left:3px solid var(--accent);
   border-radius:8px;
   font-size:.78rem; color:var(--text2); line-height:1.5;
@@ -1142,7 +1142,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   padding:0 6px;
 }
 .cl-tab{
-  font-family:'Open Sans',sans-serif;
+  font-family:'Inter',sans-serif;
   font-size:.76rem; font-weight:500;
   background:transparent; border:none;
   color:var(--text3);
@@ -1154,7 +1154,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   display:flex; align-items:center; gap:5px;
 }
 .cl-tab:hover{ color:var(--text); }
-.cl-tab.active{ color:var(--accent); border-bottom-color:var(--accent); font-weight:600; background:rgba(2,132,199,.06); }
+.cl-tab.active{ color:var(--accent); border-bottom-color:var(--accent); font-weight:600; background:rgba(37,99,235,.06); }
 .cl-badge-fail{
   background:rgba(239,68,68,.2); color:#ef4444;
   font-size:.62rem; font-weight:700;
@@ -1193,10 +1193,10 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   color:var(--text2); vertical-align:top; line-height:1.5;
 }
 .cl-table tbody td.col-no{ text-align:center; color:var(--text3); font-size:.75rem; font-weight:600; }
-.cl-table tbody tr:hover td{ background:rgba(2,132,199,.04); }
+.cl-table tbody tr:hover td{ background:rgba(37,99,235,.04); }
 .cl-section-row td{
-  background:rgba(2,132,199,.06) !important;
-  color:#0369a1; font-size:.69rem; font-weight:700;
+  background:rgba(37,99,235,.06) !important;
+  color:#1d4ed8; font-size:.69rem; font-weight:700;
   letter-spacing:.5px; text-transform:uppercase;
   padding:9px 14px;
   border-left:3px solid var(--accent);
@@ -1245,32 +1245,32 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 <body>
 
 <!-- LOGIN OVERLAY -->
-<div id="loginOverlay" style="position:fixed;inset:0;z-index:10000;background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 50%,#e6fffa 100%);display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#fff;border:1px solid #e0f2fe;border-radius:20px;padding:48px 40px;width:100%;max-width:420px;box-shadow:0 24px 80px rgba(2,132,199,.15),0 4px 24px rgba(0,0,0,.08);text-align:center;">
-    <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#0284c7,#075985);display:grid;place-items:center;margin:0 auto 24px;font-size:1.8rem;">
+<div id="loginOverlay" style="position:fixed;inset:0;z-index:10000;background:linear-gradient(135deg,#f1f5f9 0%,#e2e8f0 50%,#e6fffa 100%);display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:48px 40px;width:100%;max-width:420px;box-shadow:0 24px 80px rgba(37,99,235,.15),0 4px 24px rgba(0,0,0,.08);text-align:center;">
+    <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#2563eb,#1e40af);display:grid;place-items:center;margin:0 auto 24px;font-size:1.8rem;">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     </div>
-    <h2 style="font-family:'Open Sans',sans-serif;font-weight:800;font-size:1.5rem;color:#0f172a;margin-bottom:6px;letter-spacing:-.5px;">Full Order Live</h2>
+    <h2 style="font-family:'Inter',sans-serif;font-weight:800;font-size:1.5rem;color:#0f172a;margin-bottom:6px;letter-spacing:-.5px;">Full Order Live</h2>
     <p style="color:#64748b;font-size:.88rem;margin-bottom:28px;">Enter your email and password to access the dashboard</p>
     <form id="loginForm" onsubmit="return handleLogin(event)" autocomplete="off">
       <div style="position:relative;margin-bottom:16px;">
         <input type="email" id="loginEmail" placeholder="Enter your email" autofocus
-          style="width:100%;padding:12px 16px;border:1.5px solid #e0f2fe;border-radius:10px;font-family:'Open Sans',sans-serif;font-size:.9rem;color:#0f172a;outline:none;transition:border-color .2s,box-shadow .2s;background:#f0f9ff;"
-          onfocus="this.style.borderColor='#0284c7';this.style.boxShadow='0 0 0 3px rgba(2,132,199,.12)'"
-          onblur="this.style.borderColor='#e0f2fe';this.style.boxShadow='none'"
+          style="width:100%;padding:12px 16px;border:1.5px solid #e2e8f0;border-radius:10px;font-family:'Inter',sans-serif;font-size:.9rem;color:#0f172a;outline:none;transition:border-color .2s,box-shadow .2s;background:#f1f5f9;"
+          onfocus="this.style.borderColor='#2563eb';this.style.boxShadow='0 0 0 3px rgba(37,99,235,.12)'"
+          onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none'"
         />
       </div>
       <div style="position:relative;margin-bottom:16px;">
         <input type="password" id="loginPassword" placeholder="Enter password"
-          style="width:100%;padding:12px 44px 12px 16px;border:1.5px solid #e0f2fe;border-radius:10px;font-family:'Open Sans',sans-serif;font-size:.9rem;color:#0f172a;outline:none;transition:border-color .2s,box-shadow .2s;background:#f0f9ff;"
-          onfocus="this.style.borderColor='#0284c7';this.style.boxShadow='0 0 0 3px rgba(2,132,199,.12)'"
-          onblur="this.style.borderColor='#e0f2fe';this.style.boxShadow='none'"
+          style="width:100%;padding:12px 44px 12px 16px;border:1.5px solid #e2e8f0;border-radius:10px;font-family:'Inter',sans-serif;font-size:.9rem;color:#0f172a;outline:none;transition:border-color .2s,box-shadow .2s;background:#f1f5f9;"
+          onfocus="this.style.borderColor='#2563eb';this.style.boxShadow='0 0 0 3px rgba(37,99,235,.12)'"
+          onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow='none'"
         />
         <button type="button" id="togglePwdBtn" onclick="togglePasswordVisibility()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#64748b;font-size:1.1rem;padding:0;line-height:1;" title="Show password">👁</button>
       </div>
       <div id="loginError" style="color:#ef4444;font-size:.8rem;margin-bottom:12px;display:none;font-weight:500;">Incorrect password. Please try again.</div>
       <button type="submit"
-        style="width:100%;padding:12px;background:linear-gradient(135deg,#0284c7,#075985);color:#fff;border:none;border-radius:10px;font-family:'Open Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:opacity .2s,transform .1s;letter-spacing:.3px;"
+        style="width:100%;padding:12px;background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:opacity .2s,transform .1s;letter-spacing:.3px;"
         onmouseover="this.style.opacity='.9'"
         onmouseout="this.style.opacity='1'"
         onmousedown="this.style.transform='scale(.98)'"
@@ -1309,7 +1309,7 @@ function handleLogin(e){
   document.getElementById('loginPassword').style.borderColor='#ef4444';
   document.getElementById('loginPassword').style.boxShadow='0 0 0 3px rgba(239,68,68,.12)';
   setTimeout(function(){
-    document.getElementById('loginPassword').style.borderColor='#e0f2fe';
+    document.getElementById('loginPassword').style.borderColor='#e2e8f0';
     document.getElementById('loginPassword').style.boxShadow='none';
     document.getElementById('loginError').style.display='none';
   },3000);
@@ -1374,7 +1374,7 @@ if((sessionStorage.getItem('dxpt_email')||'').toLowerCase()==='mansi.t@milestone
       <div class="card-arrow">→</div>
     </div>
     <div class="dashboard-card" onclick="showPage(4)" style="cursor:pointer">
-      <div class="card-icon" style="background:linear-gradient(135deg,#0284c7,#075985)">🚀</div>
+      <div class="card-icon" style="background:linear-gradient(135deg,#2563eb,#1e40af)">🚀</div>
       <h3>Website Health</h3>
       <p>Full Order Live Dashboard — SEO scores, CDN availability, functional testing, TTV analysis and quality metrics across all live sites.</p>
       <span class="card-badge badge-live">Live</span>
@@ -1529,7 +1529,7 @@ if((sessionStorage.getItem('dxpt_email')||'').toLowerCase()==='mansi.t@milestone
 <!-- ════════ MODAL: Sign Off Status ════════ -->
 <div class="modal-overlay" id="signOffModal" onclick="closeModal('signOffModal',event)">
   <div class="modal" style="max-width:620px">
-    <div class="modal-header" style="background:linear-gradient(135deg,#0e4d6e 0%,#1a6fa0 100%)">
+    <div class="modal-header" style="background:linear-gradient(135deg,#1e40af 0%,#2563eb 100%)">
       <h3 id="signOffTitle">Sign Off Status</h3>
       <button class="modal-close" onclick="closeModalId('signOffModal')">✕</button>
     </div>
@@ -1788,7 +1788,7 @@ function deleteSite(idx) {
     }
     var toast = document.createElement('div');
     toast.textContent = '"' + name + '" deleted from ' + activeMonth;
-    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#991b1b;color:#fff;padding:12px 24px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#991b1b;color:#fff;padding:12px 24px;border-radius:10px;font-family:Inter,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
     document.body.appendChild(toast);
     setTimeout(function() { toast.remove(); }, 3000);
   })();
@@ -1913,7 +1913,7 @@ function _showImportToast(msg, color) {
   var t = document.createElement('div');
   t.id = 'importProgressToast';
   t.textContent = msg;
-  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:'+(color||'#0e4d6e')+';color:#fff;padding:14px 28px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.9rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);';
+  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:'+(color||'#1e40af')+';color:#fff;padding:14px 28px;border-radius:10px;font-family:Inter,sans-serif;font-size:.9rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);';
   document.body.appendChild(t);
   return t;
 }
@@ -2509,7 +2509,7 @@ function salesOrderCellHtml(r) {
   if (!val) return '—';
   var esc = val.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   if (/^https?:\/\//i.test(val)) {
-    return '<a href="' + esc + '" target="_blank" rel="noopener" class="td-link" style="color:#0e4d6e;font-weight:600;font-size:.72rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="' + esc + '"><span>🔗</span><span>View</span></a>';
+    return '<a href="' + esc + '" target="_blank" rel="noopener" class="td-link" style="color:#1e40af;font-weight:600;font-size:.72rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;" title="' + esc + '"><span>🔗</span><span>View</span></a>';
   }
   return '<span style="font-size:.72rem;">' + esc + '</span>';
 }
@@ -2794,8 +2794,8 @@ function showToast(msg, type='success') {
     document.body.appendChild(t);
   }
   t.textContent = msg;
-  t.style.borderColor = type==='warn' ? 'rgba(245,158,11,.4)' : 'rgba(2,132,199,.30)';
-  t.style.color = type==='warn' ? 'var(--warn)' : '#38bdf8';
+  t.style.borderColor = type==='warn' ? 'rgba(245,158,11,.4)' : 'rgba(37,99,235,.30)';
+  t.style.color = type==='warn' ? 'var(--warn)' : '#60a5fa';
   requestAnimationFrame(() => {
     t.style.opacity = '1';
     t.style.transform = 'translateX(-50%) translateY(0)';
@@ -3173,9 +3173,9 @@ function loadSiteReport(month, idx) {
 <!-- ════════════════ PAGE 4: WEBSITE HEALTH DASHBOARD ════════════════ -->
 <div id="page4" class="page" style="padding:0;overflow:hidden;height:calc(100vh - 58px);width:100%;position:relative;">
   <div style="position:absolute;top:13px;right:20px;z-index:60;display:flex;gap:8px;">
-    <button onclick="document.getElementById('healthImportInput').click()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);">📤 Import</button>
+    <button onclick="document.getElementById('healthImportInput').click()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);">📤 Import</button>
     <input type="file" id="healthImportInput" accept=".xlsx,.xls" style="display:none" onchange="importHealthFromExcel(this.files[0]); this.value='';">
-    <button onclick="exportHealthToExcel()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);">📥 Export</button>
+    <button onclick="exportHealthToExcel()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15);">📥 Export</button>
   </div>
   <iframe
     id="healthFrame"
@@ -3186,12 +3186,12 @@ function loadSiteReport(month, idx) {
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;/>
 <title>Full Order Live Dashboard</title>
 <link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;/>
-<link href=&quot;https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&amp;family=DM+Mono:wght@400;500&amp;display=swap&quot; rel=&quot;stylesheet&quot;/>
+<link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=DM+Mono:wght@400;500&amp;display=swap&quot; rel=&quot;stylesheet&quot;/>
 <style>
 :root {
-  --blue-50:#f0f9ff; --blue-100:#e0f2fe; --blue-200:#bae6fd;
-  --blue-400:#38bdf8; --blue-500:#0ea5e9; --blue-600:#0284c7;
-  --blue-700:#0369a1; --blue-900:#0c4a6e;
+  --blue-50:#eff6ff; --blue-100:#dbeafe; --blue-200:#bfdbfe;
+  --blue-400:#60a5fa; --blue-500:#3b82f6; --blue-600:#2563eb;
+  --blue-700:#1d4ed8; --blue-900:#1e3a8a;
   --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0;
   --slate-300:#cbd5e1; --slate-400:#94a3b8; --slate-500:#64748b;
   --slate-600:#475569; --slate-700:#334155; --slate-800:#1e293b; --slate-900:#0f172a;
@@ -3209,7 +3209,7 @@ function loadSiteReport(month, idx) {
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 14px; scroll-behavior: smooth; }
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   background: var(--slate-50);
   color: var(--slate-800);
   min-height: 100vh;
@@ -3275,7 +3275,7 @@ body {
   transition: border-color .15s, box-shadow .15s;
   position: relative;
 }
-.sidebar-search:focus { border-color: var(--blue-400); box-shadow: 0 0 0 3px rgba(2,132,199,.10); background: #fff; }
+.sidebar-search:focus { border-color: var(--blue-400); box-shadow: 0 0 0 3px rgba(37,99,235,.10); background: #fff; }
 .search-wrap { position: relative; }
 .search-wrap svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--slate-400); pointer-events: none; }
 .sidebar-section-label {
@@ -3289,7 +3289,7 @@ body {
   font-size: .6rem; font-weight: 700; margin-left: 6px; padding: 0 4px;
 }
 .month-filter-btn {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: .7rem; font-weight: 600;
   padding: 4px 10px; border-radius: 14px;
   border: 1px solid var(--slate-200);
@@ -3531,7 +3531,7 @@ body {
 
 /* ── NEW SITE BANNER ── */
 .site-banner {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #075985 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1e40af 100%);
   border-radius: var(--radius);
   padding: 24px 28px;
   display: flex;
@@ -3751,7 +3751,7 @@ body.is-admin button.admin-only{display:inline-flex!important}
 body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .wh-hide-btn:hover{background:rgba(239,68,68,.22);}
 .wh-hidden-footer{margin:8px 12px 4px;padding:6px 10px;font-size:.72rem;color:#64748b;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;cursor:pointer;font-weight:600;}
-.wh-hidden-footer:hover{background:#e2e8f0;color:#0e4d6e;}
+.wh-hidden-footer:hover{background:#e2e8f0;color:#1e40af;}
 </style>
 </head>
 <body>
@@ -3790,10 +3790,10 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
       </div>
     </div>
     <div style=&quot;padding:0 12px 8px;display:flex;gap:6px;flex-wrap:wrap;&quot; id=&quot;monthFilters&quot;></div>
-    <div style=&quot;padding:0 12px 8px;&quot;><button onclick=&quot;openAddWebsiteModal()&quot; style=&quot;width:100%;padding:8px 12px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;border:none;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s;&quot; onmouseover=&quot;this.style.opacity='.85'&quot; onmouseout=&quot;this.style.opacity='1'&quot;>+ Add New Website</button></div>
+    <div style=&quot;padding:0 12px 8px;&quot;><button onclick=&quot;openAddWebsiteModal()&quot; style=&quot;width:100%;padding:8px 12px;background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;border:none;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .2s;&quot; onmouseover=&quot;this.style.opacity='.85'&quot; onmouseout=&quot;this.style.opacity='1'&quot;>+ Add New Website</button></div>
     <div style=&quot;padding:0 12px 8px;display:flex;gap:4px;background:#f1f5f9;border-radius:8px;padding:3px;margin:0 12px 8px;&quot;>
-      <button id=&quot;whRangeRecent&quot; onclick=&quot;setWhRange('recent')&quot; style=&quot;flex:1;padding:6px 8px;background:#fff;color:#0e4d6e;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.06);&quot;>Recently launched</button>
-      <button id=&quot;whRangeAll&quot; onclick=&quot;setWhRange('all')&quot; style=&quot;flex:1;padding:6px 8px;background:transparent;color:#64748b;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>All</button>
+      <button id=&quot;whRangeRecent&quot; onclick=&quot;setWhRange('recent')&quot; style=&quot;flex:1;padding:6px 8px;background:#fff;color:#1e40af;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.06);&quot;>Recently launched</button>
+      <button id=&quot;whRangeAll&quot; onclick=&quot;setWhRange('all')&quot; style=&quot;flex:1;padding:6px 8px;background:transparent;color:#64748b;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;&quot;>All</button>
     </div>
     <div class=&quot;sidebar-section-label&quot;>All Websites <span class=&quot;sidebar-count&quot; id=&quot;visibleCount&quot;>18</span></div>
     <div id=&quot;siteList&quot;></div>
@@ -4420,9 +4420,9 @@ function setWhRange(mode) {
   var rb = document.getElementById('whRangeRecent');
   var ab = document.getElementById('whRangeAll');
   if (rb && ab) {
-    var active = 'background:#fff;color:#0e4d6e;box-shadow:0 1px 2px rgba(0,0,0,.06);';
+    var active = 'background:#fff;color:#1e40af;box-shadow:0 1px 2px rgba(0,0,0,.06);';
     var inactive = 'background:transparent;color:#64748b;box-shadow:none;';
-    var base = 'flex:1;padding:6px 8px;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;';
+    var base = 'flex:1;padding:6px 8px;border:none;border-radius:6px;font-size:.7rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;';
     rb.style.cssText = base + (whRangeMode === 'recent' ? active : inactive);
     ab.style.cssText = base + (whRangeMode === 'all' ? active : inactive);
   }
@@ -4514,7 +4514,7 @@ function selectSite(idx) {
 }
 
 function renderDashboard(s) {
-  if (!s) { document.getElementById('dashboard').innerHTML = '<div style=&quot;padding:40px;text-align:center;color:#64748b;font-family:DM Sans,sans-serif;&quot;><h3>No report data available</h3><p>Health report data has not been added for this website yet.</p></div>'; return; }
+  if (!s) { document.getElementById('dashboard').innerHTML = '<div style=&quot;padding:40px;text-align:center;color:#64748b;font-family:Inter,sans-serif;&quot;><h3>No report data available</h3><p>Health report data has not been added for this website yet.</p></div>'; return; }
   const seoIsNA = s.seoScore === &quot;na&quot;;
   const seoP = seoIsNA ? null : Math.round((s.seoScore || 0) * 100);
   const overall = s.overall || 0;
@@ -4556,12 +4556,12 @@ function renderDashboard(s) {
   const circStroke = overall >= 90 ? '#22c55e' : overall >= 80 ? '#f59e0b' : '#ef4444';
 
   const seoBarColors = [
-    'linear-gradient(90deg,#0284c7,#22d3ee)',
-    'linear-gradient(90deg,#075985,#0ea5e9)',
+    'linear-gradient(90deg,#2563eb,#22d3ee)',
+    'linear-gradient(90deg,#1e40af,#3b82f6)',
     'linear-gradient(90deg,#7c3aed,#a78bfa)',
-    'linear-gradient(90deg,#0284c7,#38bdf8)',
+    'linear-gradient(90deg,#2563eb,#60a5fa)',
     'linear-gradient(90deg,#7c3aed,#c084fc)',
-    'linear-gradient(90deg,#0284c7,#34d399)',
+    'linear-gradient(90deg,#2563eb,#34d399)',
   ];
   const seoBarIcons = ['✓','📄','🔗','🔍','📈','✨'];
 
@@ -4580,7 +4580,7 @@ function renderDashboard(s) {
         <span class=&quot;site-banner-chip&quot;>📅 Site Live Date: <strong>${s.siteLiveDate ? fmtDateLocal(s.siteLiveDate) : '—'}</strong></span>
         <span class=&quot;site-banner-chip&quot;>📋 Actual Plan Type: <strong>${s.actualPlanType || '—'}</strong></span>
         <span class=&quot;site-banner-chip&quot;>👤 CSM: <strong>${s.csm || '—'}</strong></span>
-        <button onclick=&quot;openHealthEdit(activeSite)&quot; style=&quot;display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:5px 12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:6px;color:#fff;font-size:.7rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;backdrop-filter:blur(2px);transition:background .2s;&quot; onmouseover=&quot;this.style.background=&apos;rgba(255,255,255,.28)&apos;&quot; onmouseout=&quot;this.style.background=&apos;rgba(255,255,255,.15)&apos;&quot;>✏️ Edit Health Data</button>
+        <button onclick=&quot;openHealthEdit(activeSite)&quot; style=&quot;display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:5px 12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:6px;color:#fff;font-size:.7rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;backdrop-filter:blur(2px);transition:background .2s;&quot; onmouseover=&quot;this.style.background=&apos;rgba(255,255,255,.28)&apos;&quot; onmouseout=&quot;this.style.background=&apos;rgba(255,255,255,.15)&apos;&quot;>✏️ Edit Health Data</button>
       </div>
     </div>
     <div class=&quot;overall-score-wrap&quot;>
@@ -4655,7 +4655,7 @@ function renderDashboard(s) {
     <div style=&quot;flex:1;min-width:320px;display:flex;flex-direction:column;&quot;>
       <div class=&quot;section-header&quot;>
         <div class=&quot;section-title&quot;>
-          <div class=&quot;section-title-icon&quot; style=&quot;background:#f0f9ff&quot;>📅</div>
+          <div class=&quot;section-title-icon&quot; style=&quot;background:#f1f5f9&quot;>📅</div>
           TTV Analysis — Planned vs Actual
         </div>
       </div>
@@ -4737,8 +4737,8 @@ var firstWithUrl = SITES.findIndex(function(s){ return (s.url||'').trim(); });
 selectSite(firstWithUrl >= 0 ? firstWithUrl : 0);
 </script>
 
-<div id=&quot;cdnModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;&quot;><div style=&quot;background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:980px;height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;&quot;><div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;&quot;><div><div id=&quot;cdnModalTitle&quot; style=&quot;font-family:DM Sans,sans-serif;font-weight:700;font-size:.95rem;color:#f1f5f9;&quot;></div><div id=&quot;cdnModalSub&quot; style=&quot;font-size:.7rem;color:#64748b;margin-top:2px;&quot;></div></div><div style=&quot;display:flex;gap:8px;align-items:center;&quot;><a id=&quot;cdnDlLink&quot; href=&quot;#&quot; download style=&quot;font-family:DM Sans,sans-serif;font-size:.73rem;font-weight:600;background:rgba(56,189,248,.12);color:#38bdf8;border:1px solid rgba(56,189,248,.25);border-radius:7px;padding:6px 12px;text-decoration:none;display:none;&quot;>&#8595; Download</a><button onclick=&quot;closeCdnModal()&quot; style=&quot;background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;&quot;>&#10005;</button></div></div><div id=&quot;cdnPdfContainer&quot; style=&quot;flex:1;overflow:auto;background:#0d1117;display:flex;flex-direction:column;align-items:center;padding:20px;gap:14px;&quot;></div></div></div>
-<div id=&quot;adaModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;&quot;><div style=&quot;background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:980px;height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;&quot;><div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;&quot;><div><div id=&quot;adaModalTitle&quot; style=&quot;font-family:DM Sans,sans-serif;font-weight:700;font-size:.95rem;color:#f1f5f9;&quot;></div><div id=&quot;adaModalSub&quot; style=&quot;font-size:.7rem;color:#64748b;margin-top:2px;&quot;></div></div><div style=&quot;display:flex;gap:8px;align-items:center;&quot;><a id=&quot;adaDlLink&quot; href=&quot;#&quot; download style=&quot;font-family:DM Sans,sans-serif;font-size:.73rem;font-weight:600;background:rgba(52,211,153,.12);color:#34d399;border:1px solid rgba(52,211,153,.25);border-radius:7px;padding:6px 12px;text-decoration:none;display:none;&quot;>&#8595; Download</a><button onclick=&quot;closeAdaModal()&quot; style=&quot;background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;&quot;>&#10005;</button></div></div><div id=&quot;adaPdfContainer&quot; style=&quot;flex:1;overflow:auto;background:#0d1117;display:flex;flex-direction:column;align-items:center;padding:20px;gap:14px;&quot;></div></div></div>
+<div id=&quot;cdnModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;&quot;><div style=&quot;background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:980px;height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;&quot;><div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;&quot;><div><div id=&quot;cdnModalTitle&quot; style=&quot;font-family:Inter,sans-serif;font-weight:700;font-size:.95rem;color:#f1f5f9;&quot;></div><div id=&quot;cdnModalSub&quot; style=&quot;font-size:.7rem;color:#64748b;margin-top:2px;&quot;></div></div><div style=&quot;display:flex;gap:8px;align-items:center;&quot;><a id=&quot;cdnDlLink&quot; href=&quot;#&quot; download style=&quot;font-family:Inter,sans-serif;font-size:.73rem;font-weight:600;background:rgba(56,189,248,.12);color:#60a5fa;border:1px solid rgba(56,189,248,.25);border-radius:7px;padding:6px 12px;text-decoration:none;display:none;&quot;>&#8595; Download</a><button onclick=&quot;closeCdnModal()&quot; style=&quot;background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;&quot;>&#10005;</button></div></div><div id=&quot;cdnPdfContainer&quot; style=&quot;flex:1;overflow:auto;background:#0d1117;display:flex;flex-direction:column;align-items:center;padding:20px;gap:14px;&quot;></div></div></div>
+<div id=&quot;adaModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;&quot;><div style=&quot;background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:980px;height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;&quot;><div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;&quot;><div><div id=&quot;adaModalTitle&quot; style=&quot;font-family:Inter,sans-serif;font-weight:700;font-size:.95rem;color:#f1f5f9;&quot;></div><div id=&quot;adaModalSub&quot; style=&quot;font-size:.7rem;color:#64748b;margin-top:2px;&quot;></div></div><div style=&quot;display:flex;gap:8px;align-items:center;&quot;><a id=&quot;adaDlLink&quot; href=&quot;#&quot; download style=&quot;font-family:Inter,sans-serif;font-size:.73rem;font-weight:600;background:rgba(52,211,153,.12);color:#34d399;border:1px solid rgba(52,211,153,.25);border-radius:7px;padding:6px 12px;text-decoration:none;display:none;&quot;>&#8595; Download</a><button onclick=&quot;closeAdaModal()&quot; style=&quot;background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;&quot;>&#10005;</button></div></div><div id=&quot;adaPdfContainer&quot; style=&quot;flex:1;overflow:auto;background:#0d1117;display:flex;flex-direction:column;align-items:center;padding:20px;gap:14px;&quot;></div></div></div>
 <script src=&quot;pdf-data.js&quot;></script>
 <script>
 
@@ -4765,7 +4765,7 @@ document.getElementById(&quot;adaModal&quot;).addEventListener(&quot;click&quot;
 
 </script>
 
-<div id=&quot;sonarModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;&quot;><div style=&quot;background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;&quot;><div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;&quot;><div><div id=&quot;sonarModalTitle&quot; style=&quot;font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;&quot;></div><div id=&quot;sonarModalSub&quot; style=&quot;font-size:.68rem;color:#64748b;margin-top:2px;&quot;></div></div><div style=&quot;display:flex;gap:8px;&quot;><a id=&quot;sonarDlLink&quot; href=&quot;#&quot; download style=&quot;font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(168,85,247,.12);color:#a855f7;border:1px solid rgba(168,85,247,.25);border-radius:7px;padding:5px 11px;text-decoration:none;display:none;&quot;>&#8595; Download</a><button onclick=&quot;closeSonarModal()&quot; style=&quot;background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;&quot;>&#10005;</button></div></div><div id=&quot;sonarImgCnt&quot; style=&quot;flex:1;overflow:auto;background:#0d1117;display:flex;align-items:flex-start;justify-content:center;padding:24px;&quot;><div style=&quot;color:#64748b;padding:40px;&quot;>Loading&hellip;</div></div></div></div>
+<div id=&quot;sonarModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;&quot;><div style=&quot;background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;&quot;><div style=&quot;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;&quot;><div><div id=&quot;sonarModalTitle&quot; style=&quot;font-family:Inter,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;&quot;></div><div id=&quot;sonarModalSub&quot; style=&quot;font-size:.68rem;color:#64748b;margin-top:2px;&quot;></div></div><div style=&quot;display:flex;gap:8px;&quot;><a id=&quot;sonarDlLink&quot; href=&quot;#&quot; download style=&quot;font-family:Inter,sans-serif;font-size:.72rem;font-weight:600;background:rgba(168,85,247,.12);color:#a855f7;border:1px solid rgba(168,85,247,.25);border-radius:7px;padding:5px 11px;text-decoration:none;display:none;&quot;>&#8595; Download</a><button onclick=&quot;closeSonarModal()&quot; style=&quot;background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;&quot;>&#10005;</button></div></div><div id=&quot;sonarImgCnt&quot; style=&quot;flex:1;overflow:auto;background:#0d1117;display:flex;align-items:flex-start;justify-content:center;padding:24px;&quot;><div style=&quot;color:#64748b;padding:40px;&quot;>Loading&hellip;</div></div></div></div>
 <script>
 // SONAR_LABELS loaded from pdf-data.js
 function openSonarReport(idx){
@@ -5145,63 +5145,63 @@ try {
 
 <div id=&quot;healthEditModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;&quot;>
   <div style=&quot;background:#fff;border-radius:16px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25);&quot;>
-    <div style=&quot;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;&quot;>
-      <h3 id=&quot;heTitle&quot; style=&quot;margin:0;color:#fff;font-size:.95rem;font-weight:700;font-family:DM Sans,sans-serif;&quot;>Edit Health Data</h3>
+    <div style=&quot;background:linear-gradient(135deg,#1e40af,#2563eb);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;&quot;>
+      <h3 id=&quot;heTitle&quot; style=&quot;margin:0;color:#fff;font-size:.95rem;font-weight:700;font-family:Inter,sans-serif;&quot;>Edit Health Data</h3>
       <button onclick=&quot;closeHealthEdit()&quot; style=&quot;background:rgba(255,255,255,.15);border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-size:.85rem;cursor:pointer;&quot;>&#10005;</button>
     </div>
     <div style=&quot;padding:20px;display:flex;flex-direction:column;gap:16px;&quot;>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;><span>SEO Health Score (%)</span><label style=&quot;font-weight:500;font-size:.7rem;color:#475569;display:flex;align-items:center;gap:4px;cursor:pointer;&quot;><input id=&quot;he_seoNA&quot; type=&quot;checkbox&quot; onchange=&quot;heSeoNAChange()&quot; style=&quot;margin:0;cursor:pointer;&quot;/> N/A</label></label><input id=&quot;he_seoScore&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
-        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Lumar Report URL</label><input id=&quot;he_seoLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;><span>SEO Health Score (%)</span><label style=&quot;font-weight:500;font-size:.7rem;color:#475569;display:flex;align-items:center;gap:4px;cursor:pointer;&quot;><input id=&quot;he_seoNA&quot; type=&quot;checkbox&quot; onchange=&quot;heSeoNAChange()&quot; style=&quot;margin:0;cursor:pointer;&quot;/> N/A</label></label><input id=&quot;he_seoScore&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Lumar Report URL</label><input id=&quot;he_seoLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
-      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Lumar SEO Category Breakdown</div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Lumar SEO Category Breakdown</div>
       <div style=&quot;display:flex;gap:10px;flex-wrap:wrap;&quot;>
-        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#10003;</span> Availability (%)</label><input id=&quot;he_availability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
-        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128196;</span> Indexability (%)</label><input id=&quot;he_indexability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
-        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128279;</span> Uniqueness (%)</label><input id=&quot;he_uniqueness&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#10003;</span> Availability (%)</label><input id=&quot;he_availability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128196;</span> Indexability (%)</label><input id=&quot;he_indexability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128279;</span> Uniqueness (%)</label><input id=&quot;he_uniqueness&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
       <div style=&quot;display:flex;gap:10px;flex-wrap:wrap;&quot;>
-        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128269;</span> Discoverability (%)</label><input id=&quot;he_discoverability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
-        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128200;</span> Rankability (%)</label><input id=&quot;he_rankability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
-        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#10024;</span> Experience (%)</label><input id=&quot;he_experience&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128269;</span> Discoverability (%)</label><input id=&quot;he_discoverability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#128200;</span> Rankability (%)</label><input id=&quot;he_rankability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;min-width:140px;&quot;><label style=&quot;font-size:.68rem;font-weight:600;color:#475569;display:flex;align-items:center;gap:4px;margin-bottom:4px;&quot;><span style=&quot;width:18px;height:18px;border-radius:6px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.65rem;&quot;>&#10024;</span> Experience (%)</label><input id=&quot;he_experience&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; placeholder=&quot;0-100&quot; style=&quot;width:100%;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
-      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Health Status</div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Health Status</div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Health</label><select id=&quot;he_functional&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Partial (Fail)</option><option value=&quot;na&quot;>N/A</option></select></div>
-        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report URL</label><input id=&quot;he_functionalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
-      </div>
-      <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Health</label><select id=&quot;he_technical&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Critical (Fail)</option><option value=&quot;na&quot;>N/A</option></select></div>
-        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Report URL</label><input id=&quot;he_technicalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Health</label><select id=&quot;he_functional&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Partial (Fail)</option><option value=&quot;na&quot;>N/A</option></select></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report URL</label><input id=&quot;he_functionalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;><span>CDN Availability (%)</span><label style=&quot;font-weight:500;font-size:.7rem;color:#475569;display:flex;align-items:center;gap:4px;cursor:pointer;&quot;><input id=&quot;he_cdnNA&quot; type=&quot;checkbox&quot; onchange=&quot;heCdnNAChange()&quot; style=&quot;margin:0;cursor:pointer;&quot;/> N/A</label></label><input id=&quot;he_cdnAvailability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
-        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;he_cdnLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Health</label><select id=&quot;he_technical&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Critical (Fail)</option><option value=&quot;na&quot;>N/A</option></select></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Report URL</label><input id=&quot;he_technicalLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
-      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Report Uploads</div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;><span>CDN Availability (%)</span><label style=&quot;font-weight:500;font-size:.7rem;color:#475569;display:flex;align-items:center;gap:4px;cursor:pointer;&quot;><input id=&quot;he_cdnNA&quot; type=&quot;checkbox&quot; onchange=&quot;heCdnNAChange()&quot; style=&quot;margin:0;cursor:pointer;&quot;/> N/A</label></label><input id=&quot;he_cdnAvailability&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;he_cdnLink&quot; type=&quot;url&quot; placeholder=&quot;https://...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
+      </div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Report Uploads</div>
       <div>
         <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Upload Functional Report (Excel)</label>
         <div id=&quot;he_funcPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:.75rem;color:#166534;align-items:center;gap:6px;&quot;><span>&#128203;</span> <span id=&quot;he_funcFileName&quot;></span> <button onclick=&quot;heClearFile(&apos;func&apos;)&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
-        <input id=&quot;he_funcFile&quot; type=&quot;file&quot; accept=&quot;.xlsx,.xls,.csv&quot; onchange=&quot;heFileUpload(this,&apos;func&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <input id=&quot;he_funcFile&quot; type=&quot;file&quot; accept=&quot;.xlsx,.xls,.csv&quot; onchange=&quot;heFileUpload(this,&apos;func&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/>
       </div>
       <div>
         <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Upload CDN Report (PDF)</label>
         <div id=&quot;he_cdnPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:.75rem;color:#1e40af;align-items:center;gap:6px;&quot;><span>&#128196;</span> <span id=&quot;he_cdnFileName&quot;></span> <button onclick=&quot;heClearFile(&apos;cdn&apos;)&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
-        <input id=&quot;he_cdnFile&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; onchange=&quot;heFileUpload(this,&apos;cdn&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <input id=&quot;he_cdnFile&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; onchange=&quot;heFileUpload(this,&apos;cdn&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/>
       </div>
       <div>
         <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Upload ADA Report (PDF)</label>
         <div id=&quot;he_adaPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#fdf4ff;border:1px solid #f0abfc;border-radius:8px;font-size:.75rem;color:#86198f;align-items:center;gap:6px;&quot;><span>&#9855;</span> <span id=&quot;he_adaFileName&quot;></span> <button onclick=&quot;heClearFile(&apos;ada&apos;)&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
-        <input id=&quot;he_adaFile&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; onchange=&quot;heFileUpload(this,&apos;ada&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <input id=&quot;he_adaFile&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; onchange=&quot;heFileUpload(this,&apos;ada&apos;)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/>
       </div>
-      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Other</div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:2px;&quot;>Other</div>
       <div>
         <label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Upload Technical Report (Image or PDF)</label>
         <div id=&quot;he_techPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;font-size:.75rem;color:#92400e;align-items:center;gap:8px;flex-direction:column;&quot;>
           <img id=&quot;he_techImg&quot; style=&quot;display:none;max-width:100%;max-height:140px;border-radius:6px;border:1px solid #fcd34d;&quot;/>
           <div style=&quot;display:flex;align-items:center;gap:6px;width:100%;&quot;><span>&#128203;</span><span id=&quot;he_techFileName&quot; style=&quot;flex:1;&quot;></span><button onclick=&quot;clearTechUpload()&quot; type=&quot;button&quot; style=&quot;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
         </div>
-        <input id=&quot;he_techFile&quot; type=&quot;file&quot; accept=&quot;image/*,.pdf&quot; onchange=&quot;handleTechUpload(this)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <input id=&quot;he_techFile&quot; type=&quot;file&quot; accept=&quot;image/*,.pdf&quot; onchange=&quot;handleTechUpload(this)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/>
         <div style=&quot;font-size:.65rem;color:#64748b;margin-top:3px;&quot;>If uploaded, this file is shown in the Technical Report popup instead of the URL.</div>
       </div>
       <div>
@@ -5210,13 +5210,13 @@ try {
           <img id=&quot;he_sonarImg&quot; style=&quot;max-width:100%;max-height:160px;border-radius:8px;border:1px solid #e2e8f0;&quot;/>
           <button onclick=&quot;clearSonarUpload()&quot; type=&quot;button&quot; style=&quot;position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(239,68,68,.9);border:none;color:#fff;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;&quot;>&#10005;</button>
         </div>
-        <input id=&quot;he_sonarFile&quot; type=&quot;file&quot; accept=&quot;image/*&quot; onchange=&quot;handleSonarUpload(this)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <input id=&quot;he_sonarFile&quot; type=&quot;file&quot; accept=&quot;image/*&quot; onchange=&quot;handleSonarUpload(this)&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/>
       </div>
-      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Remarks</label><textarea id=&quot;he_remark&quot; rows=&quot;4&quot; placeholder=&quot;Add remarks or notes...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;resize:vertical;box-sizing:border-box;&quot;></textarea></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Remarks</label><textarea id=&quot;he_remark&quot; rows=&quot;4&quot; placeholder=&quot;Add remarks or notes...&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;resize:vertical;box-sizing:border-box;&quot;></textarea></div>
     </div>
     <div style=&quot;padding:12px 20px 16px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #e2e8f0;&quot;>
-      <button onclick=&quot;closeHealthEdit()&quot; style=&quot;padding:8px 18px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#475569;font-size:.78rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>Cancel</button>
-      <button onclick=&quot;saveHealthEdit()&quot; style=&quot;padding:8px 18px;border:none;border-radius:8px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>Save Changes</button>
+      <button onclick=&quot;closeHealthEdit()&quot; style=&quot;padding:8px 18px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#475569;font-size:.78rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;&quot;>Cancel</button>
+      <button onclick=&quot;saveHealthEdit()&quot; style=&quot;padding:8px 18px;border:none;border-radius:8px;background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;&quot;>Save Changes</button>
     </div>
   </div>
 </div>
@@ -5224,92 +5224,92 @@ try {
 
 <div id=&quot;addWebsiteModal&quot; style=&quot;display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;&quot;>
   <div style=&quot;background:#fff;border-radius:16px;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25);&quot;>
-    <div style=&quot;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;&quot;>
-      <h3 id=&quot;awTitle&quot; style=&quot;margin:0;color:#fff;font-size:.95rem;font-weight:700;font-family:DM Sans,sans-serif;&quot;>Add New Website</h3>
+    <div style=&quot;background:linear-gradient(135deg,#1e40af,#2563eb);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;&quot;>
+      <h3 id=&quot;awTitle&quot; style=&quot;margin:0;color:#fff;font-size:.95rem;font-weight:700;font-family:Inter,sans-serif;&quot;>Add New Website</h3>
       <button onclick=&quot;closeAddWebsite()&quot; style=&quot;background:rgba(255,255,255,.15);border:none;color:#fff;width:28px;height:28px;border-radius:8px;font-size:.85rem;cursor:pointer;&quot;>&#10005;</button>
     </div>
     <form id=&quot;addWebsiteForm&quot; onsubmit=&quot;submitAddWebsite(event)&quot; style=&quot;padding:20px;display:flex;flex-direction:column;gap:14px;&quot;>
-      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;&quot;>Site Details</div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;&quot;>Site Details</div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Project Name *</label><input id=&quot;aw_name&quot; required style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Hyatt Place Waikiki&quot;/></div>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Site Live Date *</label><input id=&quot;aw_liveDate&quot; type=&quot;date&quot; required style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Project Name *</label><input id=&quot;aw_name&quot; required style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Hyatt Place Waikiki&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Site Live Date *</label><input id=&quot;aw_liveDate&quot; type=&quot;date&quot; required style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/></div>
       </div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Wrike ID</label><input id=&quot;aw_wrikeId&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. 1782462572&quot;/></div>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Brand Name</label><input id=&quot;aw_brand&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Marriott&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Wrike ID</label><input id=&quot;aw_wrikeId&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. 1782462572&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Brand Name</label><input id=&quot;aw_brand&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Marriott&quot;/></div>
       </div>
-      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Live Domain URL</label><input id=&quot;aw_domain&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://www.example.com&quot;/></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Live Domain URL</label><input id=&quot;aw_domain&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://www.example.com&quot;/></div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Main Cust ID</label><input id=&quot;aw_custId&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. 394535&quot;/></div>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Location ID</label><input id=&quot;aw_locId&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. 394535.1&quot;/></div>
-      </div>
-      <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Website Type</label><select id=&quot;aw_type&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;&quot;>Select...</option><option>Revamp</option><option>New</option><option>Milestone Revamp</option><option>Redesign</option></select></div>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Server</label><input id=&quot;aw_server&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. POD 21&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Main Cust ID</label><input id=&quot;aw_custId&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. 394535&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Location ID</label><input id=&quot;aw_locId&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. 394535.1&quot;/></div>
       </div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Plan Type</label><input id=&quot;aw_plan&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Web Push&quot;/></div>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CSM Name</label><input id=&quot;aw_csm&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Rhonda&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Website Type</label><select id=&quot;aw_type&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;><option value=&quot;&quot;>Select...</option><option>Revamp</option><option>New</option><option>Milestone Revamp</option><option>Redesign</option></select></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Server</label><input id=&quot;aw_server&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. POD 21&quot;/></div>
       </div>
-      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Add-ons / Features</label><input id=&quot;aw_features&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. ADA + Blog + Content Studio&quot;/></div>
+      <div style=&quot;display:flex;gap:12px;&quot;>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Plan Type</label><input id=&quot;aw_plan&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Web Push&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CSM Name</label><input id=&quot;aw_csm&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. Rhonda&quot;/></div>
+      </div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Add-ons / Features</label><input id=&quot;aw_features&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;e.g. ADA + Blog + Content Studio&quot;/></div>
 
-      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Health Scores</div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Health Scores</div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SEO Health Score (%)</label><input id=&quot;aw_seo&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Health</label><select id=&quot;aw_func&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Partial (Fail)</option></select></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SEO Health Score (%)</label><input id=&quot;aw_seo&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Health</label><select id=&quot;aw_func&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Partial (Fail)</option></select></div>
       </div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Health</label><select id=&quot;aw_tech&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Critical (Fail)</option></select></div>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Availability (%)</label><input id=&quot;aw_cdn&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Technical Health</label><select id=&quot;aw_tech&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;><option value=&quot;1&quot;>100% (Pass)</option><option value=&quot;0&quot;>Critical (Fail)</option></select></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Availability (%)</label><input id=&quot;aw_cdn&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
       </div>
 
-      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>SEO Categories</div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>SEO Categories</div>
       <div style=&quot;display:flex;gap:12px;flex-wrap:wrap;&quot;>
-        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Availability</label><input id=&quot;aw_avail&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
-        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Indexability</label><input id=&quot;aw_index&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
-        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Uniqueness</label><input id=&quot;aw_unique&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Availability</label><input id=&quot;aw_avail&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Indexability</label><input id=&quot;aw_index&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Uniqueness</label><input id=&quot;aw_unique&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
       </div>
       <div style=&quot;display:flex;gap:12px;flex-wrap:wrap;&quot;>
-        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Discoverability</label><input id=&quot;aw_discover&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
-        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Rankability</label><input id=&quot;aw_rank&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
-        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Experience</label><input id=&quot;aw_exp&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Discoverability</label><input id=&quot;aw_discover&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Rankability</label><input id=&quot;aw_rank&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:1;min-width:120px;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Experience</label><input id=&quot;aw_exp&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
       </div>
 
-      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Report Links</div>
-      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Lumar SEO Report URL</label><input id=&quot;aw_seoLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
-      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report URL</label><input id=&quot;aw_funcLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
-      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;aw_cdnLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Report Links</div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Lumar SEO Report URL</label><input id=&quot;aw_seoLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report URL</label><input id=&quot;aw_funcLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report URL</label><input id=&quot;aw_cdnLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
       <div style=&quot;display:flex;gap:12px;&quot;>
-        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Accessibility Score (%)</label><input id=&quot;aw_adaScore&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
-        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>ADA Report URL</label><input id=&quot;aw_adaLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+        <div style=&quot;flex:1;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Accessibility Score (%)</label><input id=&quot;aw_adaScore&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;0-100&quot;/></div>
+        <div style=&quot;flex:2;&quot;><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>ADA Report URL</label><input id=&quot;aw_adaLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
       </div>
-      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Code Optimization Link</label><input id=&quot;aw_codeOptLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Code Optimization Link</label><input id=&quot;aw_codeOptLink&quot; type=&quot;url&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot; placeholder=&quot;https://...&quot;/></div>
 
-      <div style=&quot;font-size:.72rem;font-weight:700;color:#0e4d6e;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Report File Uploads</div>
+      <div style=&quot;font-size:.72rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;padding-bottom:4px;border-bottom:2px solid #e2e8f0;margin-top:6px;&quot;>Report File Uploads</div>
       <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Functional Report (Excel file)</label>
         <div id=&quot;aw_funcPreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:.75rem;color:#166534;display:none;align-items:center;gap:6px;&quot;><span>📋</span> <span id=&quot;aw_funcFileName&quot;></span> <button onclick=&quot;_awFuncB64=null;_awFuncName=null;document.getElementById('aw_funcFile').value='';document.getElementById('aw_funcPreview').style.display='none';&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
-        <input id=&quot;aw_funcFile&quot; type=&quot;file&quot; accept=&quot;.xlsx,.xls,.csv&quot; onchange=&quot;if(this.files[0]){var f=this.files[0];_awFuncName=f.name;var r=new FileReader();r.onload=function(e){_awFuncB64=e.target.result;document.getElementById('aw_funcFileName').textContent=f.name;document.getElementById('aw_funcPreview').style.display='flex';};r.readAsDataURL(f);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <input id=&quot;aw_funcFile&quot; type=&quot;file&quot; accept=&quot;.xlsx,.xls,.csv&quot; onchange=&quot;if(this.files[0]){var f=this.files[0];_awFuncName=f.name;var r=new FileReader();r.onload=function(e){_awFuncB64=e.target.result;document.getElementById('aw_funcFileName').textContent=f.name;document.getElementById('aw_funcPreview').style.display='flex';};r.readAsDataURL(f);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/>
       </div>
       <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>CDN Report (PDF file)</label>
         <div id=&quot;aw_cdnFilePreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:.75rem;color:#1e40af;display:none;align-items:center;gap:6px;&quot;><span>📁</span> <span id=&quot;aw_cdnFileName&quot;></span> <button onclick=&quot;_awCdnB64=null;_awCdnName=null;document.getElementById('aw_cdnRptFile').value='';document.getElementById('aw_cdnFilePreview').style.display='none';&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
-        <input id=&quot;aw_cdnRptFile&quot; type=&quot;file&quot; accept=&quot;.pdf,.xlsx,.xls,.csv&quot; onchange=&quot;if(this.files[0]){var f=this.files[0];_awCdnName=f.name;var r=new FileReader();r.onload=function(e){_awCdnB64=e.target.result;document.getElementById('aw_cdnFileName').textContent=f.name;document.getElementById('aw_cdnFilePreview').style.display='flex';};r.readAsDataURL(f);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <input id=&quot;aw_cdnRptFile&quot; type=&quot;file&quot; accept=&quot;.pdf,.xlsx,.xls,.csv&quot; onchange=&quot;if(this.files[0]){var f=this.files[0];_awCdnName=f.name;var r=new FileReader();r.onload=function(e){_awCdnB64=e.target.result;document.getElementById('aw_cdnFileName').textContent=f.name;document.getElementById('aw_cdnFilePreview').style.display='flex';};r.readAsDataURL(f);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/>
       </div>
       <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>ADA Report (PDF file)</label>
         <div id=&quot;aw_adaFilePreview&quot; style=&quot;display:none;margin-bottom:6px;padding:8px 12px;background:#fdf4ff;border:1px solid #f0abfc;border-radius:8px;font-size:.75rem;color:#86198f;display:none;align-items:center;gap:6px;&quot;><span>♿</span> <span id=&quot;aw_adaFileName&quot;></span> <button onclick=&quot;_awAdaB64=null;_awAdaName=null;document.getElementById('aw_adaRptFile').value='';document.getElementById('aw_adaFilePreview').style.display='none';&quot; type=&quot;button&quot; style=&quot;margin-left:auto;background:none;border:none;color:#dc2626;cursor:pointer;font-size:.8rem;&quot;>&#10005;</button></div>
-        <input id=&quot;aw_adaRptFile&quot; type=&quot;file&quot; accept=&quot;.pdf,.xlsx,.xls,.csv&quot; onchange=&quot;if(this.files[0]){var f=this.files[0];_awAdaName=f.name;var r=new FileReader();r.onload=function(e){_awAdaB64=e.target.result;document.getElementById('aw_adaFileName').textContent=f.name;document.getElementById('aw_adaFilePreview').style.display='flex';};r.readAsDataURL(f);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <input id=&quot;aw_adaRptFile&quot; type=&quot;file&quot; accept=&quot;.pdf,.xlsx,.xls,.csv&quot; onchange=&quot;if(this.files[0]){var f=this.files[0];_awAdaName=f.name;var r=new FileReader();r.onload=function(e){_awAdaB64=e.target.result;document.getElementById('aw_adaFileName').textContent=f.name;document.getElementById('aw_adaFilePreview').style.display='flex';};r.readAsDataURL(f);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/>
       </div>
       <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>SonarQube Report Image</label>
         <div id=&quot;aw_sonarPreview&quot; style=&quot;display:none;margin-bottom:6px;position:relative;&quot;>
           <img id=&quot;aw_sonarImg&quot; style=&quot;max-width:100%;max-height:120px;border-radius:8px;border:1px solid #e2e8f0;&quot;/>
           <button onclick=&quot;_awSonarB64=null;document.getElementById('aw_sonarFile').value='';document.getElementById('aw_sonarPreview').style.display='none';&quot; type=&quot;button&quot; style=&quot;position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(239,68,68,.9);border:none;color:#fff;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;&quot;>&#10005;</button>
         </div>
-        <input id=&quot;aw_sonarFile&quot; type=&quot;file&quot; accept=&quot;image/*&quot; onchange=&quot;if(this.files[0]){var r=new FileReader();r.onload=function(e){_awSonarB64=e.target.result;document.getElementById('aw_sonarImg').src=_awSonarB64;document.getElementById('aw_sonarPreview').style.display='block';};r.readAsDataURL(this.files[0]);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:DM Sans,sans-serif;box-sizing:border-box;&quot;/>
+        <input id=&quot;aw_sonarFile&quot; type=&quot;file&quot; accept=&quot;image/*&quot; onchange=&quot;if(this.files[0]){var r=new FileReader();r.onload=function(e){_awSonarB64=e.target.result;document.getElementById('aw_sonarImg').src=_awSonarB64;document.getElementById('aw_sonarPreview').style.display='block';};r.readAsDataURL(this.files[0]);}&quot; style=&quot;width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.75rem;font-family:Inter,sans-serif;box-sizing:border-box;&quot;/>
       </div>
-      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Remarks</label><textarea id=&quot;aw_remark&quot; rows=&quot;3&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:DM Sans,sans-serif;resize:vertical;box-sizing:border-box;&quot; placeholder=&quot;Add any notes...&quot;></textarea></div>
+      <div><label style=&quot;font-size:.7rem;font-weight:600;color:#475569;display:block;margin-bottom:4px;&quot;>Remarks</label><textarea id=&quot;aw_remark&quot; rows=&quot;3&quot; style=&quot;width:100%;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:.8rem;font-family:Inter,sans-serif;resize:vertical;box-sizing:border-box;&quot; placeholder=&quot;Add any notes...&quot;></textarea></div>
     </form>
     <div style=&quot;padding:12px 20px 16px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #e2e8f0;position:sticky;bottom:0;background:#fff;&quot;>
-      <button onclick=&quot;closeAddWebsite()&quot; style=&quot;padding:8px 18px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#475569;font-size:.78rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>Cancel</button>
-      <button type=&quot;submit&quot; form=&quot;addWebsiteForm&quot; style=&quot;padding:8px 18px;border:none;border-radius:8px;background:linear-gradient(135deg,#0e4d6e,#1a6fa0);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:DM Sans,sans-serif;&quot;>Add Website</button>
+      <button onclick=&quot;closeAddWebsite()&quot; style=&quot;padding:8px 18px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#475569;font-size:.78rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;&quot;>Cancel</button>
+      <button type=&quot;submit&quot; form=&quot;addWebsiteForm&quot; style=&quot;padding:8px 18px;border:none;border-radius:8px;background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;&quot;>Add Website</button>
     </div>
   </div>
 </div>
@@ -5460,10 +5460,10 @@ function submitAddWebsite(e) {
       <div style="display:flex;align-items:center;gap:14px;padding:11px 20px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;">
         <button onclick="showPage(4)" class="back-btn" style="margin:0">← Site Health</button>
         <div>
-          <div id="p5SiteTitle" style="font-family:Open Sans,sans-serif;font-weight:700;font-size:.95rem;color:var(--text);">Functional Report</div>
+          <div id="p5SiteTitle" style="font-family:Inter,sans-serif;font-weight:700;font-size:.95rem;color:var(--text);">Functional Report</div>
           <div id="p5FileLabel" style="font-size:.72rem;color:var(--text3);margin-top:1px;"></div>
         </div>
-        <a id="p5SharePointLink" href="#" target="_blank" rel="noopener" style="display:none;margin-left:auto;align-items:center;gap:6px;padding:7px 14px;background:#0e4d6e;color:#fff;border-radius:8px;font-size:.75rem;font-weight:600;text-decoration:none;font-family:DM Sans,sans-serif;white-space:nowrap;">📎 Open in SharePoint ↗</a>
+        <a id="p5SharePointLink" href="#" target="_blank" rel="noopener" style="display:none;margin-left:auto;align-items:center;gap:6px;padding:7px 14px;background:#1e40af;color:#fff;border-radius:8px;font-size:.75rem;font-weight:600;text-decoration:none;font-family:Inter,sans-serif;white-space:nowrap;">📎 Open in SharePoint ↗</a>
       </div>
       <div id="p5TabBar" style="display:flex;flex-wrap:nowrap;overflow-x:auto;background:var(--surface);border-bottom:2px solid var(--border);flex-shrink:0;padding:0 8px;scrollbar-width:none;min-height:44px;align-items:flex-end;"></div>
       <div id="p5TableArea" style="flex:1;overflow:auto;padding:0;">
@@ -5480,11 +5480,11 @@ function submitAddWebsite(e) {
 .p5-main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
 .p5-site-btn{display:block;width:100%;text-align:left;background:transparent;border:none;border-left:3px solid transparent;padding:9px 14px;cursor:pointer;transition:background .15s,border-color .15s;}
 .p5-site-btn:hover{background:var(--surface2);}
-.p5-site-btn.p5-active{background:rgba(2,132,199,.08);border-left-color:var(--accent);}
+.p5-site-btn.p5-active{background:rgba(37,99,235,.08);border-left-color:var(--accent);}
 .p5-site-btn-name{font-size:.75rem;color:var(--text2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .p5-site-btn-url{font-size:.68rem;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
 .p5-site-btn.p5-active .p5-site-btn-name{color:var(--accent);font-weight:600;}
-.p5-tab{font-family:Open Sans,sans-serif;font-size:.75rem;font-weight:500;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text3);padding:11px 14px;cursor:pointer;transition:color .15s;white-space:nowrap;display:flex;align-items:center;gap:5px;position:relative;bottom:-2px;}
+.p5-tab{font-family:Inter,sans-serif;font-size:.75rem;font-weight:500;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text3);padding:11px 14px;cursor:pointer;transition:color .15s;white-space:nowrap;display:flex;align-items:center;gap:5px;position:relative;bottom:-2px;}
 .p5-tab:hover{color:var(--text);}
 .p5-tab.p5-tab-active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600;}
 .p5-badge-fail{background:rgba(239,68,68,.18);color:#ef4444;font-size:.62rem;font-weight:700;padding:1px 6px;border-radius:8px;}
@@ -5492,7 +5492,7 @@ function submitAddWebsite(e) {
 .p5-tbl{width:100%;border-collapse:collapse;font-size:.79rem;}
 .p5-tbl thead th{background:var(--surface2);color:var(--text3);font-size:.68rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:9px 14px;text-align:left;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:5;white-space:nowrap;}
 .p5-tbl tbody td{padding:8px 14px;border-bottom:1px solid rgba(0,0,0,.04);color:var(--text2);vertical-align:top;line-height:1.5;}
-.p5-tbl tbody tr:hover td{background:rgba(2,132,199,.03);}
+.p5-tbl tbody tr:hover td{background:rgba(37,99,235,.03);}
 .p5-sec-row td{background:var(--surface2)!important;color:var(--accent);font-size:.68rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border-left:3px solid var(--accent);padding:8px 14px;}
 .p5-row-fail td{background:rgba(239,68,68,.04)!important;}
 .p5-stat-pass{display:inline-flex;font-size:.67rem;font-weight:700;padding:2px 8px;border-radius:9px;background:rgba(16,185,129,.15);color:#10b981;}
@@ -6009,7 +6009,7 @@ function renderPreProd(r) {
   var seoCategories = [
     {name:'Availability', icon:'✓', bg:'#dcfce7', color:'#16a34a'},
     {name:'Indexability', icon:'📄', bg:'#fef3c7', color:'#d97706'},
-    {name:'Uniqueness', icon:'🔗', bg:'#e0f2fe', color:'#0284c7'},
+    {name:'Uniqueness', icon:'🔗', bg:'#e2e8f0', color:'#2563eb'},
     {name:'Discoverability', icon:'🔍', bg:'#ede9fe', color:'#7c3aed'},
     {name:'Rankability', icon:'📝', bg:'#fce7f3', color:'#db2777'},
     {name:'Experience', icon:'✨', bg:'#fef9c3', color:'#ca8a04'}
@@ -6081,7 +6081,7 @@ function openFunctionalReportFromPreProd(wrikeId) {
 
 <script src="pdf-data.js"></script>
 <!-- Sonar Modal -->
-<div id="sonarModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;"><div style="background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;"><div><div id="sonarModalTitle" style="font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div><div id="sonarModalSub" style="font-size:.68rem;color:#64748b;margin-top:2px;"></div></div><div style="display:flex;gap:8px;"><a id="sonarDlLink" href="#" download style="font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(168,85,247,.12);color:#a855f7;border:1px solid rgba(168,85,247,.25);border-radius:7px;padding:5px 11px;text-decoration:none;display:none;">↓ Download</a><button onclick="closeSonarModal()" style="background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;">✕</button></div></div><div id="sonarImgContainer" style="flex:1;overflow:auto;background:#0d1117;display:flex;align-items:flex-start;justify-content:center;padding:20px;"><div style="color:#64748b;font-size:.85rem;padding:40px;">Loading...</div></div></div></div>
+<div id="sonarModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;"><div style="background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;"><div><div id="sonarModalTitle" style="font-family:Inter,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div><div id="sonarModalSub" style="font-size:.68rem;color:#64748b;margin-top:2px;"></div></div><div style="display:flex;gap:8px;"><a id="sonarDlLink" href="#" download style="font-family:Inter,sans-serif;font-size:.72rem;font-weight:600;background:rgba(168,85,247,.12);color:#a855f7;border:1px solid rgba(168,85,247,.25);border-radius:7px;padding:5px 11px;text-decoration:none;display:none;">↓ Download</a><button onclick="closeSonarModal()" style="background:#1e293b;border:1px solid #334155;border-radius:7px;color:#94a3b8;width:30px;height:30px;font-size:.9rem;cursor:pointer;">✕</button></div></div><div id="sonarImgContainer" style="flex:1;overflow:auto;background:#0d1117;display:flex;align-items:flex-start;justify-content:center;padding:20px;"><div style="color:#64748b;font-size:.85rem;padding:40px;">Loading...</div></div></div></div>
 <script>
 // SONAR_IMGS loaded from pdf-data.js
 // SONAR_LABELS loaded from pdf-data.js
@@ -6102,11 +6102,11 @@ document.getElementById("sonarModal").addEventListener("click",function(e){if(e.
   <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;">
       <div>
-        <div id="cdnModalOuterTitle" style="font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div>
+        <div id="cdnModalOuterTitle" style="font-family:Inter,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div>
         <div id="cdnModalOuterSub" style="font-size:.68rem;color:#64748b;margin-top:2px;"></div>
       </div>
       <div style="display:flex;gap:8px;">
-        <a id="cdnDlLinkOuter" href="#" download style="font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.25);border-radius:7px;padding:5px 11px;text-decoration:none;">⬇ Download</a>
+        <a id="cdnDlLinkOuter" href="#" download style="font-family:Inter,sans-serif;font-size:.72rem;font-weight:600;background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.25);border-radius:7px;padding:5px 11px;text-decoration:none;">⬇ Download</a>
         <button onclick="closeCdnModalOuter()" style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:.85rem;">&times;</button>
       </div>
     </div>
@@ -6119,11 +6119,11 @@ document.getElementById("sonarModal").addEventListener("click",function(e){if(e.
   <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1200px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;">
       <div>
-        <div id="techModalOuterTitle" style="font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div>
+        <div id="techModalOuterTitle" style="font-family:Inter,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div>
         <div id="techModalOuterSub" style="font-size:.68rem;color:#64748b;margin-top:2px;"></div>
       </div>
       <div style="display:flex;gap:8px;">
-        <a id="techOpenLinkOuter" href="#" target="_blank" rel="noopener" style="font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.25);border-radius:7px;padding:5px 11px;text-decoration:none;">↗ Open in new tab</a>
+        <a id="techOpenLinkOuter" href="#" target="_blank" rel="noopener" style="font-family:Inter,sans-serif;font-size:.72rem;font-weight:600;background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.25);border-radius:7px;padding:5px 11px;text-decoration:none;">↗ Open in new tab</a>
         <button onclick="closeTechModalOuter()" style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:.85rem;">&times;</button>
       </div>
     </div>
@@ -6136,11 +6136,11 @@ document.getElementById("sonarModal").addEventListener("click",function(e){if(e.
   <div style="background:#1e293b;border:1px solid #334155;border-radius:14px;width:100%;max-width:1100px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.7);overflow:hidden;">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #334155;flex-shrink:0;background:#0f172a;">
       <div>
-        <div id="adaModalOuterTitle" style="font-family:DM Sans,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div>
+        <div id="adaModalOuterTitle" style="font-family:Inter,sans-serif;font-weight:700;font-size:.9rem;color:#f1f5f9;"></div>
         <div id="adaModalOuterSub" style="font-size:.68rem;color:#64748b;margin-top:2px;"></div>
       </div>
       <div style="display:flex;gap:8px;">
-        <a id="adaDlLinkOuter" href="#" download style="font-family:DM Sans,sans-serif;font-size:.72rem;font-weight:600;background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.25);border-radius:7px;padding:5px 11px;text-decoration:none;">⬇ Download</a>
+        <a id="adaDlLinkOuter" href="#" download style="font-family:Inter,sans-serif;font-size:.72rem;font-weight:600;background:rgba(59,130,246,.12);color:#3b82f6;border:1px solid rgba(59,130,246,.25);border-radius:7px;padding:5px 11px;text-decoration:none;">⬇ Download</a>
         <button onclick="closeAdaModalOuter()" style="background:none;border:1px solid #475569;color:#94a3b8;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:.85rem;">&times;</button>
       </div>
     </div>
@@ -6720,7 +6720,7 @@ function submitNewSite(e) {
 
     var toast = document.createElement('div');
     toast.textContent = isEdit ? 'Site "' + brandName + '" updated' : 'Site "' + brandName + '" added to ' + monthKey;
-    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 24px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 24px;border-radius:10px;font-family:Inter,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
     document.body.appendChild(toast);
     setTimeout(function() { toast.remove(); }, 3000);
   })();
@@ -6829,7 +6829,7 @@ function addWebsiteFromIframe(site, callback) {
 
     var toast = document.createElement('div');
     toast.textContent = 'Website "' + site.projectName + '" added from Health page';
-    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 24px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#065f46;color:#fff;padding:12px 24px;border-radius:10px;font-family:Inter,sans-serif;font-size:.85rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
     document.body.appendChild(toast);
     setTimeout(function() { toast.remove(); }, 3000);
   })();
@@ -6899,7 +6899,7 @@ function processReport(data, wrikeId, type, fileName) {
     saveCLToDb(wrikeId, result);
     var toast2 = document.createElement('div');
     toast2.textContent = (type === 'functional' ? 'Functional' : 'Technical') + ' report uploaded and processed (' + Object.keys(result).length + ' sheets)';
-    toast2.style.cssText = 'position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1e40af;color:#fff;padding:10px 20px;border-radius:10px;font-family:DM Sans,sans-serif;font-size:.82rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
+    toast2.style.cssText = 'position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#1e40af;color:#fff;padding:10px 20px;border-radius:10px;font-family:Inter,sans-serif;font-size:.82rem;font-weight:600;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:fadeInUp .3s ease';
     document.body.appendChild(toast2);
     setTimeout(function(){toast2.remove();},3000);
   }
@@ -7394,7 +7394,7 @@ function openSignOff(idx) {
             '<option value="Good to Go"' + (st === 'Good to Go' ? ' selected' : '') + '>Good to Go</option>' +
             '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>N/A</option>' +
           '</select>' +
-          '<input type="text" id="so_name_' + t.key + '" placeholder="Your name…" value="' + (signedBy || '') + '" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:DM Sans,sans-serif;background:var(--surface1);color:var(--text1);min-width:140px;"/>' +
+          '<input type="text" id="so_name_' + t.key + '" placeholder="Your name…" value="' + (signedBy || '') + '" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:.75rem;font-family:Inter,sans-serif;background:var(--surface1);color:var(--text1);min-width:140px;"/>' +
           '<textarea id="so_remarks_' + t.key + '" placeholder="Remarks (optional)…" rows="1">' + (rem || '') + '</textarea>' +
         '</div>' +
       '</div>' +
@@ -7457,12 +7457,12 @@ loadDB();
 
 <!-- ════════════════ PAGE 7: ORDER TRACKER LIST ════════════════ -->
 <style>
-.ot-wrap{padding:28px 32px;max-width:1500px;margin:0 auto;font-family:'DM Sans',sans-serif;}
+.ot-wrap{padding:28px 32px;max-width:1500px;margin:0 auto;font-family:'Inter',sans-serif;}
 .ot-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
 .ot-title{font-size:1.6rem;font-weight:700;color:var(--text);letter-spacing:-.5px;}
 .ot-sub{color:var(--text3);font-size:.85rem;margin-top:4px;}
 .ot-actions{display:flex;gap:10px;align-items:center;}
-.ot-btn{background:#0e4d6e;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:600;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;transition:background .15s;}
+.ot-btn{background:#1e40af;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:600;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;transition:background .15s;}
 .ot-btn:hover{background:#0a3d57;}
 .ot-btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2);}
 .ot-btn-ghost:hover{background:var(--surface2);color:var(--text);}
@@ -7475,7 +7475,7 @@ loadDB();
 .ot-tbl thead th{background:var(--surface2);color:var(--text3);font-size:.68rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:13px 16px;text-align:left;border-bottom:1px solid var(--border);}
 .ot-tbl tbody td{padding:14px 16px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle;}
 .ot-tbl tbody tr{cursor:pointer;transition:background .12s;}
-.ot-tbl tbody tr:hover td{background:rgba(2,132,199,.05);}
+.ot-tbl tbody tr:hover td{background:rgba(37,99,235,.05);}
 .ot-tbl tbody tr:last-child td{border-bottom:none;}
 .ot-cust{font-weight:600;color:var(--text);font-size:.92rem;}
 .ot-ind{color:var(--text3);font-size:.78rem;margin-top:2px;}
@@ -7486,7 +7486,7 @@ loadDB();
 .ot-phase-Weeks{background:rgba(245,158,11,.15);color:#fbbf24;}
 .ot-phase-Ongoing{background:rgba(16,185,129,.15);color:#34d399;}
 .ot-prog-bar{width:100%;max-width:140px;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;}
-.ot-prog-fill{height:100%;background:linear-gradient(90deg,#0ea5e9,#10b981);border-radius:3px;transition:width .3s;}
+.ot-prog-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:3px;transition:width .3s;}
 .ot-prog-row{display:flex;align-items:center;gap:10px;}
 .ot-prog-pct{font-weight:600;color:var(--text);font-size:.82rem;min-width:38px;}
 .ot-tasks-cnt{font-weight:600;color:var(--text);font-size:.82rem;}
@@ -7503,7 +7503,7 @@ loadDB();
 .ot-icon-btn.danger:hover{background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.3);}
 
 /* PAGE 8: client detail */
-.cd-wrap{padding:24px 32px;max-width:1500px;margin:0 auto;font-family:'DM Sans',sans-serif;}
+.cd-wrap{padding:24px 32px;max-width:1500px;margin:0 auto;font-family:'Inter',sans-serif;}
 .cd-back{background:transparent;border:1px solid var(--border);color:var(--text2);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:.78rem;font-weight:500;margin-bottom:20px;}
 .cd-back:hover{background:var(--surface2);color:var(--text);}
 .cd-header{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 28px;margin-bottom:20px;}
@@ -7525,11 +7525,11 @@ loadDB();
 /* Phase timeline */
 .cd-timeline{display:flex;align-items:flex-start;justify-content:space-between;position:relative;padding:8px 0 4px;}
 .cd-timeline::before{content:'';position:absolute;top:22px;left:24px;right:24px;height:2px;background:var(--border);z-index:0;}
-.cd-timeline-fill{position:absolute;top:22px;left:24px;height:2px;background:linear-gradient(90deg,#0ea5e9,#10b981);z-index:1;transition:width .4s;}
+.cd-timeline-fill{position:absolute;top:22px;left:24px;height:2px;background:#94a3b8;z-index:1;transition:width .4s;}
 .cd-tl-step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;text-align:center;cursor:pointer;}
 .cd-tl-dot{width:44px;height:44px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.95rem;color:var(--text3);font-weight:700;transition:all .2s;}
 .cd-tl-step.done .cd-tl-dot{background:#10b981;border-color:#10b981;color:#fff;}
-.cd-tl-step.active .cd-tl-dot{background:#0ea5e9;border-color:#0ea5e9;color:#fff;box-shadow:0 0 0 4px rgba(14,165,233,.2);}
+.cd-tl-step.active .cd-tl-dot{background:#3b82f6;border-color:#3b82f6;color:#fff;box-shadow:0 0 0 4px rgba(59,130,246,.2);}
 .cd-tl-lbl{font-size:.74rem;color:var(--text3);margin-top:10px;font-weight:600;max-width:120px;line-height:1.3;}
 .cd-tl-step.done .cd-tl-lbl,.cd-tl-step.active .cd-tl-lbl{color:var(--text);}
 /* Tasks */
@@ -7538,12 +7538,12 @@ loadDB();
 .cd-task-row:hover{border-color:var(--border);}
 .cd-task-name{font-weight:600;color:var(--text);font-size:.88rem;}
 .cd-task-owner{font-size:.74rem;color:var(--text3);margin-top:2px;}
-.cd-task-status{padding:5px 10px;border-radius:8px;font-size:.74rem;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;cursor:pointer;width:100%;}
-.cd-task-date{font-size:.78rem;color:var(--text3);background:transparent;border:1px solid var(--border);padding:5px 8px;border-radius:8px;color:var(--text2);font-family:'DM Sans',sans-serif;width:100%;}
+.cd-task-status{padding:5px 10px;border-radius:8px;font-size:.74rem;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'Inter',sans-serif;cursor:pointer;width:100%;}
+.cd-task-date{font-size:.78rem;color:var(--text3);background:transparent;border:1px solid var(--border);padding:5px 8px;border-radius:8px;color:var(--text2);font-family:'Inter',sans-serif;width:100%;}
 .cd-task-del{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:1rem;padding:4px;border-radius:6px;}
 .cd-task-del:hover{color:#f87171;background:rgba(239,68,68,.1);}
 .cd-add-task-row{display:flex;gap:8px;margin-top:12px;}
-.ot-link{color:var(--accent,#0284c7);text-decoration:none;font-weight:600;font-size:.8rem;}
+.ot-link{color:var(--accent,#2563eb);text-decoration:none;font-weight:600;font-size:.8rem;}
 .ot-link:hover{text-decoration:underline;}
 .ot-dash{color:var(--text3);font-size:.78rem;}
 .ot-date{font-size:.8rem;color:var(--text2);font-weight:500;white-space:nowrap;}
@@ -7554,7 +7554,7 @@ loadDB();
 .cd-sched-row{display:flex;justify-content:space-between;gap:14px;padding:12px 14px;background:var(--surface2);border-radius:10px;border-left:4px solid var(--border);align-items:center;flex-wrap:wrap;}
 .cd-sched-row.st-done{border-left-color:#10b981;background:rgba(16,185,129,.07);}
 .cd-sched-row.st-late{border-left-color:#f59e0b;background:rgba(245,158,11,.07);}
-.cd-sched-row.st-active{border-left-color:#0ea5e9;background:rgba(14,165,233,.07);}
+.cd-sched-row.st-active{border-left-color:#3b82f6;background:rgba(59,130,246,.07);}
 .cd-sched-row.st-overdue{border-left-color:#ef4444;background:rgba(239,68,68,.08);}
 .cd-sched-row.st-upcoming{border-left-color:#6b7280;}
 .cd-sched-main{flex:1;min-width:220px;}
@@ -7566,16 +7566,16 @@ loadDB();
 .cd-sched-badge{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:9px;letter-spacing:.4px;text-transform:uppercase;}
 .cd-sched-badge.st-done{background:rgba(16,185,129,.18);color:#10b981;}
 .cd-sched-badge.st-late{background:rgba(245,158,11,.18);color:#f59e0b;}
-.cd-sched-badge.st-active{background:rgba(14,165,233,.18);color:#0ea5e9;}
+.cd-sched-badge.st-active{background:rgba(59,130,246,.18);color:#3b82f6;}
 .cd-sched-badge.st-overdue{background:rgba(239,68,68,.18);color:#ef4444;}
 .cd-sched-badge.st-upcoming{background:rgba(107,114,128,.18);color:#9ca3af;}
 .cd-sched-comp-row{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--text3);}
-.cd-sched-comp{font-size:.72rem;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:3px 6px;font-family:'DM Sans',sans-serif;}
-.cd-sched-mark{background:#0e4d6e;color:#fff;border:none;font-size:.7rem;font-weight:600;padding:4px 10px;border-radius:6px;cursor:pointer;}
+.cd-sched-comp{font-size:.72rem;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:3px 6px;font-family:'Inter',sans-serif;}
+.cd-sched-mark{background:#1e40af;color:#fff;border:none;font-size:.7rem;font-weight:600;padding:4px 10px;border-radius:6px;cursor:pointer;}
 .cd-sched-mark:hover{background:#0a3d57;}
 .cd-sched-clear{background:transparent;color:var(--text3);border:1px solid var(--border);font-size:.7rem;padding:3px 8px;border-radius:6px;cursor:pointer;}
 .cd-sched-clear:hover{color:#ef4444;border-color:#ef4444;}
-.cd-add-task-row input{flex:1;background:var(--surface2);border:1px solid var(--border);padding:9px 12px;border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;}
+.cd-add-task-row input{flex:1;background:var(--surface2);border:1px solid var(--border);padding:9px 12px;border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:.82rem;}
 .cd-st-Done{background:rgba(16,185,129,.15)!important;color:#34d399!important;border-color:rgba(16,185,129,.3)!important;}
 .cd-st-InProgress{background:rgba(59,130,246,.15)!important;color:#60a5fa!important;border-color:rgba(59,130,246,.3)!important;}
 .cd-st-Upcoming{background:rgba(107,114,128,.15)!important;color:#9ca3af!important;border-color:rgba(107,114,128,.25)!important;}
@@ -7586,7 +7586,7 @@ loadDB();
 .cd-area{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
 .cd-area-name{font-weight:600;color:var(--text);font-size:.82rem;display:flex;justify-content:space-between;}
 .cd-area-bar{height:6px;background:var(--surface);border-radius:3px;overflow:hidden;margin-top:10px;}
-.cd-area-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#0ea5e9,#10b981);transition:width .3s;}
+.cd-area-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#3b82f6,#10b981);transition:width .3s;}
 
 /* Modal for new/edit order */
 .ot-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1000;}
@@ -7595,7 +7595,7 @@ loadDB();
 .ot-modal-title{font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:18px;}
 .ot-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
 .ot-field label{font-size:.72rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
-.ot-field input,.ot-field select{background:var(--surface2);border:1px solid var(--border);padding:10px 12px;border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;}
+.ot-field input,.ot-field select{background:var(--surface2);border:1px solid var(--border);padding:10px 12px;border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:.88rem;}
 .ot-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
 </style>
 
@@ -7605,7 +7605,7 @@ loadDB();
 .ot-overall-lbl{font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;font-weight:700;}
 .ot-overall-pct{font-size:1.1rem;font-weight:700;color:var(--text);}
 .ot-overall-bar{width:100%;height:12px;background:var(--surface2);border-radius:6px;overflow:hidden;}
-.ot-overall-fill{height:100%;background:linear-gradient(90deg,#0ea5e9,#10b981);border-radius:6px;transition:width .4s;}
+.ot-overall-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:6px;transition:width .4s;}
 .ot-ms-tbl tbody td{vertical-align:top;}
 .ot-ms-cell{display:flex;flex-direction:column;gap:4px;min-width:150px;border-radius:8px;padding:8px 10px;border:1px solid transparent;}
 .ot-ms-late{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.28);}
@@ -7627,9 +7627,9 @@ loadDB();
 .ot-cust-link{cursor:pointer;}
 .ot-cust-link:hover{color:var(--accent);text-decoration:underline;}
 /* ───── Order Detail page ───── */
-.otd-wrap{padding:24px 20px;max-width:1600px;margin:0 auto;font-family:'DM Sans',sans-serif;}
+.otd-wrap{padding:24px 20px;max-width:1600px;margin:0 auto;font-family:'Inter',sans-serif;}
 .otd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;margin-bottom:8px;}
-.otd-title{font-family:'Open Sans',sans-serif;font-weight:700;font-size:1.35rem;color:var(--text);}
+.otd-title{font-family:'Inter',sans-serif;font-weight:700;font-size:1.35rem;color:var(--text);}
 .otd-sub{font-size:.82rem;color:var(--text3);margin-top:4px;}
 .otd-overall{min-width:280px;flex:1;max-width:420px;}
 .otd-overall-sub{font-size:.72rem;color:var(--text3);margin-top:6px;}
@@ -7661,20 +7661,20 @@ loadDB();
 .ot-ms-sub{display:block;font-size:.68rem;font-weight:500;color:var(--text3);margin-top:3px;line-height:1.3;}
 .otd-tbl td{vertical-align:top;}
 .otd-ms-name{font-weight:700;color:var(--text);font-size:.86rem;}
-.otd-inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:7px 9px;box-sizing:border-box;}
+.otd-inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:.82rem;padding:7px 9px;box-sizing:border-box;}
 .otd-inp:focus{outline:none;border-color:var(--accent);}
 .otd-comments{resize:vertical;min-height:38px;line-height:1.4;}
-.otd-tool-row td{background:rgba(2,132,199,.04);border-top:none;padding:10px 14px 14px;}
+.otd-tool-row td{background:rgba(37,99,235,.04);border-top:none;padding:10px 14px 14px;}
 .otd-tool-label{font-size:.72rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
 .otd-tool-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
-.otd-tool-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:16px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.28);color:#0369a1;font-size:.78rem;font-weight:600;}
-.otd-tool-rm{background:transparent;border:none;color:#0369a1;cursor:pointer;font-size:.72rem;opacity:.55;padding:0;line-height:1;}
+.otd-tool-chip{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:16px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.28);color:#1d4ed8;font-size:.78rem;font-weight:600;}
+.otd-tool-rm{background:transparent;border:none;color:#1d4ed8;cursor:pointer;font-size:.72rem;opacity:.55;padding:0;line-height:1;}
 .otd-tool-rm:hover{opacity:1;color:#dc2626;}
 .otd-tool-empty{font-size:.78rem;color:var(--text3);font-style:italic;}
 .otd-tool-add{display:flex;gap:8px;max-width:480px;}
 .otd-tool-add .otd-inp{flex:1;}
 .otd-tool-btn{flex-shrink:0;white-space:nowrap;}
-.otd-sub-row td{background:rgba(2,132,199,.04);border-top:none;padding:6px 14px 14px;}
+.otd-sub-row td{background:rgba(37,99,235,.04);border-top:none;padding:6px 14px 14px;}
 .otd-sub-grid{display:flex;flex-direction:column;gap:12px;}
 .otd-sub-item{display:flex;align-items:flex-start;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
 .otd-sub-cell{display:flex;flex-direction:column;gap:4px;min-width:0;}
@@ -7689,8 +7689,8 @@ loadDB();
 .otd-sub-date-inp{width:100%;}
 .otd-svc-rm{flex-shrink:0;align-self:center;background:transparent;border:none;color:var(--text3);font-size:1.25rem;line-height:1;cursor:pointer;padding:4px 8px;border-radius:6px;}
 .otd-svc-rm:hover{color:#dc2626;background:rgba(220,38,38,.08);}
-.otd-svc-add{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:rgba(2,132,199,.08);border:1px dashed var(--accent);color:var(--accent);font-size:.78rem;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer;}
-.otd-svc-add:hover{background:rgba(2,132,199,.14);}
+.otd-svc-add{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:rgba(37,99,235,.08);border:1px dashed var(--accent);color:var(--accent);font-size:.78rem;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer;}
+.otd-svc-add:hover{background:rgba(37,99,235,.14);}
 .otd-rte-wrap{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface2);}
 .otd-rte-toolbar{display:flex;gap:2px;padding:4px 5px;border-bottom:1px solid var(--border);background:var(--surface);}
 .otd-rte-btn{min-width:28px;height:26px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:6px;cursor:pointer;font-size:.78rem;line-height:1;padding:0 7px;}
@@ -7797,14 +7797,14 @@ loadDB();
 .ot-features-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;max-height:240px;overflow-y:auto;}
 .ot-feat-chk{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;cursor:pointer;background:transparent;transition:background .12s;font-size:.84rem;color:var(--text);}
 .ot-feat-chk:hover{background:var(--surface);}
-.ot-feat-chk input{margin:0;cursor:pointer;width:15px;height:15px;accent-color:#0ea5e9;}
+.ot-feat-chk input{margin:0;cursor:pointer;width:15px;height:15px;accent-color:#3b82f6;}
 .ot-feat-chk.custom{position:relative;}
 .ot-feat-chk .feat-rm{margin-left:auto;background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:.85rem;padding:0 4px;}
 .ot-feat-chk .feat-rm:hover{color:#f87171;}
 .ot-add-feat-row{display:flex;gap:8px;margin-top:8px;}
-.ot-add-feat-row input{flex:1;background:var(--surface2);border:1px solid var(--border);padding:9px 12px;border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.84rem;}
+.ot-add-feat-row input{flex:1;background:var(--surface2);border:1px solid var(--border);padding:9px 12px;border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:.84rem;}
 .cd-svc-pills{display:flex;flex-wrap:wrap;gap:8px;}
-.cd-svc-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:18px;background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.25);color:#7dd3fc;font-size:.78rem;font-weight:600;}
+.cd-svc-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:18px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:#7dd3fc;font-size:.78rem;font-weight:600;}
 .cd-svc-pill .svc-st{font-size:.66rem;padding:2px 7px;border-radius:10px;font-weight:700;}
 .cd-svc-pill .svc-rm{background:transparent;border:none;color:#7dd3fc;cursor:pointer;font-size:.85rem;opacity:.6;padding:0;}
 .cd-svc-pill .svc-rm:hover{opacity:1;color:#f87171;}
