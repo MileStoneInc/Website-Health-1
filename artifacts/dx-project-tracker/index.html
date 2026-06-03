@@ -1281,6 +1281,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
   </div>
 </div>
 <script>
+var DXPT_ADMINS=['mansi.t@milestoneinternet.com','dhruv.m@milestoneinternet.com'];
 function handleLogin(e){
   e.preventDefault();
   var email=document.getElementById('loginEmail').value.trim().toLowerCase();
@@ -1295,7 +1296,7 @@ function handleLogin(e){
     document.getElementById('loginOverlay').style.display='none';
     sessionStorage.setItem('dxpt_auth','1');
     sessionStorage.setItem('dxpt_email', email);
-    if((email||'').toLowerCase()==='mansi.t@milestoneinternet.com'){
+    if(DXPT_ADMINS.indexOf((email||'').toLowerCase())>-1){
       sessionStorage.setItem('dxpt_admin','1');
       document.body.classList.add('is-admin');
     } else {
@@ -1331,7 +1332,7 @@ if(sessionStorage.getItem('dxpt_auth')==='1'){
   document.getElementById('loginOverlay').style.display='none';
   fetchReplitUser();
 }
-if((sessionStorage.getItem('dxpt_email')||'').toLowerCase()==='mansi.t@milestoneinternet.com'){
+if(DXPT_ADMINS.indexOf((sessionStorage.getItem('dxpt_email')||'').toLowerCase())>-1){
   sessionStorage.setItem('dxpt_admin','1');
   document.body.classList.add('is-admin');
 } else {
@@ -4725,7 +4726,7 @@ buildMonthFilters();
 try {
   if (window.parent && window.parent.sessionStorage &&
       window.parent.sessionStorage.getItem('dxpt_admin') === '1' &&
-      window.parent.sessionStorage.getItem('dxpt_email') === 'mansi.t@milestoneinternet.com') {
+      ['mansi.t@milestoneinternet.com','dhruv.m@milestoneinternet.com'].indexOf((window.parent.sessionStorage.getItem('dxpt_email')||'').toLowerCase()) > -1) {
     document.body.classList.add('is-admin');
   }
 } catch(e) {}
