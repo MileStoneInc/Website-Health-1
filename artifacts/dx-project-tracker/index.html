@@ -782,7 +782,7 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .month-select{appearance:none;-webkit-appearance:none;background:var(--surface) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='%230e4d6e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center;padding:7px 30px 7px 14px;border:1px solid var(--border);border-radius:20px;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;color:var(--text1);cursor:pointer;min-width:160px;transition:border-color .15s, box-shadow .15s}
 .month-select:hover{border-color:var(--accent)}
 .month-select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,77,110,.12)}
-.iso-wrap{display:flex;flex-direction:column;gap:3px;min-width:220px;padding:2px 0}
+.iso-wrap{display:flex;flex-direction:column;gap:3px;min-width:320px;padding:2px 0}
 .iso-card{display:flex;align-items:center;gap:5px;border-radius:6px;padding:3px 6px;transition:background .15s}
 .iso-card:hover{background:rgba(0,0,0,.02)}
 .iso-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
@@ -797,6 +797,8 @@ body.is-admin .site-item:hover .wh-hide-btn{display:flex;}
 .iso-sel.iso-await{background:rgba(245,158,11,.08);color:#b45309;border-color:rgba(245,158,11,.25)}
 .iso-name{padding:2px 5px;border:1px solid var(--border);border-radius:5px;font-size:.6rem;font-family:Inter,sans-serif;background:var(--surface1);color:var(--text1);width:72px;flex-shrink:0}
 .iso-name::placeholder{color:var(--text3);font-size:.57rem}
+.iso-remarks{padding:2px 5px;border:1px solid var(--border);border-radius:5px;font-size:.6rem;font-family:Inter,sans-serif;background:var(--surface1);color:var(--text1);width:100px;flex-shrink:1;min-width:64px}
+.iso-remarks::placeholder{color:var(--text3);font-size:.57rem}
 .so-team-row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
 .so-team-row:last-child{border-bottom:none}
 .so-team-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
@@ -1986,6 +1988,17 @@ async function _doImport(rows) {
       });
       record.qaPass = passCount;
 
+      var _iso = {};
+      INLINE_SO_TEAMS.forEach(function(t) {
+        var stt = (r[t.label + ' Sign-Off'] || '').toString().trim();
+        var sby = (r[t.label + ' Signed Off By'] || '').toString().trim();
+        var rmk = (r[t.label + ' Remarks'] || '').toString().trim();
+        if (stt || sby || rmk) {
+          _iso[t.key] = { status: stt || 'Awaiting Sign-Off', signedBy: sby, remarks: rmk };
+        }
+      });
+      if (Object.keys(_iso).length) record.inlineSignOff = _iso;
+
       var resp = await fetch('/api/sites', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Admin-Token': 'dxpt_admin_key' },
@@ -2079,6 +2092,7 @@ function doExport() {
         var cell = iso[t.key] || {};
         row[t.label + ' Sign-Off'] = cell.status || 'Awaiting Sign-Off';
         row[t.label + ' Signed Off By'] = cell.signedBy || '';
+        row[t.label + ' Remarks'] = cell.remarks || '';
       });
       return row;
     });
@@ -7026,6 +7040,7 @@ function renderInlineSignOff(rowOrIdx) {
   INLINE_SO_TEAMS.forEach(function(t) {
     var st = (iso[t.key] && iso[t.key].status) || 'Awaiting Sign-Off';
     var by = (iso[t.key] && iso[t.key].signedBy) || '';
+    var rk = (iso[t.key] && iso[t.key].remarks) || '';
     html += '<div class="iso-card">' +
       '<span class="iso-dot ' + isoDotClass(st) + '"></span>' +
       '<span class="iso-label">' + t.label + '</span>' +
@@ -7035,6 +7050,7 @@ function renderInlineSignOff(rowOrIdx) {
         '<option value="N/A"' + (st === 'N/A' ? ' selected' : '') + '>N/A</option>' +
       '</select>' +
       '<input class="iso-name" type="text" placeholder="Signed off by" value="' + (by || '').replace(/"/g, '&quot;') + '" onchange="updateInlineSOName(' + rid + ',\'' + t.key + '\',this)"/>' +
+      '<input class="iso-remarks" type="text" placeholder="Remarks" value="' + (rk || '').replace(/"/g, '&quot;') + '" onchange="updateInlineSORemarks(' + rid + ',\'' + t.key + '\',this)"/>' +
     '</div>';
   });
   html += '</div>';
@@ -7093,6 +7109,23 @@ async function updateInlineSOName(rid, teamKey, el) {
   } else {
     refreshSignOffSummary(r);
     showToast('Signed-by saved', 'success');
+  }
+}
+
+async function updateInlineSORemarks(rid, teamKey, el) {
+  var r = _findRowById(rid);
+  if (!r) return;
+  if (!r.inlineSignOff) r.inlineSignOff = {};
+  if (!r.inlineSignOff[teamKey]) r.inlineSignOff[teamKey] = { status: 'Awaiting Sign-Off' };
+  var prev = r.inlineSignOff[teamKey].remarks || '';
+  var next = el.value.trim();
+  r.inlineSignOff[teamKey].remarks = next;
+  var ok = await patchSignOffField(r, 'inline', teamKey, 'remarks', next);
+  if (!ok) {
+    r.inlineSignOff[teamKey].remarks = prev;
+    el.value = prev;
+  } else {
+    showToast('Remarks saved', 'success');
   }
 }
 
