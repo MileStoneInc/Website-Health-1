@@ -6,3 +6,9 @@ id = "_vjcLxUIqWgQRu7IrsbV8"
 uri = "file://.local/exports/order_live_backup.sql.gz"
 type = "unspecified"
 title = "Live data backup — full production DB (gzipped SQL, 37 MB)"
+
+[[outputs]]
+id = "SuRrHg59iO9O9wZnrRavl"
+uri = "file://.local/exports/order_live_source.tar.gz"
+type = "unspecified"
+title = "Full Order Live app source — HTML/CSS/JS + backend + config (7.6 MB)"
