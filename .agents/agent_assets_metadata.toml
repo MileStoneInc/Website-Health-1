@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "_vjcLxUIqWgQRu7IrsbV8"
+uri = "file://.local/exports/order_live_backup.sql.gz"
+type = "unspecified"
+title = "Live data backup — full production DB (gzipped SQL, 37 MB)"
